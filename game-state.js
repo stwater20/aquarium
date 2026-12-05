@@ -1,0 +1,464 @@
+export const species = [
+  { id: 'clown', name: '珊瑚小丑魚', description: '在海葵的觸手間穿梭，三道白紋像身上的小浪花。', rarity: '常見', price: 220, pearlPrice: 0, level: 1, rate: 186 },
+  { id: 'jelly', name: '月光水母', description: '傘緣透出微微藍光，隨水流安靜地伸張。', rarity: '常見', price: 320, pearlPrice: 0, level: 1, rate: 204 },
+  { id: 'tang', name: '藍紋刺尾鯛', description: '尾鰭閃著金黃，擅長在狹窄的礁石縫中轉身。', rarity: '常見', price: 400, pearlPrice: 0, level: 1, rate: 232 },
+  { id: 'betta', name: '焰尾鬥魚', description: '轉身時，寬大的紅色尾鰭會層層展開。', rarity: '常見', price: 360, pearlPrice: 0, level: 1, rate: 300 },
+  { id: 'angel', name: '金翼神仙魚', description: '金色的長鰭在水中拖出一道細細的弧線。', rarity: '稀有', price: 530, pearlPrice: 0, level: 2, rate: 370 },
+  { id: 'seahorse', name: '翡翠海馬', description: '會用尾巴勾住海藻，等水流把食物帶到身邊。', rarity: '稀有', price: 680, pearlPrice: 2, level: 3, rate: 450 },
+  { id: 'ray', name: '星砂魟', description: '從砂地起游時，翼尖灑開一片亮晶晶的細砂。', rarity: '珍奇', price: 960, pearlPrice: 6, level: 4, rate: 620 },
+  { id: 'lionfish', name: '暮紋獅子魚', description: '到了黃昏才會離開礁穴，慢慢展開條紋胸鰭。', rarity: '珍奇', price: 1420, pearlPrice: 10, level: 5, rate: 820 },
+];
+
+export const habitats = [
+  { id: 'reef', name: '珊瑚淺灣', description: '陽光穿過淺灘，照亮沿著石階生長的珊瑚。', level: 1, capacity: 8, price: 0, pearlPrice: 0, incomeBonus: 1 },
+  { id: 'grotto', name: '螢光海窟', description: '幽藍洞穴裡，晶石和浮游生物輪流亮起。', level: 3, capacity: 10, price: 1100, pearlPrice: 5, incomeBonus: 1.2 },
+  { id: 'moon', name: '月影礁岸', description: '月光落在海扇和拱礁之間，銀白砂地延伸向遠方。', level: 5, capacity: 12, price: 2400, pearlPrice: 12, incomeBonus: 1.4 },
+];
+
+export const decorations = [
+  { id: 'driftwood', name: '沉木珊瑚', description: '珊瑚攀附在沉木上，給小魚留出一條窄窄的通道。', level: 1, price: 0, pearlPrice: 0 },
+  { id: 'lantern', name: '潮汐燈', description: '一盞黃銅提燈，透出柔和的暖光。', level: 1, price: 260, pearlPrice: 0 },
+  { id: 'geode', name: '螢石晶簇', description: '深海晶簇在光線變暗時泛起青色光澤。', level: 2, price: 430, pearlPrice: 0 },
+  { id: 'garden', name: '絨海花園', description: '粉紫色的海葵在海流裡一開一合。', level: 3, price: 620, pearlPrice: 3 },
+  { id: 'gate', name: '月門遺跡', description: '一座覆著海藻的石門，拱頂仍看得到月牙刻紋。', level: 5, price: 980, pearlPrice: 5 },
+];
+
+export const quests = [
+  { id: 'first-feed', name: '第一口點心', description: '餵食魚群 1 次。', activity: 'feed', target: 1, coins: 160, pearls: 0, xp: 45, daily: false },
+  { id: 'first-fish', name: '新來的夥伴', description: '在魚種商店迎接 1 位魚缸新成員。', activity: 'buyFish', target: 1, coins: 250, pearls: 0, xp: 50, daily: false },
+  { id: 'first-collect', name: '潮水帶來的禮物', description: '收取 1 次魚群累積的貝幣。', activity: 'collect', target: 1, coins: 130, pearls: 0, xp: 35, daily: false },
+  { id: 'first-clean', name: '透亮水面', description: '清潔魚缸 1 次，讓水質恢復。', activity: 'clean', target: 1, coins: 100, pearls: 0, xp: 30, daily: false },
+  { id: 'first-decoration', name: '親手佈置的家', description: '為任一魚缸擺放 1 件裝飾。', activity: 'decorate', target: 1, coins: 220, pearls: 2, xp: 45, daily: false },
+  { id: 'deeper-water', name: '走入微光', description: '解鎖第二座魚缸，探索螢光海窟。', activity: 'unlockHabitat', target: 1, coins: 500, pearls: 4, xp: 80, daily: false },
+  { id: 'discover-six', name: '深海觀察家', description: '在圖鑑記錄 6 種生物。', activity: 'discovered', target: 6, coins: 620, pearls: 5, xp: 100, daily: false },
+  { id: 'moonward', name: '月光下的岸邊', description: '解鎖所有 3 座魚缸。', activity: 'unlockHabitat', target: 2, coins: 960, pearls: 8, xp: 160, daily: false },
+  { id: 'discover-all', name: '跨越三個潮域', description: '在圖鑑記錄全部 8 種生物。', activity: 'discovered', target: 8, coins: 1350, pearls: 12, xp: 180, daily: false },
+  { id: 'daily-feed', name: '今日用餐時間', description: '今天餵食魚群 3 次。', activity: 'feed', target: 3, coins: 180, pearls: 1, xp: 35, daily: true },
+  { id: 'daily-collect', name: '今日的潮汐收成', description: '今天從魚群收取 120 枚貝幣。', activity: 'coinsCollected', target: 120, coins: 200, pearls: 1, xp: 40, daily: true },
+  { id: 'daily-clean', name: '今日水質保養', description: '今天清潔魚缸 1 次。', activity: 'clean', target: 1, coins: 130, pearls: 1, xp: 30, daily: true },
+];
+
+const speciesById = new Map(species.map(entry => [entry.id, entry]));
+const habitatsById = new Map(habitats.map(entry => [entry.id, entry]));
+const decorationsById = new Map(decorations.map(entry => [entry.id, entry]));
+const questsById = new Map(quests.map(entry => [entry.id, entry]));
+const xpThresholds = [0, 95, 220, 380, 580, 830, 1130, 1480, 1880, 2340];
+const activities = ['feed', 'buyFish', 'collect', 'coinsCollected', 'clean', 'decorate', 'unlockHabitat'];
+
+const STORAGE_KEY = 'tidelight-aquarium-v1';
+const HOUR = 60 * 60 * 1000;
+const OFFLINE_LIMIT = 8 * HOUR;
+const SAVE_INTERVAL = 15 * 1000;
+const FEED_COOLDOWN = 10 * 1000;
+const CLEAN_COOLDOWN = 15 * 1000;
+const HAPPINESS_DECAY = 3;
+const FRESHNESS_DECAY = 4.5;
+const MAX_PENDING_COINS = 25000;
+const MAX_BALANCE = 99999999;
+const MAX_XP = xpThresholds[xpThresholds.length - 1];
+const starterSpecies = ['clown', 'jelly', 'tang'];
+
+const within = (value, min, max) => Math.min(max, Math.max(min, value));
+const number = (value, fallback = 0) => Number.isFinite(value) ? value : fallback;
+const balance = value => Math.floor(within(number(value), 0, MAX_BALANCE));
+const format = value => value.toLocaleString('zh-TW');
+const success = (message, details) => ({ ok: true, message, ...details });
+const failure = message => ({ ok: false, message });
+
+function localDay(timestamp) {
+  const date = new Date(timestamp);
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+function newTank(fish = []) {
+  return { fish, happiness: 74, freshness: 86, decorationId: null, feedUntil: 0, cleanUntil: 0 };
+}
+
+function newSave(timestamp) {
+  return {
+    version: 1,
+    coins: 1280,
+    pearls: 24,
+    xp: 0,
+    pendingCoins: 120,
+    activeHabitat: 'reef',
+    habitats: { reef: newTank(starterSpecies.map((speciesId, i) => ({ uid: `f${i + 1}`, speciesId }))) },
+    ownedDecorationIds: ['driftwood'],
+    discoveredSpeciesIds: [...starterSpecies],
+    nextFishId: 4,
+    progress: {},
+    claimed: [],
+    daily: { date: localDay(timestamp), progress: {}, claimed: [] },
+    sound: false,
+    updatedAt: timestamp,
+  };
+}
+
+function restoreProgress(input) {
+  return Object.fromEntries(activities.map(activity => [activity, balance(input?.[activity])]));
+}
+
+function restoreClaims(input, daily) {
+  if (!Array.isArray(input)) return [];
+  return [...new Set(input.filter(id => questsById.get(id)?.daily === daily))];
+}
+
+function restoreIds(input, catalog) {
+  if (!Array.isArray(input)) return [];
+  return [...new Set(input.filter(id => catalog.has(id)))];
+}
+
+function restoreSave(raw, timestamp) {
+  let data;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (data?.version !== 1 || !Array.isArray(data.habitats?.reef?.fish)) return null;
+
+  const model = newSave(timestamp);
+  model.habitats = {};
+  model.ownedDecorationIds = ['driftwood', ...restoreIds(data.ownedDecorationIds, decorationsById).filter(id => id !== 'driftwood')];
+  model.discoveredSpeciesIds = [...new Set([...starterSpecies, ...restoreIds(data.discoveredSpeciesIds, speciesById)])];
+
+  const fishIds = new Set();
+  for (const habitat of habitats) {
+    const saved = data.habitats[habitat.id];
+    if (!Array.isArray(saved?.fish)) continue;
+
+    const fish = [];
+    for (const entry of saved.fish) {
+      if (fish.length >= habitat.capacity) break;
+      if (typeof entry?.uid !== 'string' || !/^f[1-9]\d{0,8}$/.test(entry.uid) || fishIds.has(entry.uid) || !speciesById.has(entry.speciesId)) continue;
+      fishIds.add(entry.uid);
+      fish.push({ uid: entry.uid, speciesId: entry.speciesId });
+      if (!model.discoveredSpeciesIds.includes(entry.speciesId)) model.discoveredSpeciesIds.push(entry.speciesId);
+      model.nextFishId = Math.max(model.nextFishId, Number(entry.uid.slice(1)) + 1);
+    }
+    model.habitats[habitat.id] = {
+      fish,
+      happiness: within(number(saved.happiness, 74), 0, 100),
+      freshness: within(number(saved.freshness, 86), 0, 100),
+      decorationId: model.ownedDecorationIds.includes(saved.decorationId) ? saved.decorationId : null,
+      feedUntil: within(number(saved.feedUntil), 0, timestamp + FEED_COOLDOWN),
+      cleanUntil: within(number(saved.cleanUntil), 0, timestamp + CLEAN_COOLDOWN),
+    };
+  }
+
+  if (Object.hasOwn(model.habitats, data.activeHabitat)) model.activeHabitat = data.activeHabitat;
+  model.coins = balance(number(data.coins, model.coins));
+  model.pearls = balance(number(data.pearls, model.pearls));
+  model.xp = Math.floor(within(number(data.xp), 0, MAX_XP));
+  model.pendingCoins = within(number(data.pendingCoins), 0, MAX_PENDING_COINS);
+  model.sound = data.sound === true;
+  model.updatedAt = within(number(data.updatedAt, timestamp), 0, timestamp);
+  model.progress = restoreProgress(data.progress);
+  model.claimed = restoreClaims(data.claimed, false);
+  if (data.daily?.date === model.daily.date) {
+    model.daily.progress = restoreProgress(data.daily.progress);
+    model.daily.claimed = restoreClaims(data.daily.claimed, true);
+  }
+  return model;
+}
+
+function getStorage() {
+  try {
+    return globalThis.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+function levelStats(xp) {
+  const next = xpThresholds.findIndex(threshold => threshold > xp);
+  if (next === -1) return { level: xpThresholds.length, xpInLevel: 0, xpToNext: 0 };
+  return { level: next, xpInLevel: xp - xpThresholds[next - 1], xpToNext: xpThresholds[next] - xpThresholds[next - 1] };
+}
+
+function tankBaseIncome(habitatId, tank) {
+  return tank.fish.reduce((sum, fish) => sum + speciesById.get(fish.speciesId).rate, 0) * habitatsById.get(habitatId).incomeBonus;
+}
+
+function incomeMultiplier(happiness, freshness) {
+  return 0.58 + happiness * 0.0026 + freshness * 0.0016;
+}
+
+function averageCondition(before, after, decay, hours) {
+  if (after > 0) return (before + after) / 2;
+  return (before / 2) * (before / (decay * hours));
+}
+
+function updateTime(model, timestamp) {
+  const day = localDay(timestamp);
+  if (day > model.daily.date) model.daily = { date: day, progress: {}, claimed: [] };
+
+  const hours = Math.min(timestamp - model.updatedAt, OFFLINE_LIMIT) / HOUR;
+  if (hours <= 0) return;
+
+  let accrued = 0;
+  for (const [id, tank] of Object.entries(model.habitats)) {
+    if (!tank.fish.length) continue;
+    const happiness = Math.max(0, tank.happiness - hours * HAPPINESS_DECAY);
+    const freshness = Math.max(0, tank.freshness - hours * FRESHNESS_DECAY);
+    const averageHappiness = averageCondition(tank.happiness, happiness, HAPPINESS_DECAY, hours);
+    const averageFreshness = averageCondition(tank.freshness, freshness, FRESHNESS_DECAY, hours);
+    accrued += tankBaseIncome(id, tank) * incomeMultiplier(averageHappiness, averageFreshness) * hours;
+    tank.happiness = happiness;
+    tank.freshness = freshness;
+  }
+  model.pendingCoins = Math.min(MAX_PENDING_COINS, model.pendingCoins + accrued);
+  model.updatedAt = timestamp;
+}
+
+function getQuestProgress(model, quest) {
+  const tracker = quest.daily ? model.daily : model;
+  const total = quest.activity === 'discovered' ? model.discoveredSpeciesIds.length : tracker.progress[quest.activity] ?? 0;
+  return {
+    count: Math.min(total, quest.target),
+    target: quest.target,
+    claimed: tracker.claimed.includes(quest.id),
+    complete: total >= quest.target,
+  };
+}
+
+function snapshot(model) {
+  const tanks = Object.entries(model.habitats);
+  const timeLeft = until => Math.max(0, Math.ceil((until - model.updatedAt) / 1000));
+  const coinsPerHour = tanks.reduce((sum, [id, tank]) => sum + tankBaseIncome(id, tank) * incomeMultiplier(tank.happiness, tank.freshness), 0);
+  return {
+    coins: model.coins,
+    pearls: model.pearls,
+    xp: model.xp,
+    ...levelStats(model.xp),
+    maxLevel: xpThresholds.length,
+    activeHabitat: model.activeHabitat,
+    habitats: Object.fromEntries(tanks.map(([id, tank]) => [id, {
+      fish: tank.fish.map(fish => ({ ...fish })),
+      happiness: Math.round(tank.happiness),
+      freshness: Math.round(tank.freshness),
+      decorationId: tank.decorationId,
+      feedCooldownSeconds: timeLeft(tank.feedUntil),
+      cleanCooldownSeconds: timeLeft(tank.cleanUntil),
+    }])),
+    availableHabitatIds: tanks.map(([id]) => id),
+    ownedDecorationIds: [...model.ownedDecorationIds],
+    discoveredSpeciesIds: [...model.discoveredSpeciesIds],
+    pendingCoins: Math.floor(model.pendingCoins),
+    coinsPerHour: Math.round(coinsPerHour),
+    sound: model.sound,
+    questProgress: Object.fromEntries(quests.map(quest => [quest.id, getQuestProgress(model, quest)])),
+  };
+}
+
+function earnXp(model, amount) {
+  const before = model.xp;
+  model.xp = Math.min(MAX_XP, model.xp + amount);
+  return model.xp - before;
+}
+
+function record(model, activity, amount = 1) {
+  for (const tracker of [model, model.daily]) {
+    tracker.progress[activity] = balance((tracker.progress[activity] ?? 0) + amount);
+  }
+}
+
+function purchaseProblem(model, entry) {
+  if (levelStats(model.xp).level < entry.level) return `升到 ${entry.level} 級後即可解鎖。`;
+  if (model.coins < entry.price) return `還需要 ${format(entry.price - model.coins)} 枚貝幣。`;
+  if (model.pearls < entry.pearlPrice) return `還需要 ${format(entry.pearlPrice - model.pearls)} 顆珍珠。`;
+  return '';
+}
+
+function spend(model, entry) {
+  model.coins -= entry.price;
+  model.pearls -= entry.pearlPrice;
+}
+
+/**
+ * Create a local aquarium. Read a detached UI snapshot from state after every
+ * action and call tick periodically to accrue idle income and update timers.
+ * Storage and the clock can be supplied independently for deterministic tests.
+ */
+export function createGame({ storage = getStorage(), now = Date.now } = {}) {
+  function read() {
+    try {
+      return storage?.getItem(STORAGE_KEY) ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  let timestamp = now();
+  let knownSave = read();
+  let lastSavedAt = timestamp;
+  let model = restoreSave(knownSave, timestamp) ?? newSave(timestamp);
+
+  function save() {
+    if (!storage) return;
+    try {
+      const serialized = JSON.stringify(model);
+      storage.setItem(STORAGE_KEY, serialized);
+      knownSave = serialized;
+    } catch {
+      // The in-memory aquarium remains available if browser storage is blocked.
+    }
+    lastSavedAt = timestamp;
+  }
+
+  function advance() {
+    timestamp = now();
+    const stored = read();
+    if (stored && stored !== knownSave) {
+      model = restoreSave(stored, timestamp) ?? model;
+      knownSave = stored;
+    }
+    if (timestamp < model.updatedAt) {
+      const difference = model.updatedAt - timestamp;
+      for (const tank of Object.values(model.habitats)) {
+        tank.feedUntil = Math.max(0, tank.feedUntil - difference);
+        tank.cleanUntil = Math.max(0, tank.cleanUntil - difference);
+      }
+      model.updatedAt = timestamp;
+      lastSavedAt = timestamp;
+    }
+    updateTime(model, timestamp);
+  }
+
+  function act(handler) {
+    advance();
+    const outcome = handler(model.habitats[model.activeHabitat]);
+    if (outcome.ok) save();
+    return outcome;
+  }
+
+  updateTime(model, timestamp);
+  save();
+
+  return {
+    get state() {
+      return snapshot(model);
+    },
+    tick() {
+      advance();
+      if (timestamp - lastSavedAt >= SAVE_INTERVAL) save();
+    },
+    feed() {
+      return act(tank => {
+        if (!tank.fish.length) return failure('先為這座魚缸迎接一位新成員。');
+        if (tank.feedUntil > timestamp) return failure('魚群正在吃點心，請稍等一下。');
+        tank.happiness = Math.min(100, tank.happiness + 11);
+        tank.freshness = Math.max(0, tank.freshness - 3);
+        tank.feedUntil = timestamp + FEED_COOLDOWN;
+        record(model, 'feed');
+        return success('魚群游過來吃點心了。', { xpGained: earnXp(model, 7) });
+      });
+    },
+    clean() {
+      return act(tank => {
+        if (tank.cleanUntil > timestamp) return failure('水流正在過濾中，請稍等一下。');
+        if (tank.freshness >= 99.5) return failure('水質清澈，目前不需要清潔。');
+        tank.freshness = Math.min(100, tank.freshness + 25);
+        tank.happiness = Math.min(100, tank.happiness + 3);
+        tank.cleanUntil = timestamp + CLEAN_COOLDOWN;
+        record(model, 'clean');
+        return success('水質恢復，魚群在清澈的水中游動。', { xpGained: earnXp(model, 8) });
+      });
+    },
+    collect() {
+      return act(() => {
+        const amount = Math.floor(model.pendingCoins);
+        if (!amount) return failure('魚群正在累積貝幣，過一會再來收取。');
+        model.pendingCoins -= amount;
+        model.coins = balance(model.coins + amount);
+        record(model, 'collect');
+        record(model, 'coinsCollected', amount);
+        return success(`收取了 ${format(amount)} 枚貝幣。`, { amount, xpGained: earnXp(model, Math.min(45, Math.floor(amount / 30))) });
+      });
+    },
+    buyFish(id) {
+      return act(tank => {
+        const fish = speciesById.get(id);
+        if (!fish) return failure('目前找不到這個魚種。');
+        const problem = purchaseProblem(model, fish);
+        if (problem) return failure(problem);
+        if (tank.fish.length >= habitatsById.get(model.activeHabitat).capacity) return failure('這座魚缸已經住滿了。');
+        spend(model, fish);
+        tank.fish.push({ uid: `f${model.nextFishId++}`, speciesId: id });
+        const isNew = !model.discoveredSpeciesIds.includes(id);
+        if (isNew) model.discoveredSpeciesIds.push(id);
+        record(model, 'buyFish');
+        return success(`${fish.name}加入了${habitatsById.get(model.activeHabitat).name}。`, { xpGained: earnXp(model, isNew ? 25 : 13) });
+      });
+    },
+    unlockHabitat(id) {
+      return act(() => {
+        const habitat = habitatsById.get(id);
+        if (!habitat) return failure('目前找不到這座魚缸。');
+        if (model.habitats[id]) return failure('這座魚缸已解鎖。');
+        const problem = purchaseProblem(model, habitat);
+        if (problem) return failure(problem);
+        spend(model, habitat);
+        model.habitats[id] = newTank();
+        model.activeHabitat = id;
+        record(model, 'unlockHabitat');
+        return success(`解鎖了${habitat.name}。`, { xpGained: earnXp(model, 55) });
+      });
+    },
+    switchHabitat(id) {
+      return act(() => {
+        if (!Object.hasOwn(model.habitats, id)) return failure('請先解鎖這座魚缸。');
+        model.activeHabitat = id;
+        return success(`來到${habitatsById.get(id).name}。`);
+      });
+    },
+    buyDecoration(id) {
+      return act(tank => {
+        const decoration = decorationsById.get(id);
+        if (!decoration) return failure('目前找不到這件裝飾。');
+        if (model.ownedDecorationIds.includes(id)) return failure('你已經擁有這件裝飾。');
+        const problem = purchaseProblem(model, decoration);
+        if (problem) return failure(problem);
+        spend(model, decoration);
+        model.ownedDecorationIds.push(id);
+        tank.decorationId = id;
+        record(model, 'decorate');
+        return success(`已在魚缸擺放${decoration.name}。`, { xpGained: earnXp(model, 18) });
+      });
+    },
+    equipDecoration(id) {
+      return act(tank => {
+        if (!model.ownedDecorationIds.includes(id)) return failure('請先取得這件裝飾。');
+        if (tank.decorationId === id) {
+          tank.decorationId = null;
+          return success(`已收起${decorationsById.get(id).name}。`);
+        }
+        tank.decorationId = id;
+        record(model, 'decorate');
+        return success(`已在魚缸擺放${decorationsById.get(id).name}。`);
+      });
+    },
+    claimQuest(id) {
+      return act(() => {
+        const quest = questsById.get(id);
+        if (!quest) return failure('目前找不到這項任務。');
+        const progress = getQuestProgress(model, quest);
+        if (progress.claimed) return failure('這項任務的獎勵已領取。');
+        if (!progress.complete) return failure('完成任務後即可領取獎勵。');
+        const tracker = quest.daily ? model.daily : model;
+        tracker.claimed.push(id);
+        model.coins = balance(model.coins + quest.coins);
+        model.pearls = balance(model.pearls + quest.pearls);
+        return success(`已領取「${quest.name}」的獎勵。`, { xpGained: earnXp(model, quest.xp) });
+      });
+    },
+    toggleSound() {
+      return act(() => {
+        model.sound = !model.sound;
+        return success(model.sound ? '已開啟音效。' : '已關閉音效。', { enabled: model.sound });
+      });
+    },
+  };
+}

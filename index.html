@@ -1,14 +1,162 @@
 <!doctype html>
 <html lang="zh-Hant">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Aquarium</title>
-  </head>
-  <body>
-    <main>
-      <h1>Aquarium</h1>
-      <p>網站建置中。</p>
-    </main>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#091824">
+  <meta name="description" content="潮汐小境是一款水族箱經營遊戲。照顧魚群、探索棲地，打造你的海底小境。">
+  <title>潮汐小境 · Tidelight</title>
+  <link rel="icon" href="./assets/tidelight.png" type="image/png">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./game.js"></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-shell" viewBox="0 0 24 24"><path d="M12 20c-2.5 0-3.6-1.3-3.6-2.6C5 16 3 13.8 3 11.5a2.6 2.6 0 0 1 2.1-2.6 3 3 0 0 1 3.6-3.3 3.3 3.3 0 0 1 6.6 0A3 3 0 0 1 18.9 9a2.6 2.6 0 0 1 2.1 2.6c0 2.3-2 4.5-5.4 5.9 0 1.3-1.1 2.5-3.6 2.5Z"/><path d="m6 9 3.5 4.9m8.5-4.9-3.5 4.9M12 7v7"/></symbol>
+    <symbol id="icon-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5c1.4 2 2.6 3 4.5 4.5-1.9 1.5-3.1 2.5-4.5 4.5-1.4-2-2.6-3-4.5-4.5 1.9-1.5 3.1-2.5 4.5-4.5Z"/></symbol>
+    <symbol id="icon-pearl" viewBox="0 0 24 24"><path d="m3 9 4.5-5h9L21 9l-9 11Z"/><path d="M3 9h18m-13.5-5L9 9l3 11 3-11 1.5-5"/></symbol>
+    <symbol id="icon-feed" viewBox="0 0 24 24"><path d="M3 12h18l-1.5 4.2a5 5 0 0 1-4.7 3.3H9.2a5 5 0 0 1-4.7-3.3L3 12Z"/><path d="M8 8h.01M12 4.5h.01M16.5 7.5h.01" stroke-width="2.6"/></symbol>
+    <symbol id="icon-fish" viewBox="0 0 24 24"><path d="M16 12c-2.8-5-8.8-5.7-13 0 4.2 5.7 10.2 5 13 0Zm0 0 4.5-3.5v7L16 12Z"/><path d="M7.5 12h.01M9 7.4l3-2.1 1.8 2.5" stroke-linecap="round"/></symbol>
+    <symbol id="icon-book" viewBox="0 0 24 24"><path d="M12 6c-2.8-2.2-6.2-2.3-9-1.1v13c2.8-1.2 6.2-1 9 1.1 2.8-2.2 6.2-2.3 9-1.1v-13C18.2 3.7 14.8 3.8 12 6Zm0 0v13M6.4 9.4l2.3.6m6.6 0 2.3-.6"/></symbol>
+    <symbol id="icon-coral" viewBox="0 0 24 24"><path d="M12 21v-7M8 21h8m-4-7c-3.2 0-6.5-2.2-6.5-5.8V6m6.5 8c3.2 0 6.5-2.2 6.5-5.8V6M12 14V3M5.7 9.8C4 9.8 3 8.5 3 7m15.3 2.8c1.7 0 2.7-1.3 2.7-2.8M12 9 9 6m3 3 3-3"/></symbol>
+    <symbol id="icon-journal" viewBox="0 0 24 24"><rect x="5.2" y="3.5" width="14.1" height="17" rx="2"/><path d="M3.4 8h4m-4 4h4m-4 4h4m3.2-7.5h5.1m-5.1 4h5.1"/></symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle fill="var(--icon-knob, #102431)" cx="9" cy="7" r="2"/><circle fill="var(--icon-knob, #102431)" cx="15" cy="12" r="2"/><circle fill="var(--icon-knob, #102431)" cx="10" cy="17" r="2"/></symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-spark" viewBox="0 0 24 24"><path d="M12 2.5c1.4 6.1 3.4 8.1 9.5 9.5-6.1 1.4-8.1 3.4-9.5 9.5-1.4-6.1-3.4-8.1-9.5-9.5C8.6 10.6 10.6 8.6 12 2.5Z"/></symbol>
+    <symbol id="icon-heart" viewBox="0 0 24 24"><path d="M20.4 6a4.3 4.3 0 0 0-6.1 0L12 8.2 9.7 6a4.3 4.3 0 0 0-6.1 6.1l8.4 8 8.4-8a4.3 4.3 0 0 0 0-6.1Z"/></symbol>
+    <symbol id="icon-drop" viewBox="0 0 24 24"><path d="M12 3c3.1 4.4 6.5 7.6 6.5 11.1a6.5 6.5 0 0 1-13 0C5.5 10.6 8.9 7.4 12 3Z"/><path d="M9 14.5c.1 1.5 1.3 2.6 2.6 2.8"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5.5 12 4.2 4.2 8.8-8.4"/></symbol>
+    <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="5.5" y="10" width="13" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v2"/></symbol>
+    <symbol id="icon-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m14.7 9.3-1.4 4-4 1.4 1.4-4 4-1.4Z"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="icon-wave" viewBox="0 0 24 24"><path d="M3 9c2.2 0 2.2-2 4.5-2s2.3 2 4.5 2 2.2-2 4.5-2 2.3 2 4.5 2M3 15c2.2 0 2.2-2 4.5-2s2.3 2 4.5 2 2.2-2 4.5-2 2.3 2 4.5 2"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M5 12h13m-5-5 5 5-5 5"/></symbol>
+    <symbol id="icon-sound" viewBox="0 0 24 24"><path d="M4 10h3l4-4v12l-4-4H4Zm11-1a4.3 4.3 0 0 1 0 6m2.8-8.9a8.3 8.3 0 0 1 0 11.8"/></symbol>
+    <symbol id="icon-mute" viewBox="0 0 24 24"><path d="M4 10h3l4-4v12l-4-4H4Zm11.5.3 4 4m0-4-4 4"/></symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8"/><path d="M12 7.2v5.3l3 1.5"/></symbol>
+    <symbol id="icon-gift" viewBox="0 0 24 24"><path d="M4 11h16v9H4zm-1-4h18v4H3zm9 0v13m0-13c-1.8 0-5.5-.5-5.5-2.8 0-2.7 5.5-.7 5.5 2.8Zm0 0c1.8 0 5.5-.5 5.5-2.8 0-2.7-5.5-.7-5.5 2.8Z"/></symbol>
+    <symbol id="icon-expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+    <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
+    <symbol id="icon-clean" viewBox="0 0 24 24"><path d="M8.5 7.2c.7 3 1.7 4 4.7 4.8-3 .7-4 1.7-4.7 4.8-.8-3.1-1.8-4.1-4.8-4.8 3-.8 4-1.8 4.8-4.8Zm9-3.7c.4 1.9 1.1 2.6 3 3-1.9.5-2.6 1.1-3 3-.5-1.9-1.2-2.5-3-3 1.8-.4 2.5-1.1 3-3Zm-.5 11c.4 1.7 1 2.3 2.7 2.8-1.7.4-2.3 1-2.7 2.8-.5-1.8-1.1-2.4-2.8-2.8 1.7-.5 2.3-1.1 2.8-2.8Z"/></symbol>
+  </svg>
+
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="wordmark">
+        <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#icon-shell"/></svg></span>
+        <span><span class="brand-title">潮汐小境</span><span class="brand-subtitle" lang="en">TIDELIGHT AQUARIUM</span></span>
+      </div>
+
+      <div class="player-status">
+        <div class="rank" aria-label="水族箱等級">
+          <span class="rank-badge"><svg class="icon" aria-hidden="true"><use href="#icon-spark"/></svg><span id="level-number">1</span></span>
+          <span class="rank-detail">
+            <span class="rank-name">水族箱等級</span>
+            <span class="rank-progress"><span class="meter" aria-hidden="true"><span id="xp-fill"></span></span><span id="xp-text">0 / 95 XP</span></span>
+          </span>
+        </div>
+        <div class="currency-group" aria-label="持有資源">
+          <div class="currency currency-gold" title="貝幣"><svg class="icon" aria-hidden="true"><use href="#icon-coin"/></svg><span class="sr-only">貝幣</span><span id="coin-count">1,280</span></div>
+          <div class="currency currency-pearl" title="珍珠"><svg class="icon" aria-hidden="true"><use href="#icon-pearl"/></svg><span class="sr-only">珍珠</span><span id="pearl-count">24</span></div>
+        </div>
+        <button type="button" class="square-button" aria-label="遊戲設定" title="遊戲設定" data-action="settings">
+          <svg class="icon" aria-hidden="true"><use href="#icon-settings"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="game-shell">
+    <div class="habitat-header">
+      <div>
+        <p class="habitat-eyebrow"><svg class="icon" aria-hidden="true"><use href="#icon-compass"/></svg><span>潮汐群島</span></p>
+        <h1 id="habitat-name">珊瑚淺灣</h1>
+      </div>
+      <button type="button" class="habitat-button button button-quiet" data-action="habitats">
+        <svg class="icon" aria-hidden="true"><use href="#icon-compass"/></svg><span>切換棲地</span><svg class="icon trailing" aria-hidden="true"><use href="#icon-chevron"/></svg>
+      </button>
+    </div>
+
+    <div class="game-layout">
+      <div class="tank-column">
+        <section class="tank-stage" id="tank-stage" data-habitat="reef" aria-label="水族箱">
+          <div class="tank-backdrop" aria-hidden="true"></div>
+          <canvas id="tank-canvas" aria-label="游動的魚群。可點選魚兒查看資訊。"></canvas>
+          <div class="tank-top">
+            <div class="tank-pill" title="目前住民與容量"><svg class="icon" aria-hidden="true"><use href="#icon-fish"/></svg><span>住民</span><strong id="tank-count">3 / 8</strong></div>
+          </div>
+          <div class="tank-bottom">
+            <p class="tank-hint"><svg class="icon" aria-hidden="true"><use href="#icon-info"/></svg>點選魚兒查看住民資訊</p>
+            <button type="button" class="tank-pill tank-clean" data-action="clean"><svg class="icon" aria-hidden="true"><use href="#icon-clean"/></svg><span>清潔魚缸</span></button>
+          </div>
+        </section>
+
+        <nav class="action-dock" aria-label="水族箱操作">
+          <button type="button" class="dock-button" data-action="shop">
+            <span class="dock-icon"><svg class="icon" aria-hidden="true"><use href="#icon-fish"/></svg></span><span>魚種商店</span>
+          </button>
+          <button type="button" class="dock-button" data-action="compendium">
+            <span class="dock-icon"><svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg></span><span>深海圖鑑</span>
+          </button>
+          <button type="button" class="dock-button dock-feed" id="feed-button" data-action="feed">
+            <span class="dock-icon"><svg class="icon" aria-hidden="true"><use href="#icon-feed"/></svg></span><span>餵食</span>
+          </button>
+          <button type="button" class="dock-button" data-action="decorate">
+            <span class="dock-icon"><svg class="icon" aria-hidden="true"><use href="#icon-coral"/></svg></span><span>佈置魚缸</span>
+          </button>
+          <button type="button" class="dock-button" data-action="journal">
+            <span class="dock-icon"><svg class="icon" aria-hidden="true"><use href="#icon-journal"/></svg></span><span>航海日誌</span>
+          </button>
+        </nav>
+      </div>
+
+      <aside class="dashboard" aria-label="水族箱日常">
+        <section class="dashboard-card task-card" aria-labelledby="quest-heading">
+          <header class="card-header">
+            <span class="card-icon card-icon-gold"><svg class="icon" aria-hidden="true"><use href="#icon-journal"/></svg></span>
+            <div><h2 id="quest-heading">每日委託</h2><p id="quest-summary">完成委託領取獎勵</p></div>
+          </header>
+          <div id="quest-list" class="quest-list"></div>
+        </section>
+
+        <section class="dashboard-card health-card" aria-labelledby="health-heading">
+          <header class="card-header">
+            <span class="card-icon card-icon-mint"><svg class="icon" aria-hidden="true"><use href="#icon-wave"/></svg></span>
+            <div><h2 id="health-heading">棲地狀態</h2></div>
+          </header>
+          <div class="habitat-stats">
+            <div class="habitat-stat">
+              <span class="stat-name"><svg class="icon stat-water" aria-hidden="true"><use href="#icon-drop"/></svg>水質</span><strong class="stat-value" id="freshness-value">86%</strong>
+              <div class="meter meter-water" aria-hidden="true"><span id="freshness-fill"></span></div>
+            </div>
+            <div class="habitat-stat">
+              <span class="stat-name"><svg class="icon stat-heart" aria-hidden="true"><use href="#icon-heart"/></svg>住民心情</span><strong class="stat-value" id="happiness-value">74%</strong>
+              <div class="meter meter-heart" aria-hidden="true"><span id="happiness-fill"></span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="dashboard-card income-card" aria-label="待收貝幣">
+          <div class="income-top">
+            <span class="income-icon"><svg class="icon" aria-hidden="true"><use href="#icon-coin"/></svg></span>
+            <div><p class="income-label">待收貝幣</p><strong id="pending-count">120</strong></div>
+            <span id="rate-count" class="income-rate"></span>
+          </div>
+          <button type="button" id="collect-button" class="button button-gold" data-action="collect"><svg class="icon" aria-hidden="true"><use href="#icon-shell"/></svg>收取貝幣</button>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <dialog id="game-dialog" aria-labelledby="dialog-title">
+    <header class="dialog-header">
+      <div><p id="dialog-kicker" class="dialog-kicker"></p><h2 id="dialog-title"></h2></div>
+      <button type="button" class="square-button" aria-label="關閉" title="關閉" data-action="close-dialog"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button>
+    </header>
+    <div id="dialog-content"></div>
+  </dialog>
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="false"></div>
+  <noscript><p class="noscript">請開啟 JavaScript 以遊玩潮汐小境。</p></noscript>
+</body>
 </html>
