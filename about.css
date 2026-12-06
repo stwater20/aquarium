@@ -131,7 +131,13 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--mint); outline
   content: "";
 }
 
-.hero-content { padding-block: 4rem; }
+.hero-content {
+  display: grid;
+  grid-template-columns: minmax(0, .98fr) minmax(0, 1.02fr);
+  align-items: center;
+  gap: clamp(.65rem, 2.3vw, 2rem);
+  padding-block: 4rem;
+}
 
 .hero h1 {
   margin: 0;
@@ -170,6 +176,49 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--mint); outline
 .secondary-link { border-color: #8fc7cd9e; background: #102732ec; color: #d9f7f6; }
 .secondary-link:hover { border-color: var(--mint); background: #1b414b; }
 .hero-note { margin: 1rem 0 0; color: var(--muted); font-size: .875rem; }
+
+.hero-fish-display {
+  position: relative;
+  height: clamp(16rem, 36vw, 28rem);
+  isolation: isolate;
+  pointer-events: none;
+}
+
+.hero-fish-display::before {
+  position: absolute;
+  z-index: -1;
+  inset: 7% 4% 5% 1%;
+  background: radial-gradient(ellipse at 48% 48%, #78e3ed2e, transparent 70%);
+  content: "";
+}
+
+.hero-fish {
+  position: absolute;
+  display: block;
+  height: auto;
+  filter: drop-shadow(0 .6rem .8rem #04131ebd) drop-shadow(0 0 .95rem #96f7f632);
+}
+
+.hero-fish-clown {
+  top: 24%;
+  left: -4%;
+  width: 68%;
+  transform: rotate(-8deg);
+}
+
+.hero-fish-damselfish {
+  top: 0;
+  right: 2%;
+  width: 51%;
+  transform: scaleX(-1) rotate(-9deg);
+}
+
+.hero-fish-tang {
+  right: -3%;
+  bottom: 0;
+  width: 61%;
+  transform: scaleX(-1) rotate(-7deg);
+}
 
 .intro-section { padding-block: clamp(2.9rem, 7vw, 5.1rem); }
 .intro-section + .intro-section { border-top: 1px solid var(--line); }
@@ -295,6 +344,14 @@ h2 {
   .habitat-feature h3 { font-size: 1.6rem; }
   .habitat-feature img { object-position: center 47%; }
   .species-list { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 42rem) {
+  .hero-content { grid-template-columns: minmax(0, 1fr); gap: 0; padding-block: 3rem .9rem; }
+  .hero-fish-display { width: min(100%, 29rem); height: clamp(10rem, 43vw, 15rem); margin: .15rem auto 0; }
+  .hero-fish-clown { top: 15%; left: 0; width: 54%; }
+  .hero-fish-damselfish { right: 6%; width: 39%; }
+  .hero-fish-tang { right: 0; width: 50%; }
 }
 
 @media (max-width: 36rem) {

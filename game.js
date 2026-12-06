@@ -1,5 +1,5 @@
 import { createGame, decorations, habitats, quests, species } from './game-state.js?v=2';
-import { createScene, drawDecorationPortrait, drawPortrait } from './fish-scene.js?v=2';
+import { createScene, drawDecorationPortrait, drawPortrait } from './fish-scene.js?v=3';
 
 const game = createGame();
 const number = new Intl.NumberFormat('zh-TW');
