@@ -67,38 +67,37 @@ function clown(ctx, phase) {
   ctx.translate(-61, 3);
   ctx.scale(.85 + Math.sin(phase) * .15, 1);
   ctx.translate(61, -3);
-  shape(ctx, tail, linear(ctx, -100, -21, -70, 24, [0, '#7c2b39'], [.25, '#fb9f43'],
-    [.66, '#e65d41'], [1, '#a73338']), '#76263c', 2);
-  line(ctx, 'M-99-20Q-94-4-99 23M-92-17Q-85-1-92 20M-84-12Q-77 1-84 15', 'rgba(255,189,92,.52)', 1.3);
+  shape(ctx, tail, linear(ctx, -100, -21, -70, 24, [0, '#efb84f'], [.25, '#ffe384'],
+    [.66, '#f2ba48'], [1, '#b87434']), '#996031', 2);
+  line(ctx, 'M-99-20Q-94-4-99 23M-92-17Q-85-1-92 20M-84-12Q-77 1-84 15', 'rgba(255,237,161,.7)', 1.3);
   ctx.restore();
   shape(ctx, 'M-37-23C-29-37-8-52 10-50C22-49 27-42 29-35L2-21Z',
-    linear(ctx, 5, -52, 1, -26, [0, '#672739'], [.22, '#fa9255'], [1, '#a13442']), '#712c41', 2);
+    linear(ctx, 5, -52, 1, -26, [0, '#e1944f'], [.25, '#713d39'], [1, '#2a2436']), '#4c333d', 2);
   shape(ctx, 'M-16 25Q-6 53 21 45Q31 40 34 31Z',
-    linear(ctx, 9, 23, 9, 46, [0, '#f08345'], [1, '#813450']), '#75304a', 1.5);
-  const bodyPath = shape(ctx, body, linear(ctx, -16, -42, 7, 38, [0, '#ffc475'], [.20, '#ffad52'],
-    [.48, '#fc7b45'], [.81, '#e65342'], [1, '#a83653']), '#913143', 2);
+    linear(ctx, 9, 23, 9, 46, [0, '#d27942'], [1, '#6a383a']), '#51313c', 1.5);
+  const bodyPath = shape(ctx, body, linear(ctx, -19, -43, 14, 41, [0, '#a86745'], [.24, '#663a39'],
+    [.51, '#3f2e3b'], [.73, '#8d4635'], [1, '#e19049']), '#49313b', 2);
   ctx.save();
   ctx.clip(bodyPath);
-  shape(ctx, 'M-61-30Q-47-17-47 1Q-48 16-43 25L-53 33Q-65 9-64-11Z',
-    linear(ctx, -48, -21, -52, 28, [0, '#fefef1'], [.42, '#fff5dd'], [1, '#e6a4a2']), '#583040', 3.8);
-  shape(ctx, 'M-19-41Q-10-30-6-20Q-3-13 4-9Q16-4 9 5Q0 12 4 24Q7 31 20 39L-1 47Q-17 38-18 21Q-18 13-24 8Q-33 2-27-10Q-24-22-37-39Z',
-    linear(ctx, -20, -31, 5, 35, [0, '#fefbef'], [.55, '#fff3da'], [1, '#e7acb1']), '#583040', 4.2);
-  shape(ctx, 'M33-43Q38-29 35-15Q33-6 26 4Q22 13 29 22Q33 29 44 32L36 45Q20 39 16 25Q13 15 16 8Q25-10 20-28Z',
-    linear(ctx, 29, -33, 31, 32, [0, '#fffdf5'], [.48, '#fff2d6'], [1, '#e7adb0']), '#632f3b', 3.2);
-  disk(ctx, -20, -24, 46, 5, 'rgba(255,247,191,.23)', -.16);
-  disk(ctx, 32, 25, 46, 9, 'rgba(128,36,101,.16)', -.11);
-  flecks(ctx, 36, 2, 1.25, 'rgba(255,228,186,.46)', 12);
-  flecks(ctx, -39, -8, 1, 'rgba(255,236,193,.41)', 10);
+  glow(ctx, 61, 9, 46, 'rgba(255,167,86,.73)');
+  const band = linear(ctx, 0, -38, 0, 38, [0, '#ffffee'], [.49, '#faf4e2'], [1, '#c7b6be']);
+  shape(ctx, 'M-62-23Q-56-11-55 1Q-55 16-49 24L-62 32Q-67 9-66-10Z', band, '#4b333b', 2.2);
+  shape(ctx, 'M-26-43Q-18-30-13-16Q-9-7-3 1Q1 11 1 21Q3 33 9 41L-12 46Q-24 35-25 22Q-25 13-31 3Q-39-14-42-38Z',
+    band, '#4b333b', 2.6);
+  shape(ctx, 'M32-44Q39-29 35-15Q31-4 25 5Q20 13 27 26Q33 35 38 40L20 45Q9 36 7 24Q4 14 10 6Q25-16 16-38Z',
+    band, '#4b333b', 2.6);
+  disk(ctx, -21, -25, 47, 5, 'rgba(255,228,196,.2)', -.16);
+  flecks(ctx, 38, 3, 1.25, 'rgba(255,218,160,.53)', 12);
   ctx.restore();
   ctx.save();
   ctx.translate(12, 10);
   ctx.rotate(Math.sin(phase + .8) * .18);
   shape(ctx, 'M2-5Q-12-8-25 8Q-34 25-18 25Q-1 24 7 10Q9-1 2-5Z',
-    linear(ctx, 4, -10, -30, 23, [0, '#ffbc5a'], [.55, '#f0784c'], [1, '#993647']), '#a23d46', 1.4);
+    linear(ctx, 4, -10, -30, 23, [0, '#ffcb70'], [.55, '#d98843'], [1, '#a85837']), '#7e493a', 1.4);
   line(ctx, 'M-2 4Q-12 5-22 18M2 6Q-7 13-19 20', 'rgba(255,218,161,.59)');
   ctx.restore();
-  eye(ctx, 47, -7, 10, '#e9a357');
-  line(ctx, 'M63 9Q59 11 55 10', '#97383d', 1.8);
+  eye(ctx, 47, -7, 10, '#df9a55');
+  line(ctx, 'M63 9Q59 11 55 10', '#69413c', 1.8);
   disk(ctx, 57, -19, 6, 2.1, 'rgba(255,237,180,.3)', .43);
 }
 
@@ -110,7 +109,7 @@ function tang(ctx, phase) {
   ctx.scale(.86 + Math.sin(phase) * .14, 1);
   ctx.translate(75, -3);
   shape(ctx, tail, linear(ctx, -114, -30, -83, 26, [0, '#fff2a0'], [.27, '#ffe167'],
-    [.65, '#f6bb3f'], [1, '#d57a35']), '#c18144', 1.8);
+    [.65, '#f6bb3f'], [1, '#d57a35']), '#292d45', 2);
   line(ctx, 'M-111-24Q-93-3-75 4M-113-14Q-97-1-75 4M-114 11Q-95 6-75 4M-113 24Q-93 10-75 4',
     'rgba(185,127,56,.47)');
   ctx.restore();
@@ -123,7 +122,7 @@ function tang(ctx, phase) {
   ctx.save();
   ctx.clip(bodyPath);
   shape(ctx, 'M-78 4Q-55 1-38-16Q-16-38 12-31Q37-29 41-16Q43-9 29-12Q-9-21-22-1Q-37 16-50 19Z',
-    linear(ctx, -23, -35, -28, 22, [0, '#2e459f'], [1, '#222d74']));
+    linear(ctx, -23, -35, -28, 22, [0, '#2b377a'], [1, '#20244c']));
   shape(ctx, 'M-28 24Q-12 24 4 15Q27 3 42 13Q57 23 61 19L48 35Q28 36 15 29Q2 29-13 38Z',
     linear(ctx, -4, 18, 35, 40, [0, '#293f96'], [1, '#523aa6']));
   line(ctx, 'M-33-26Q1-46 33-30', 'rgba(203,255,255,.59)', 2.3);
@@ -141,105 +140,135 @@ function tang(ctx, phase) {
   line(ctx, 'M75 4Q68 7 62 5', '#2d4caa', 1.5);
 }
 
-function jelly(ctx, phase) {
-  const pulse = Math.sin(phase * .7);
-  glow(ctx, -4, -6, 84, 'rgba(151,121,249,.19)');
+function damselfish(ctx, phase) {
+  const white = linear(ctx, -20, -52, 21, 53, [0, '#fffef2'], [.33, '#f0f6e9'], [.68, '#becfda'], [1, '#95a8bf']);
+  const black = linear(ctx, -23, -48, 14, 52, [0, '#4b5b6f'], [.31, '#222d42'], [.63, '#171e2f'], [1, '#314158']);
   ctx.save();
-  ctx.scale(1 + pulse * .035, 1 - pulse * .06);
-  for (let index = 0; index < 9; index += 1) {
-    const x = (index - 4) * 10;
-    const length = 34 + (index % 4) * 11;
-    const bend = Math.sin(phase * .8 + index * .54) * 13;
-    const path = `M${x} 10Q${x + 8 + bend} 23 ${x + bend * .4} 35T${x + bend} ${length + 20}`;
-    line(ctx, path, linear(ctx, x, 5, x, length + 12, [0, '#ecd9ff'], [.32, '#ad8df7'],
-      [1, 'rgba(115,210,255,.08)']), index % 2 ? 1.6 : 2.2);
-    if (index % 2 === 0) {
-      disk(ctx, x + bend * .4 + 3, 35, 1.15, 1.1, '#dec6f0');
+  ctx.translate(-49, 2);
+  ctx.scale(.86 + Math.sin(phase) * .14, 1);
+  ctx.translate(49, -2);
+  shape(ctx, 'M-41-3Q-61-15-84-26Q-94-26-90-19L-76-2Q-74 2-80 10L-91 25Q-95 34-85 32Q-64 24-43 8Z',
+    white, '#97b5c8', 1.65);
+  line(ctx, 'M-87-22Q-72-5-51 2M-89 26Q-69 12-52 6', '#c1dce4', 1.3);
+  ctx.restore();
+  shape(ctx, 'M-42-12Q-41-31-24-43L-13-48L-9-45L5-50L8-46L22-43Q30-39 31-30L21-19Z',
+    black, '#5e7288', 1.55);
+  shape(ctx, 'M-42 12Q-39 37-18 47Q-1 51 10 38L17 28Z', black, '#536578', 1.4);
+  const bodyPath = shape(ctx, 'M-49 4Q-44-10-35-23C-25-40-7-47 16-41Q35-38 46-25Q58-14 61-4Q66 8 58 18Q51 26 29 34C10 46-16 41-31 29Q-43 19-49 7Z',
+    white, '#536c80', 1.75);
+  ctx.save();
+  ctx.clip(bodyPath);
+  shape(ctx, 'M-48-41Q-37-23-35-9Q-31 3-34 14Q-34 27-18 42L-40 47L-64 13Z', black);
+  shape(ctx, 'M-16-46Q1-41 6-24Q8-10 6 2Q3 20 17 39L-4 51Q-18 37-20 21Q-25 4-21-11Q-17-27-34-42Z', black);
+  shape(ctx, 'M39-44Q34-24 38-13Q42-5 36 7Q29 19 34 33L55 33Q50 22 54 12Q59 3 56-12L60-28Z', black);
+  line(ctx, 'M-35-19Q-13-44 25-33', 'rgba(250,255,254,.42)', 1.8);
+  flecks(ctx, 7, -2, 1.1, 'rgba(253,255,254,.5)', 11);
+  ctx.restore();
+  ctx.save();
+  ctx.translate(12, 10);
+  ctx.rotate(Math.sin(phase + .8) * .15);
+  shape(ctx, 'M5-5Q-9-7-21 4Q-29 18-17 20Q-3 18 6 7Q10-1 5-5Z',
+    linear(ctx, 3, -11, -19, 20, [0, 'rgba(238,247,244,.9)'], [1, 'rgba(117,147,173,.84)']), 'rgba(118,146,170,.78)', 1.1);
+  line(ctx, 'M2-1Q-11 4-20 13', 'rgba(232,248,252,.62)', 1.1);
+  ctx.restore();
+  eye(ctx, 46, -7, 8.9, '#bec9bf');
+  line(ctx, 'M61 9Q56 10 53 8', '#657b8d', 1.3);
+}
+
+function flyingFish(ctx, phase) {
+  ctx.save();
+  ctx.translate(-68, 4);
+  ctx.scale(.88 + Math.sin(phase) * .13, 1);
+  ctx.translate(68, -4);
+  shape(ctx, 'M-63 0Q-80-7-104-26Q-108-27-107-21L-91 4Q-95 10-113 35Q-120 49-116 50Q-88 32-64 9Z',
+    linear(ctx, -104, -26, -91, 49, [0, '#617999'], [.31, '#91c1d2'], [.55, '#42648b'], [1, '#6aa4b5']),
+    '#6291a9', 1.45);
+  line(ctx, 'M-103-20Q-90-4-72 4M-110 38Q-91 18-72 6', 'rgba(187,234,227,.54)', 1.3);
+  ctx.restore();
+
+  shape(ctx, 'M-42-5Q-54-23-49-32Q-31-28-18-11Z',
+    linear(ctx, -52, -32, -31, -9, [0, '#8ea4ae'], [1, '#3d6390']), '#8ab4c9', 1.1);
+  shape(ctx, 'M1 4Q-32 14-46 38Q-31 44-12 35Q1 30 16 15Z',
+    linear(ctx, -35, 37, 10, 8, [0, '#dee8c5'], [.57, '#a5cba8'], [1, '#536f7c']), '#c1d5ac', 1.25);
+
+  const body = 'M-76 3Q-52-6-29-12Q1-24 42-18Q62-17 75-7Q79 0 73 6Q52 16 26 18Q-16 23-47 14Q-66 9-76 8Z';
+  const bodyPath = shape(ctx, body, linear(ctx, 2, -23, 3, 20, [0, '#26446a'], [.26, '#4d7da4'], [.49, '#8bbccd'],
+    [.68, '#c2e4e4'], [1, '#f1f7d9']), '#597e99', 1.6);
+  ctx.save();
+  ctx.clip(bodyPath);
+  line(ctx, 'M-67 5Q-22-2 18-6Q44-9 66-7', 'rgba(243,255,248,.63)', 1.6);
+  for (let index = 0; index < 5; index += 1) {
+    flecks(ctx, -39 + index * 15, -3 + (index % 2 === 0 ? 2 : 0), .91, 'rgba(241,253,235,.58)', 8);
+  }
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(27, 6);
+  ctx.rotate(Math.sin(phase + .9) * .11);
+  const wing = 'M2-4Q-22-24-58-34Q-73-36-94-30Q-103-26-92-18Q-82-11-86-4Q-90 3-80 12Q-71 20-75 27Q-78 35-61 34Q-44 32-31 23Q-18 14 0 10Q11 5 2-4Z';
+  const wingPath = shape(ctx, wing, linear(ctx, -83, -33, -15, 26, [0, '#dfebaa'], [.34, '#b9d391'],
+    [.62, '#8caa80'], [1, '#476a69']), '#b6cea0', 1.4);
+  ctx.save();
+  ctx.clip(wingPath);
+  for (let index = 0; index < 7; index += 1) {
+    const y = 9 * index - 26;
+    line(ctx, `M2 3Q-44 ${y * .47 - 3} -94 ${y}`, 'rgba(241,242,181,.51)', .98);
+    for (let col = 0; col < 7; col += 1) {
+      const x = -90 + col * 11.2;
+      const dotY = y * (1 - col * .12) + (col % 2) * 2;
+      disk(ctx, x, dotY, 2.55 - col * .19, 1.55, 'rgba(103,65,64,.73)', .24);
+      disk(ctx, x + .65, dotY + .7, 1, .52, 'rgba(167,107,71,.58)', .24);
     }
   }
-  const hood = 'M-62 6C-62-17-43-47-16-52C20-63 50-32 61-7Q70 16 54 22Q31 34 12 24Q0 19-8 25Q-22 34-36 24Q-51 25-61 16Q-66 12-62 6Z';
-  shape(ctx, hood, linear(ctx, -15, -54, 0, 30, [0, '#f8e7ff'], [.13, '#c4b5ff'],
-    [.37, 'rgba(164,143,246,.96)'], [.74, 'rgba(108,135,238,.55)'], [1, 'rgba(211,159,255,.87)']),
-    '#d0b9fe', 1.55);
-  glow(ctx, -25, -25, 29, 'rgba(255,223,255,.36)');
-  glow(ctx, 22, -10, 22, 'rgba(167,240,255,.30)');
-  line(ctx, 'M-57 10Q-39-1-23 8T9 10T42 10T60 7', '#f8d7ff', 2.1);
-  line(ctx, 'M-54 17Q-38 7-20 17T12 17T43 17T59 14', 'rgba(193,221,255,.85)', 1.45);
-  line(ctx, 'M-44-14Q-35-36-12-44Q7-53 26-36', 'rgba(255,247,255,.88)', 2.1);
-  line(ctx, 'M-32 7Q-30-17-13-38M-15 10Q-8-20 2-43M8 11Q13-20 13-39M30 13Q38-11 26-34',
-    'rgba(233,208,252,.40)', 1.5);
-  for (let index = 0; index < 21; index += 1) {
-    const angle = index * 2.342;
-    const radius = 10 + ((index * 13) % 34);
-    disk(ctx, Math.cos(angle) * radius * 1.1, Math.sin(angle) * radius * .57 - 12,
-      1.05 + index % 4 * .19, 1, index % 3 ? '#d8c3ff' : '#fff1f5');
-  }
   ctx.restore();
+  line(ctx, 'M0-1Q-35-24-68-30', '#e2eea9', 1.4);
+  ctx.restore();
+
+  eye(ctx, 61, -7, 7, '#aed7cf');
+  line(ctx, 'M77 1Q73 3 69 2M54 5Q50 10 45 9', '#577b89', 1.3);
 }
 
-function betta(ctx, phase) {
+function emperor(ctx, phase) {
   ctx.save();
-  ctx.translate(-36, 0);
-  ctx.scale(.91 + Math.sin(phase) * .12, 1 + Math.sin(phase + 1) * .063);
-  ctx.translate(36, 0);
-  const train = 'M-24 0C-46-22-55-46-86-48Q-103-56-115-43Q-105-26-116-20Q-132-4-116 4Q-109 17-118 27Q-123 41-106 43Q-90 38-82 52Q-62 54-55 42Q-45 24-25 8Z';
-  shape(ctx, train, linear(ctx, -111, -49, -37, 45, [0, '#ffb488'], [.23, '#f8799c'], [.52, '#a23477'],
-    [.77, '#612555'], [1, '#e87291']), '#d376a9', 1.2);
-  for (let index = 0; index < 8; index += 1) {
-    const y = (index - 3.5) * 11;
-    line(ctx, `M-34 5Q-63 ${y * .36} -111 ${y}`, index % 2 ? 'rgba(255,166,178,.55)' : 'rgba(252,123,169,.58)', 1.35);
-  }
-  line(ctx, 'M-111-43Q-101-27-109-22M-118-14Q-122-6-114 0M-116 22Q-119 33-112 38M-95 40Q-87 41-83 49',
-    'rgba(255,228,192,.67)', 1.55);
+  ctx.translate(-56, 2);
+  ctx.scale(.9 + Math.sin(phase) * .12, 1);
+  ctx.translate(56, -2);
+  shape(ctx, 'M-46-7Q-64-20-82-22Q-95-22-89-12Q-85 1-90 12Q-94 22-83 23Q-63 21-47 8Z',
+    linear(ctx, -86, -23, -57, 22, [0, '#fff09a'], [.29, '#ffd365'], [.65, '#ebb148'], [1, '#bc793c']),
+    '#d9ab53', 1.5);
+  line(ctx, 'M-86-17Q-64-10-50-3M-89-5Q-63-4-49 1M-86 15Q-66 8-50 5', 'rgba(255,245,172,.63)', 1.3);
   ctx.restore();
-  shape(ctx, 'M-62-9Q-31-50 2-37Q21-28 33-15L-13 3Z',
-    linear(ctx, -13, -42, -9, 0, [0, '#ffbd9d'], [.18, '#ec789b'], [1, '#842657']), '#db779e', 1.45);
-  shape(ctx, 'M-46 4Q-41 35-17 46Q2 56 20 42Q16 41 32 24Q41 19 44 13L4 10Z',
-    linear(ctx, -27, 16, -13, 46, [0, '#dc5e91'], [.65, '#a73f83'], [1, '#f79ca3']), '#d573a7', 1.25);
-  line(ctx, 'M-8 25Q-6 43-16 46M4 25Q4 45-6 49M15 22Q17 39 6 46', 'rgba(255,192,198,.64)', 1.15);
-  const body = 'M-59-3Q-44-13-31-16Q0-27 29-19Q48-15 51-5Q56 0 53 7Q48 19 29 24Q5 30-21 20Q-47 11-59 4Z';
-  const bodyPath = shape(ctx, body, linear(ctx, -12, -23, 0, 28, [0, '#ffcc99'], [.35, '#ef8a9d'],
-    [.70, '#bf4d89'], [1, '#69365e']), '#813961', 1.5);
+  shape(ctx, 'M-63-8Q-71-32-51-42Q-26-55 12-51Q37-46 44-32L23-21Z',
+    linear(ctx, -22, -52, 17, -25, [0, '#f8e489'], [.19, '#7ac3ef'], [.58, '#3f73b1'], [1, '#345694']),
+    '#78b7df', 1.45);
+  shape(ctx, 'M-62 11Q-61 38-41 46Q-9 57 22 41L41 23Z',
+    linear(ctx, -12, 20, -8, 51, [0, '#294170'], [.54, '#537bba'], [1, '#76d2ee']), '#668fbd', 1.4);
+  const bodyPath = shape(ctx, 'M-63 1Q-63-18-48-32Q-30-45-10-43Q21-44 37-30Q48-18 55-9Q60-3 68 0Q75 4 68 10Q59 10 55 15Q49 29 25 39Q-4 49-25 42Q-55 34-63 8Z',
+    linear(ctx, -10, -47, 8, 45, [0, '#81cfee'], [.31, '#5298c9'], [.58, '#3975af'], [1, '#2f4785']),
+    '#2c5985', 1.6);
   ctx.save();
   ctx.clip(bodyPath);
-  for (let index = 0; index < 6; index += 1) {
-    flecks(ctx, -44 + index * 13, 1 - (index % 2) * 5, .97, 'rgba(255,217,210,.42)', 8);
+  for (let index = 0; index < 9; index += 1) {
+    const y = index * 9.1 - 39;
+    line(ctx, `M-68 ${y + 5}Q-24 ${y - 5} 17 ${y}Q32 ${y + 1} 47 ${y + 4}`,
+      index < 5 ? '#ffe38a' : '#edc56e', 2.55);
   }
-  line(ctx, 'M-38-9Q1-25 33-13', 'rgba(255,227,195,.5)', 2);
+  shape(ctx, 'M48-31Q52-24 59-17L79-6L75 22Q60 25 46 31Q45 20 47 12Q51-7 44-21Z',
+    linear(ctx, 67, -30, 46, 32, [0, '#d1f0e8'], [.49, '#b8e9e6'], [.78, '#70bad7'], [1, '#6091b9']));
+  shape(ctx, 'M33-43Q39-33 42-24Q44-13 42-6Q40 1 45 11Q48 19 42 31L29 36Q34 22 30 15Q26 6 28-1Q32-12 31-17Q27-30 22-41Z',
+    linear(ctx, 34, -33, 40, 32, [0, '#334775'], [.38, '#172638'], [.79, '#1d2e4c'], [1, '#304a62']),
+    '#70c0e6', 1.25);
+  line(ctx, 'M-48-29Q-15-47 14-36M52 12Q61 7 66 7', 'rgba(202,252,255,.75)', 1.5);
   ctx.restore();
-  eye(ctx, 40, -5, 7.7, '#e7a275');
-  line(ctx, 'M50 7Q45 9 43 8', '#8c365c', 1.3);
-  line(ctx, `M29 13Q19 30 6 ${43 + Math.sin(phase) * 5}`, '#f5adbe', 2.1);
-}
-
-function angel(ctx, phase) {
   ctx.save();
-  ctx.translate(-42, 0);
-  ctx.scale(.91 + Math.sin(phase) * .14, 1);
-  ctx.translate(42, 0);
-  shape(ctx, 'M-31 2Q-55-19-83-20Q-94-18-84-7Q-78 1-87 18Q-92 28-81 27Q-57 18-31 8Z',
-    linear(ctx, -81, -21, -50, 23, [0, '#fff1b0'], [.48, '#d4efd3'], [1, '#509ab3']), '#8fcdc8', 1.4);
-  line(ctx, 'M-85-17Q-64-8-48 2M-81 2L-47 5M-83 21Q-67 11-47 7', 'rgba(242,255,221,.65)', 1.1);
+  ctx.translate(24, 13);
+  ctx.rotate(Math.sin(phase + 1) * .13);
+  shape(ctx, 'M5-5Q-5-10-19 3Q-29 16-15 17Q-4 16 6 6Q10-1 5-5Z',
+    linear(ctx, 6, -8, -20, 16, [0, '#8dd4e8'], [.38, '#4789ae'], [1, '#385b92']), '#7fb1cd', 1.1);
+  line(ctx, 'M2 1Q-11 4-18 12', 'rgba(176,230,237,.55)', 1);
   ctx.restore();
-  const finFill = linear(ctx, 4, -72, -4, 68, [0, '#fff0a5'], [.23, '#8bd8cd'], [.46, '#327d9e'],
-    [.72, '#68c6bc'], [1, '#fae990']);
-  shape(ctx, 'M-44-3Q-34-39-5-58Q12-75 30-75Q19-60 18-47Q23-37 31-24L9 3Z', finFill, '#a3dfd8', 1.4);
-  shape(ctx, 'M-41 7Q-38 38-17 54Q2 67 13 71Q19 72 13 64Q5 48 26 31L27 14Z', finFill, '#a3e1cf', 1.4);
-  line(ctx, 'M24-70Q7-53-5-30M16-60Q-5-49-18-22M7 65Q-8 48-20 34M-5 57Q-20 46-30 29', '#9fe9da', 1.2);
-  const bodyPath = shape(ctx, 'M-50 5Q-41-16-23-29Q-3-44 20-32Q35-20 43-10Q49-2 54 1Q60 5 52 9Q43 10 39 19Q24 39 4 42Q-25 44-50 10Z',
-    linear(ctx, 0, -35, 18, 42, [0, '#faffd9'], [.25, '#ddf8d6'], [.54, '#9be3cd'],
-      [.80, '#6ab9b9'], [1, '#3f8c9e']), '#418691', 1.5);
-  ctx.save();
-  ctx.clip(bodyPath);
-  shape(ctx, 'M-28-50Q-19-25-23 13Q-24 31-17 44L-28 48Q-38 20-35-12L-35-54Z', '#4f90a7');
-  shape(ctx, 'M-6-46Q8-22 1 14Q-3 37 4 46L-8 51Q-17 31-12 11Q-8-10-21-35Z', '#3f839f');
-  shape(ctx, 'M24-38Q23-16 18-2Q13 18 24 37L14 46Q1 13 8-3Q15-17 13-37Z', '#4b97a9');
-  disk(ctx, -15, -22, 32, 4.5, 'rgba(246,255,225,.54)', -.31);
-  flecks(ctx, 18, 6, 1.15, 'rgba(250,255,207,.55)', 12);
-  ctx.restore();
-  eye(ctx, 40, -6, 7.9, '#e9cf7b');
-  line(ctx, `M26 24Q21 46 13 ${81 + Math.sin(phase) * 6}M22 27Q12 53 4 ${70 - Math.sin(phase) * 10}`, '#e2edbe', 1.75);
-  line(ctx, 'M53 6L48 6', '#549497', 1.2);
+  eye(ctx, 36, -7, 7.5, '#9ed3da');
+  line(ctx, 'M69 6Q63 8 61 7', '#59849b', 1.35);
 }
 
 function seahorse(ctx, phase) {
@@ -265,6 +294,10 @@ function seahorse(ctx, phase) {
     linear(ctx, 1, -64, 20, -48, [0, '#ffe3a8'], [1, '#df876a']), '#d09070', 1.1);
   line(ctx, 'M-17-3Q-5 4 13-2M-18 4Q-5 11 14 6M-16 11Q-4 18 14 14M-14 18Q-3 25 10 22M-10 24Q-3 28 3 27',
     'rgba(164,101,70,.48)', 1.2);
+  for (const [x, y, size] of [[-9, -17, 3.55], [-18, -4, 3.3], [-18, 11, 3.15]]) {
+    disk(ctx, x, y, size + .9, size * .72 + .7, 'rgba(255,205,137,.53)', .27);
+    disk(ctx, x, y, size, size * .7, '#52343c', .27);
+  }
   line(ctx, 'M10-49Q16-53 25-49', 'rgba(255,249,203,.75)', 1.7);
   flecks(ctx, -11, -36, 1.06, 'rgba(255,245,195,.63)', 8);
   eye(ctx, 23, -42, 7.2, '#f3b76c');
@@ -273,35 +306,38 @@ function seahorse(ctx, phase) {
 
 function ray(ctx, phase) {
   const swim = Math.sin(phase * .77);
-  const tail = `M-24 8Q-49 27-69 ${30 + swim * 6}Q-88 32-109 19Q-119 11-126 17`;
-  line(ctx, tail, '#292e73', 4.7);
-  line(ctx, tail, 'rgba(186,161,240,.82)', 2.4);
-  const outline = `M-47 1Q-30-10-18-16Q-15-23-4 ${-36 - swim * 5}Q11-54 22 ${-59 - swim * 10}Q33-58 39-47Q50-33 64-17Q78-7 65 5Q63 8 64 13Q65 19 60 22Q43 35 34 ${46 + swim * 7}Q23 56 17 58Q5 54-6 37Q-23 19-45 11Q-50 8-47 1Z`;
-  const top = linear(ctx, 39, -58, 12, 53, [0, '#b7a7f6'], [.21, '#8e83e3'], [.51, '#5656ab'],
-    [.77, '#6767c5'], [1, '#bba9f8']);
-  const rayPath = shape(ctx, outline, top, '#b8adf1', 1.65);
+  const tail = `M-28 8Q-49 26-72 ${31 + swim * 6}Q-99 39-126 25Q-146 13-159 ${19 + swim * 5}`;
+  line(ctx, tail, '#172c47', 3.9);
+  line(ctx, tail, '#779fae', 1.6);
+  const outline = `M-54 6Q-31-9-21-16Q-11-27 4 ${-41 - swim * 5}Q19-60 25 ${-66 - swim * 8}Q31-65 37-51Q50-31 59-21Q62-13 67-12Q75-13 82-7Q91-1 83 6Q75 12 64 11Q59 15 54 24Q45 35 34 ${50 + swim * 7}Q23 60 16 65Q9 60 2 45Q-11 29-24 21Q-42 16-54 10Z`;
+  const top = linear(ctx, 39, -62, 8, 59, [0, '#526d85'], [.21, '#3e6074'], [.46, '#20394e'],
+    [.73, '#2b5064'], [1, '#5f8895']);
+  const rayPath = shape(ctx, outline, top, '#80aeb3', 1.35);
   ctx.save();
   ctx.clip(rayPath);
-  glow(ctx, 18, -21, 42, 'rgba(163,242,255,.28)');
-  shape(ctx, 'M-41 1Q-3-18 29-20Q53-17 61-8Q60 9 38 17Q1 19-41 9Z',
-    linear(ctx, 16, -23, 16, 17, [0, '#8987df'], [1, '#4f4a97']));
-  line(ctx, 'M-45 5Q-7 1 25-8Q43-12 60-8', 'rgba(215,207,255,.48)', 1.65);
-  for (let index = 0; index < 34; index += 1) {
+  glow(ctx, 18, -24, 43, 'rgba(127,212,221,.32)');
+  shape(ctx, 'M-45 4Q-3-18 29-22Q51-20 69-12Q82-10 85 2Q74 12 50 14Q29 21 2 17Q-27 14-45 9Z',
+    linear(ctx, 18, -24, 17, 19, [0, '#546b83'], [1, '#263e54']));
+  line(ctx, 'M-48 6Q-9 1 25-8Q47-15 77-5', 'rgba(185,233,237,.44)', 1.4);
+  for (let index = 0; index < 41; index += 1) {
     const angle = index * 2.4;
-    const radius = 6 + (index * 5 % 38);
-    disk(ctx, 17 + Math.cos(angle) * radius, Math.sin(angle) * radius * 1.3,
-      1.25 + index % 3 * .28, .7 + index % 4 * .15, index % 4 ? '#a4c4f3' : '#ede5ff');
+    const radius = 9 + (index * 5 % 51);
+    const x = 16 + Math.cos(angle) * radius;
+    const y = Math.sin(angle) * radius * 1.25;
+    const size = 1.55 + index % 4 * .32;
+    disk(ctx, x, y, size, size * .75, index % 4 ? '#bedadc' : '#eeede0', -.21);
+    if (index % 3 === 0) disk(ctx, x, y, size * .46, size * .32, '#42657b', -.21);
   }
   ctx.restore();
-  disk(ctx, 51, -17, 4.4, 4.9, '#222754');
-  disk(ctx, 53, -18.8, 1.5, 1.5, '#e7e6fc');
-  disk(ctx, 48, 14, 3.6, 4.2, '#32315f');
-  disk(ctx, 49, 12.7, 1.1, 1.3, '#e7e6fc');
+  disk(ctx, 58, -16, 4.25, 4.9, '#1b2638');
+  disk(ctx, 59.5, -17.8, 1.5, 1.5, '#e6faf4');
+  disk(ctx, 54, 15, 3.6, 4.2, '#213243');
+  disk(ctx, 55.2, 13.2, 1.1, 1.3, '#e6faf4');
 }
 
 function lionfish(ctx, phase) {
   const sway = Math.sin(phase) * .1;
-  const finFill = linear(ctx, -32, -58, 15, 52, [0, '#fff0ba'], [.37, '#d79390'], [.6, '#b96885'], [1, '#853a5d']);
+  const finFill = linear(ctx, -32, -58, 15, 52, [0, '#ffe2b0'], [.37, '#d1907c'], [.6, '#ad624f'], [1, '#854a48']);
   ctx.save();
   ctx.translate(-31, 0);
   ctx.rotate(sway);
@@ -310,30 +346,35 @@ function lionfish(ctx, phase) {
     finFill, '#e5ab97', 1.25);
   line(ctx, 'M-100-22Q-79-6-40 1M-105-13Q-79 0-40 2M-104 6Q-74 10-41 4M-99 20Q-69 18-46 7',
     '#f0c2a3', 1.4);
-  line(ctx, 'M-92-23Q-83-3-92 23M-80-20Q-69-2-79 21M-68-16Q-57 0-68 18',
-    '#854068', 3.2);
+  const tailSpots = [
+    [-97, -14, 2], [-93, 1, 2.6], [-94, 15, 1.95], [-84, -17, 2.25], [-83, -4, 2.4], [-82, 9, 2.2],
+    [-82, 17, 2], [-74, -12, 1.9], [-73, 1, 2.2], [-70, 12, 1.9], [-62, -8, 1.6], [-61, 5, 1.8],
+  ];
+  for (const [x, y, size] of tailSpots) {
+    disk(ctx, x, y, size, size * .72, '#805057', -.31);
+  }
   ctx.restore();
   shape(ctx, 'M-44-7L-67-32L-44-24L-59-55L-34-38L-39-68L-19-50L-17-73L-7-56L5-70L13-52L24-60L26-34L45-43L42-15Z',
     finFill, '#e1a2a2', 1.55);
   line(ctx, 'M-59-55L-31-18M-39-68L-19-22M-17-73L-8-21M5-70L7-23M24-60L23-22M45-43L34-18',
     'rgba(255,230,184,.75)', 1.64);
   const bodyPath = shape(ctx, 'M-52 3Q-45-15-17-23Q9-36 33-24Q54-19 59-4Q72 1 71 8Q68 19 48 23Q28 35 5 31Q-22 26-52 10Z',
-    linear(ctx, 13, -28, 13, 31, [0, '#fff0c6'], [.35, '#ebba9f'], [.67, '#c58ca0'], [1, '#9b738d']),
-    '#8d4c68', 1.6);
+    linear(ctx, 13, -28, 13, 31, [0, '#fff1d2'], [.35, '#e9c4a2'], [.67, '#c08c7c'], [1, '#9b6c69']),
+    '#8d4c55', 1.6);
   ctx.save();
   ctx.clip(bodyPath);
-  for (let index = 0; index < 6; index += 1) {
-    const x = index * 20 - 46;
-    line(ctx, `M${x + 14}-36Q${x + 16}-20 ${x + 5}-9Q${x}-1 ${x + 5} 11Q${x + 13} 25 ${x + 7} 38`, '#934966', 9.2);
-    line(ctx, `M${x + 9}-34Q${x + 12}-20 ${x + 1}-8Q${x - 4}-1 ${x + 1} 11Q${x + 8} 25 ${x + 4} 36`, 'rgba(255,217,171,.59)', 1.2);
+  for (let index = 0; index < 10; index += 1) {
+    const x = index * 12 - 48;
+    line(ctx, `M${x + 14}-36Q${x + 16}-20 ${x + 5}-9Q${x}-1 ${x + 5} 11Q${x + 13} 25 ${x + 7} 38`, '#8f463f', 5.8);
+    line(ctx, `M${x + 9}-34Q${x + 12}-20 ${x + 1}-8Q${x - 4}-1 ${x + 1} 11Q${x + 8} 25 ${x + 4} 36`, 'rgba(255,217,171,.59)', 1.1);
   }
   ctx.restore();
   ctx.save();
   ctx.translate(20, 4);
   ctx.rotate(sway * 2);
   shape(ctx, 'M5-6Q-19-5-37 13L-56 19L-44 24L-61 36L-43 35L-52 50L-35 46L-42 60L-22 50L-18 64L-8 53L0 60Q17 40 11 10Z',
-    linear(ctx, -55, 20, 10, 16, [0, '#f2cfb0'], [.31, '#cc969f'], [.62, '#a56085'], [1, '#763f6e']),
-    '#e2a5a5', 1.3);
+    linear(ctx, -55, 20, 10, 16, [0, '#f2cfb0'], [.31, '#cc937d'], [.62, '#a55e53'], [1, '#764055']),
+    '#e2a998', 1.3);
   line(ctx, 'M7-2L-53 20M8 1L-59 36M9 4L-51 50M10 8L-41 59M10 12L-18 62M10 17L0 58',
     'rgba(255,207,185,.73)', 1.25);
   line(ctx, 'M-41 22Q-26 38-24 51M-29 16Q-16 34-10 51M-16 11Q-8 26 1 51', 'rgba(117,53,96,.68)', 3.1);
@@ -344,12 +385,12 @@ function lionfish(ctx, phase) {
 
 const artwork = {
   clown: { paint: clown, width: 174, height: 103, x: 19, y: 2, tint: '#ffa477', size: 1.1 },
-  jelly: { paint: jelly, width: 142, height: 145, x: 0, y: -10, tint: '#c0a1ff', size: 1.04, bidirectional: true },
+  jelly: { paint: damselfish, width: 164, height: 105, x: 17, y: 1, tint: '#d8f4ee', size: 1, finSpeed: 5.3 },
   tang: { paint: tang, width: 194, height: 104, x: 21, y: -1, tint: '#5ba7ff', size: 1 },
-  betta: { paint: betta, width: 182, height: 109, x: 33, y: -1, tint: '#f387a3', size: .96 },
-  angel: { paint: angel, width: 153, height: 157, x: 14, y: -3, tint: '#aee6bd', size: .91 },
+  betta: { paint: flyingFish, width: 203, height: 108, x: 19, y: -5, tint: '#d7eaa9', size: .98, finSpeed: 5.6 },
+  angel: { paint: emperor, width: 166, height: 112, x: 9, y: 0, tint: '#ffe29b', size: 1 },
   seahorse: { paint: seahorse, width: 104, height: 139, x: -3, y: -2, tint: '#ffd896', size: .98 },
-  ray: { paint: ray, width: 205, height: 128, x: 25, y: -1, tint: '#bbbaff', size: 1.04 },
+  ray: { paint: ray, width: 249, height: 150, x: 35, y: 0, tint: '#c6eeed', size: .96, finSpeed: 2.35 },
   lionfish: { paint: lionfish, width: 180, height: 146, x: 17, y: -4, tint: '#e9a3a8', size: 1.02 },
 };
 
@@ -513,14 +554,14 @@ export function createScene(canvas, { onFishClick } = {}) {
   let destroyed = false;
 
   function updatePositions(dt) {
+    const motionBlend = motion.matches ? 0 : 1 - Math.exp(-elapsed * 1.15);
     swimmers.forEach((fish, index) => {
-      const wander = elapsed * fish.speed + fish.phase;
-      const timedWander = motion.matches ? 0 : elapsed * fish.speed;
+      const swimTime = elapsed * fish.speed;
       const range = width < 600 ? .095 : .128;
-      const dx = (Math.sin(wander) - Math.sin(fish.phase)) * range;
-      const dy = (Math.sin(timedWander * .73 + fish.phase) - Math.sin(fish.phase)) * .11;
-      const pathX = motion.matches ? fish.goalX : clamp(fish.goalX + dx, .15, .85);
-      const pathY = motion.matches ? fish.goalY : clamp(fish.goalY + dy, .20, .76);
+      const rangeX = Math.min(range, fish.goalX - .15, .85 - fish.goalX);
+      const rangeY = Math.min(.11, fish.goalY - .20, .80 - fish.goalY);
+      const pathX = fish.goalX + Math.sin(swimTime + fish.phase) * rangeX * motionBlend;
+      const pathY = fish.goalY + Math.sin(swimTime * .73 + fish.phase) * rangeY * motionBlend;
       const angle = index * 2.34;
       const targetX = meal ? clamp(meal.x + Math.cos(angle) * (.08 + index * .008), .15, .85) : pathX;
       const targetY = meal ? clamp(meal.y + Math.sin(angle) * .11 + .04, .19, .78) : pathY;
@@ -571,8 +612,8 @@ export function createScene(canvas, { onFishClick } = {}) {
       const x = fish.x * width;
       const y = fish.y * height;
       const scale = fishScale(fish);
-      const facing = fish.art.bidirectional ? 1 : fish.facing;
-      const phase = elapsed * (fish.speciesId === 'jelly' ? 2.35 : 4.2) + fish.phase;
+      const facing = fish.facing;
+      const phase = elapsed * (fish.art.finSpeed ?? 4.2) + fish.phase;
       ctx.save();
       ctx.translate(x, y);
       ctx.scale(scale, scale);
@@ -780,7 +821,7 @@ export function createScene(canvas, { onFishClick } = {}) {
         const goalY = index >= anchors.length ? 1 - y : y;
         const direction = index % 2 === 0 ? 1 : -1;
         return [{
-          item, id, art, speciesId: item.speciesId,
+          item, id, art,
           x: existing?.x ?? goalX,
           y: existing?.y ?? goalY,
           goalX, goalY,

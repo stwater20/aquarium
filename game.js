@@ -1,5 +1,5 @@
-import { createGame, decorations, habitats, quests, species } from './game-state.js';
-import { createScene, drawDecorationPortrait, drawPortrait } from './fish-scene.js';
+import { createGame, decorations, habitats, quests, species } from './game-state.js?v=2';
+import { createScene, drawDecorationPortrait, drawPortrait } from './fish-scene.js?v=2';
 
 const game = createGame();
 const number = new Intl.NumberFormat('zh-TW');
@@ -29,7 +29,7 @@ const scene = createScene(byId('tank-canvas'), {
 
 const modalLabels = {
   shop: ['潮間市集', '魚種商店'],
-  compendium: ['海洋紀錄', '深海圖鑑'],
+  compendium: ['海洋紀錄', '台灣魚類圖鑑'],
   decorate: ['水下造景', '佈置魚缸'],
   journal: ['航行紀錄', '航海日誌'],
   settings: ['遊戲選項', '設定'],
@@ -260,7 +260,7 @@ function renderFishList(state, shop) {
   const habitat = habitatsById.get(state.activeHabitat);
   const caption = shop
     ? `${habitat.name} · 魚群 ${tank.fish.length} / ${habitat.capacity}`
-    : `已登錄 ${state.discoveredSpeciesIds.length} / ${species.length} 種海洋生物`;
+    : `已登錄 ${state.discoveredSpeciesIds.length} / ${species.length} 種台灣海魚`;
 
   return `<p class="dialog-intro">${caption}</p><div class="dialog-grid">${species.map((entry) => fishCard(entry, state, shop)).join('')}</div>`;
 }
@@ -272,13 +272,18 @@ function renderFish(entry, state) {
   return `<article class="dialog-card dialog-fish-detail" data-species="${entry.id}">
     ${portraitMarkup(entry.id)}
     <div class="dialog-card-body">
-      <div class="dialog-card-heading">${rarityBadge(entry)}</div>
+      <div class="dialog-card-heading"><i class="species-latin" lang="la">${entry.scientificName}</i>${rarityBadge(entry)}</div>
       <p>${entry.description}</p>
-      <dl class="dialog-dl">
+      <dl class="species-facts">
+        ${entry.alias ? `<div><dt>俗名</dt><dd>${entry.alias}</dd></div>` : ''}
+        <div><dt>台灣分布</dt><dd>${entry.distribution}</dd></div>
         <div><dt>基礎收益</dt><dd>${amount(entry.rate)} 貝幣 / 小時</dd></div>
         <div><dt>目前魚缸</dt><dd>${count} 隻</dd></div>
       </dl>
-      <div class="dialog-card-foot">${buttonMarkup('深海圖鑑', 'compendium', '', { quiet: true, symbol: 'book' })}</div>
+      <div class="dialog-card-foot">
+        <a class="species-source" href="${entry.sourceUrl}" target="_blank" rel="noopener">臺灣魚類資料庫</a>
+        ${buttonMarkup('魚類圖鑑', 'compendium', '', { quiet: true, symbol: 'book' })}
+      </div>
     </div>
   </article>`;
 }

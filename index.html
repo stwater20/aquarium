@@ -1,14 +1,62 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="zh-Hant-TW">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#091824">
-  <meta name="description" content="潮汐小境是一款水族箱經營遊戲。照顧魚群、探索棲地，打造你的海底小境。">
-  <title>潮汐小境 · Tidelight</title>
+  <meta name="description" content="《潮汐小境》是免費線上養魚遊戲。從墾丁珊瑚礁出發，餵養並收集 8 種台灣海魚，佈置魚缸，解鎖綠島與澎湖。手機和電腦都能直接玩。">
+  <meta name="robots" content="max-image-preview:large">
+  <title>台灣水族箱・潮汐小境｜免費線上養魚遊戲</title>
+  <link rel="canonical" href="https://aquarium.sectools.tw/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:site_name" content="台灣水族箱・潮汐小境">
+  <meta property="og:url" content="https://aquarium.sectools.tw/">
+  <meta property="og:title" content="台灣水族箱・潮汐小境｜免費線上養魚遊戲">
+  <meta property="og:description" content="在墾丁、綠島與澎湖照顧魚群，收集 8 種台灣海魚，打造自己的水族箱。">
+  <meta property="og:image" content="https://aquarium.sectools.tw/assets/share-card.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="台灣水族箱・潮汐小境，光線灑進台灣珊瑚礁與魚群之間">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="台灣水族箱・潮汐小境｜免費線上養魚遊戲">
+  <meta name="twitter:description" content="在墾丁、綠島與澎湖照顧魚群，收集 8 種台灣海魚，打造自己的水族箱。">
+  <meta name="twitter:image" content="https://aquarium.sectools.tw/assets/share-card.jpg">
+  <meta name="twitter:image:alt" content="台灣水族箱・潮汐小境，光線灑進台灣珊瑚礁與魚群之間">
   <link rel="icon" href="./assets/tidelight.png" type="image/png">
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./game.js"></script>
+  <link rel="stylesheet" href="./style.css?v=2">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://aquarium.sectools.tw/#website",
+          "name": "台灣水族箱・潮汐小境",
+          "alternateName": "潮汐小境",
+          "url": "https://aquarium.sectools.tw/",
+          "inLanguage": "zh-Hant-TW",
+          "about": { "@id": "https://aquarium.sectools.tw/#game" }
+        },
+        {
+          "@type": "VideoGame",
+          "@id": "https://aquarium.sectools.tw/#game",
+          "name": "台灣水族箱・潮汐小境",
+          "alternateName": "Tidelight Aquarium",
+          "url": "https://aquarium.sectools.tw/",
+          "description": "免費線上養魚遊戲。餵養台灣海域的魚群、佈置魚缸，探索墾丁、綠島和澎湖。",
+          "image": "https://aquarium.sectools.tw/assets/share-card.jpg",
+          "genre": "水族箱經營遊戲",
+          "gamePlatform": "Web browser",
+          "inLanguage": "zh-Hant-TW",
+          "isAccessibleForFree": true,
+          "playMode": "https://schema.org/SinglePlayer"
+        }
+      ]
+    }
+  </script>
+  <script type="module" src="./game.js?v=2"></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -45,7 +93,7 @@
     <div class="masthead-inner">
       <div class="wordmark">
         <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#icon-shell"/></svg></span>
-        <span><span class="brand-title">潮汐小境</span><span class="brand-subtitle" lang="en">TIDELIGHT AQUARIUM</span></span>
+        <div><h1 class="brand-title">台灣水族箱</h1><p class="brand-subtitle">潮汐小境</p></div>
       </div>
 
       <div class="player-status">
@@ -70,12 +118,17 @@
   <main class="game-shell">
     <div class="habitat-header">
       <div>
-        <p class="habitat-eyebrow"><svg class="icon" aria-hidden="true"><use href="#icon-compass"/></svg><span>潮汐群島</span></p>
-        <h1 id="habitat-name">珊瑚淺灣</h1>
+        <p class="habitat-eyebrow"><svg class="icon" aria-hidden="true"><use href="#icon-compass"/></svg><span>台灣海域</span></p>
+        <h2 id="habitat-name">墾丁珊瑚礁</h2>
       </div>
-      <button type="button" class="habitat-button button button-quiet" data-action="habitats">
-        <svg class="icon" aria-hidden="true"><use href="#icon-compass"/></svg><span>切換棲地</span><svg class="icon trailing" aria-hidden="true"><use href="#icon-chevron"/></svg>
-      </button>
+      <div class="habitat-actions">
+        <a class="about-link button button-quiet" href="./about/">
+          <svg class="icon" aria-hidden="true"><use href="#icon-info"/></svg><span>遊戲介紹</span>
+        </a>
+        <button type="button" class="habitat-button button button-quiet" data-action="habitats">
+          <svg class="icon" aria-hidden="true"><use href="#icon-compass"/></svg><span>切換棲地</span><svg class="icon trailing" aria-hidden="true"><use href="#icon-chevron"/></svg>
+        </button>
+      </div>
     </div>
 
     <div class="game-layout">
@@ -97,7 +150,7 @@
             <span class="dock-icon"><svg class="icon" aria-hidden="true"><use href="#icon-fish"/></svg></span><span>魚種商店</span>
           </button>
           <button type="button" class="dock-button" data-action="compendium">
-            <span class="dock-icon"><svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg></span><span>深海圖鑑</span>
+            <span class="dock-icon"><svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg></span><span>魚類圖鑑</span>
           </button>
           <button type="button" class="dock-button dock-feed" id="feed-button" data-action="feed">
             <span class="dock-icon"><svg class="icon" aria-hidden="true"><use href="#icon-feed"/></svg></span><span>餵食</span>
@@ -157,6 +210,6 @@
     <div id="dialog-content"></div>
   </dialog>
   <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="false"></div>
-  <noscript><p class="noscript">請開啟 JavaScript 以遊玩潮汐小境。</p></noscript>
+  <noscript><p class="noscript">請開啟 JavaScript 以遊玩《台灣水族箱・潮汐小境》。</p></noscript>
 </body>
 </html>

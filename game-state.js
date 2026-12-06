@@ -1,18 +1,67 @@
+// Keep catalog IDs stable so existing fish and discoveries retain their progress.
 export const species = [
-  { id: 'clown', name: '珊瑚小丑魚', description: '在海葵的觸手間穿梭，三道白紋像身上的小浪花。', rarity: '常見', price: 220, pearlPrice: 0, level: 1, rate: 186 },
-  { id: 'jelly', name: '月光水母', description: '傘緣透出微微藍光，隨水流安靜地伸張。', rarity: '常見', price: 320, pearlPrice: 0, level: 1, rate: 204 },
-  { id: 'tang', name: '藍紋刺尾鯛', description: '尾鰭閃著金黃，擅長在狹窄的礁石縫中轉身。', rarity: '常見', price: 400, pearlPrice: 0, level: 1, rate: 232 },
-  { id: 'betta', name: '焰尾鬥魚', description: '轉身時，寬大的紅色尾鰭會層層展開。', rarity: '常見', price: 360, pearlPrice: 0, level: 1, rate: 300 },
-  { id: 'angel', name: '金翼神仙魚', description: '金色的長鰭在水中拖出一道細細的弧線。', rarity: '稀有', price: 530, pearlPrice: 0, level: 2, rate: 370 },
-  { id: 'seahorse', name: '翡翠海馬', description: '會用尾巴勾住海藻，等水流把食物帶到身邊。', rarity: '稀有', price: 680, pearlPrice: 2, level: 3, rate: 450 },
-  { id: 'ray', name: '星砂魟', description: '從砂地起游時，翼尖灑開一片亮晶晶的細砂。', rarity: '珍奇', price: 960, pearlPrice: 6, level: 4, rate: 620 },
-  { id: 'lionfish', name: '暮紋獅子魚', description: '到了黃昏才會離開礁穴，慢慢展開條紋胸鰭。', rarity: '珍奇', price: 1420, pearlPrice: 10, level: 5, rate: 820 },
+  {
+    id: 'clown', name: '克氏雙鋸魚', alias: '小丑魚', scientificName: 'Amphiprion clarkii',
+    description: '從黃褐到近黑色的體側都有三道白帶，常在海葵的觸手間活動。',
+    distribution: '臺灣各地礁區，包括澎湖、小琉球、綠島及蘭嶼',
+    sourceUrl: 'https://fishdb.sinica.edu.tw/mobi/species.php?science=Amphiprion+clarkii',
+    rarity: '常見', price: 220, pearlPrice: 0, level: 1, rate: 186,
+  },
+  {
+    id: 'jelly', name: '三帶圓雀鯛', alias: '三間雀', scientificName: 'Dascyllus aruanus',
+    description: '白色魚身上有三道黑帶，常成群游在鹿角珊瑚上方。',
+    distribution: '臺灣南部與澎湖的沿岸礁區',
+    sourceUrl: 'https://fishdb.sinica.edu.tw/taxon/382360-fishdb',
+    rarity: '常見', price: 320, pearlPrice: 0, level: 1, rate: 204,
+  },
+  {
+    id: 'tang', name: '擬刺尾鯛', alias: '藍倒吊', scientificName: 'Paracanthurus hepatus',
+    description: '鮮藍體側有深色斑紋，黃尾在有水流的礁區格外醒目。',
+    distribution: '臺灣南部、綠島及蘭嶼海域',
+    sourceUrl: 'https://fishdb.sinica.edu.tw/taxon/381292-fishdb',
+    rarity: '常見', price: 400, pearlPrice: 0, level: 1, rate: 232,
+  },
+  {
+    id: 'betta', name: '斑鰭飛魚', alias: '飛烏', scientificName: 'Cypselurus poecilopterus',
+    description: '把帶褐斑的長胸鰭展開，就能從海面躍起滑翔一段距離。',
+    distribution: '臺灣北部與東南部近海',
+    sourceUrl: 'https://fishdb.sinica.edu.tw/taxon/380878-fishdb',
+    rarity: '常見', price: 360, pearlPrice: 0, level: 1, rate: 300,
+  },
+  {
+    id: 'angel', name: '條紋蓋刺魚', alias: '皇后神仙', scientificName: 'Pomacanthus imperator',
+    description: '幼魚帶著白色弧紋，長成後體側逐漸轉為一排排金線。',
+    distribution: '臺灣東部與南部的岩礁及珊瑚礁',
+    sourceUrl: 'https://fishdb.sinica.edu.tw/taxon/382302-fishdb',
+    rarity: '稀有', price: 530, pearlPrice: 0, level: 2, rate: 370,
+  },
+  {
+    id: 'seahorse', name: '三斑海馬', alias: '海馬', scientificName: 'Hippocampus trimaculatus',
+    description: '常在有海藻的礁石間活動，背側有時可見三處黑斑。',
+    distribution: '臺灣北部、西部、南部、東北部及澎湖、小琉球附近岩礁',
+    sourceUrl: 'https://fishdb.sinica.edu.tw/taxon/381120-fishdb',
+    rarity: '稀有', price: 680, pearlPrice: 2, level: 3, rate: 450,
+  },
+  {
+    id: 'ray', name: '眼斑鷂鱝', alias: '燕仔魟', scientificName: 'Aetobatus ocellatus',
+    description: '擺動翼形胸鰭掠過海床，會在砂泥中尋找貝類。',
+    distribution: '臺灣各地沿海',
+    sourceUrl: 'https://fishdb.sinica.edu.tw/taxon/395639-fishdb',
+    rarity: '珍奇', price: 960, pearlPrice: 6, level: 4, rate: 620,
+  },
+  {
+    id: 'lionfish', name: '魔鬼簑鮋', alias: '獅子魚', scientificName: 'Pterois volitans',
+    description: '張開寬大的條紋胸鰭便像一把扇子，背鰭的硬棘有毒腺。',
+    distribution: '臺灣各地海域，包括澎湖、小琉球、綠島及蘭嶼',
+    sourceUrl: 'https://fishdb.sinica.edu.tw/chi/species.php?id=382867',
+    rarity: '珍奇', price: 1420, pearlPrice: 10, level: 5, rate: 820,
+  },
 ];
 
 export const habitats = [
-  { id: 'reef', name: '珊瑚淺灣', description: '陽光穿過淺灘，照亮沿著石階生長的珊瑚。', level: 1, capacity: 8, price: 0, pearlPrice: 0, incomeBonus: 1 },
-  { id: 'grotto', name: '螢光海窟', description: '幽藍洞穴裡，晶石和浮游生物輪流亮起。', level: 3, capacity: 10, price: 1100, pearlPrice: 5, incomeBonus: 1.2 },
-  { id: 'moon', name: '月影礁岸', description: '月光落在海扇和拱礁之間，銀白砂地延伸向遠方。', level: 5, capacity: 12, price: 2400, pearlPrice: 12, incomeBonus: 1.4 },
+  { id: 'reef', name: '墾丁珊瑚礁', description: '日光穿過清澈的水面，照亮南臺灣淺礁上的珊瑚。', level: 1, capacity: 8, price: 0, pearlPrice: 0, incomeBonus: 1 },
+  { id: 'grotto', name: '綠島岩礁', description: '以綠島礁石為靈感，沿著幽藍岩壁一路探入洞穴。', level: 3, capacity: 10, price: 1100, pearlPrice: 5, incomeBonus: 1.2 },
+  { id: 'moon', name: '澎湖礁岸', description: '沿著澎湖海蝕地形的輪廓，月光灑在岩拱和砂地上。', level: 5, capacity: 12, price: 2400, pearlPrice: 12, incomeBonus: 1.4 },
 ];
 
 export const decorations = [
@@ -29,10 +78,10 @@ export const quests = [
   { id: 'first-collect', name: '潮水帶來的禮物', description: '收取 1 次魚群累積的貝幣。', activity: 'collect', target: 1, coins: 130, pearls: 0, xp: 35, daily: false },
   { id: 'first-clean', name: '透亮水面', description: '清潔魚缸 1 次，讓水質恢復。', activity: 'clean', target: 1, coins: 100, pearls: 0, xp: 30, daily: false },
   { id: 'first-decoration', name: '親手佈置的家', description: '為任一魚缸擺放 1 件裝飾。', activity: 'decorate', target: 1, coins: 220, pearls: 2, xp: 45, daily: false },
-  { id: 'deeper-water', name: '走入微光', description: '解鎖第二座魚缸，探索螢光海窟。', activity: 'unlockHabitat', target: 1, coins: 500, pearls: 4, xp: 80, daily: false },
-  { id: 'discover-six', name: '深海觀察家', description: '在圖鑑記錄 6 種生物。', activity: 'discovered', target: 6, coins: 620, pearls: 5, xp: 100, daily: false },
-  { id: 'moonward', name: '月光下的岸邊', description: '解鎖所有 3 座魚缸。', activity: 'unlockHabitat', target: 2, coins: 960, pearls: 8, xp: 160, daily: false },
-  { id: 'discover-all', name: '跨越三個潮域', description: '在圖鑑記錄全部 8 種生物。', activity: 'discovered', target: 8, coins: 1350, pearls: 12, xp: 180, daily: false },
+  { id: 'deeper-water', name: '綠島探礁', description: '解鎖第二座魚缸，探索綠島岩礁。', activity: 'unlockHabitat', target: 1, coins: 500, pearls: 4, xp: 80, daily: false },
+  { id: 'discover-six', name: '海洋觀察家', description: '在圖鑑記錄 6 種魚。', activity: 'discovered', target: 6, coins: 620, pearls: 5, xp: 100, daily: false },
+  { id: 'moonward', name: '澎湖月夜', description: '解鎖包括澎湖礁岸在內的 3 座魚缸。', activity: 'unlockHabitat', target: 2, coins: 960, pearls: 8, xp: 160, daily: false },
+  { id: 'discover-all', name: '臺灣海魚圖鑑', description: '在圖鑑記錄全部 8 種魚。', activity: 'discovered', target: 8, coins: 1350, pearls: 12, xp: 180, daily: false },
   { id: 'daily-feed', name: '今日用餐時間', description: '今天餵食魚群 3 次。', activity: 'feed', target: 3, coins: 180, pearls: 1, xp: 35, daily: true },
   { id: 'daily-collect', name: '今日的潮汐收成', description: '今天從魚群收取 120 枚貝幣。', activity: 'coinsCollected', target: 120, coins: 200, pearls: 1, xp: 40, daily: true },
   { id: 'daily-clean', name: '今日水質保養', description: '今天清潔魚缸 1 次。', activity: 'clean', target: 1, coins: 130, pearls: 1, xp: 30, daily: true },

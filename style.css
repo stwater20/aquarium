@@ -29,7 +29,7 @@ body {
 button { font: inherit; color: inherit; }
 button:not(:disabled) { cursor: pointer; }
 button:disabled { cursor: default; opacity: .52; }
-button:focus-visible {
+:where(button, a):focus-visible {
   outline: 2px solid #9effe8;
   outline-offset: 4px;
 }
@@ -105,8 +105,8 @@ button:focus-visible {
 }
 .brand-mark .icon { width: 26px; height: 26px; stroke-width: 1.35; }
 .brand-title, .brand-subtitle { display: block; white-space: nowrap; }
-.brand-title { font: 700 1.35rem/1.18 var(--serif); letter-spacing: .13em; }
-.brand-subtitle { margin-top: 4px; color: #9bc7cc; font: 600 .56rem/1.2 Georgia, serif; letter-spacing: .21em; }
+.brand-title { margin: 0; font: 700 1.35rem/1.18 var(--serif); letter-spacing: .1em; }
+.brand-subtitle { margin: 4px 0 0; color: #9bc7cc; font: 650 .68rem/1.2 var(--serif); letter-spacing: .16em; }
 
 .player-status { gap: 13px; }
 .rank { gap: 10px; margin-right: 7px; }
@@ -163,6 +163,7 @@ button:focus-visible {
 }
 .square-button { width: 42px; padding: 0; color: #bbd5db; }
 .square-button:not(:disabled):hover, .button-quiet:not(:disabled):hover { background: #213b48; border-color: #527383; color: #fff; }
+.button:where(a) { text-decoration: none; }
 .square-button:active, .button:active, .dock-button:active { transform: translateY(1px); }
 
 .game-shell { padding-top: clamp(22px, 3.3vh, 43px); padding-bottom: max(28px, env(safe-area-inset-bottom)); }
@@ -179,14 +180,17 @@ button:focus-visible {
   letter-spacing: .14em;
 }
 .habitat-eyebrow .icon { width: 15px; height: 15px; }
-.habitat-header h1 {
+.habitat-header h2 {
   margin: 0;
   color: #f0f9f7;
   font: 800 clamp(2.15rem, 3.55vw, 3.45rem)/1.14 var(--serif);
   letter-spacing: .135em;
   text-shadow: 0 5px 36px #75dddd37;
 }
-.habitat-button { margin-bottom: 3px; font-size: .875rem; white-space: nowrap; box-shadow: inset 0 1px #ffffff0a; }
+.habitat-actions { display: flex; align-items: center; gap: 9px; margin-bottom: 3px; }
+.habitat-actions .button { font-size: .875rem; white-space: nowrap; box-shadow: inset 0 1px #ffffff0a; }
+.about-link { color: #dcf5ef; background: #16333c; border-color: #36575e; }
+.about-link .icon { color: #9be5d8; }
 .habitat-button > .icon:first-child { color: var(--mint); }
 .habitat-button .trailing { width: 16px; color: #a7c8d0; }
 
@@ -504,6 +508,12 @@ button:focus-visible {
 .dialog-habitat-art[data-habitat="grotto"] { background-image: linear-gradient(#0c273b35, #0c273b6b), url("./assets/grotto.webp"); }
 .dialog-habitat-art[data-habitat="moon"] { background-image: linear-gradient(#0c273b35, #0c273b6b), url("./assets/moon.webp"); }
 .dialog-fish-detail .dialog-card-art { max-height: 240px; }
+.species-latin { color: #a6e5d9; }
+.species-facts { display: grid; gap: 8px; margin: 0; padding: 12px; border-radius: 9px; background: #0c1e2b; }
+.species-facts > div { display: grid; grid-template-columns: minmax(4.7rem, auto) 1fr; gap: 12px; }
+.species-facts dt { color: var(--muted); }
+.species-facts dd { margin: 0; }
+.species-source { color: #a5eee0; text-underline-offset: .2em; }
 .dialog-card-art[data-species="jelly"], .dialog-card-art[data-species="ray"] { background: radial-gradient(ellipse at 50% 42%, #463c74, #172744 80%); }
 .dialog-card-art[data-species="clown"], .dialog-card-art[data-species="lionfish"] { background: radial-gradient(ellipse at 50% 42%, #634746, #192941 80%); }
 .dialog-card-art.is-undiscovered canvas { opacity: .38; filter: brightness(.31) saturate(.26); }
@@ -565,7 +575,7 @@ button:focus-visible {
   .masthead-inner { min-height: 65px; }
   .game-shell { padding-top: 19px; }
   .habitat-header { margin-bottom: 14px; }
-  .habitat-header h1 { font-size: clamp(2.1rem, 3.25vw, 2.8rem); }
+  .habitat-header h2 { font-size: clamp(2.1rem, 3.25vw, 2.8rem); }
   .dashboard { gap: 10px; }
   .card-header { min-height: 55px; padding-block: 8px; }
   .quest-list { gap: 5px; padding-bottom: 9px; }
@@ -594,7 +604,7 @@ button:focus-visible {
   .brand-mark::before { width: 24px; height: 24px; border-radius: 6px; }
   .brand-mark .icon { width: 20px; height: 20px; }
   .brand-title { font-size: 1.05rem; letter-spacing: .09em; }
-  .brand-subtitle { font-size: .46rem; letter-spacing: .1em; }
+  .brand-subtitle { font-size: .58rem; letter-spacing: .1em; }
   .player-status, .currency-group { gap: 5px; }
   .rank { margin-right: 0; }
   .rank-detail { display: none; }
@@ -603,9 +613,10 @@ button:focus-visible {
   .currency .icon { width: 15px; height: 15px; }
   .masthead .square-button { width: 34px; min-height: 34px; }
   .habitat-header { margin-bottom: 12px; }
-  .habitat-header h1 { font-size: clamp(1.65rem, 7.6vw, 2.35rem); }
-  .habitat-button { gap: 4px; min-height: 37px; padding: 4px 7px; margin-bottom: 0; font-size: .75rem; }
-  .habitat-button .icon { width: 15px; height: 15px; }
+  .habitat-header h2 { font-size: clamp(1.56rem, 7vw, 2.35rem); letter-spacing: .07em; }
+  .habitat-actions { gap: 6px; margin-bottom: 0; }
+  .habitat-actions .button { gap: 4px; min-height: 37px; padding: 4px 7px; font-size: .75rem; }
+  .habitat-actions .icon { width: 15px; height: 15px; }
   .tank-stage { height: clamp(415px, 59svh, 510px); border-radius: 13px; }
   .tank-top, .tank-bottom { inset-inline: 8px; }
   .tank-top { top: 9px; }
@@ -624,8 +635,12 @@ button:focus-visible {
 
 @media (max-width: 350px) {
   .masthead-inner, .game-shell { padding-inline: 8px; }
-  .brand-subtitle { display: none; }
+  .about-link .icon, .habitat-button > .icon:first-child { display: none; }
   .tank-hint .icon { display: none; }
+}
+
+@media (max-width: 300px) {
+  .habitat-header { align-items: start; flex-direction: column; }
 }
 
 @media (prefers-reduced-motion: reduce) {
