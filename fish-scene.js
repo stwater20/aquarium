@@ -554,6 +554,7 @@ const effects = {
   reward: ['#fff3bc', '#ffc97d'],
   unlock: ['#f5e6ff', '#a2c9ff'],
   fish: ['#ffe8c5', '#ff9aab'],
+  fry: ['#ffe3a8', '#ffa5be', '#cafff1'],
 };
 
 function star(ctx, x, y, radius, color, ray = 1) {
@@ -651,7 +652,8 @@ export function createScene(canvas, { onFishClick } = {}) {
 
   function fishScale(fish) {
     const size = Math.pow(clamp(Math.min(width / 920, height / 580), .4, 1.36), .62);
-    return size * fish.art.size * (.84 + fish.y * .26) * (swimmers.length > 7 ? .87 : 1);
+    const ageScale = fish.item.juvenile ? .61 : 1;
+    return ageScale * size * fish.art.size * (.84 + fish.y * .26) * (swimmers.length > 7 ? .87 : 1);
   }
 
   function paintSwimmers() {

@@ -87,6 +87,9 @@ export const quests = [
   { id: 'daily-clean', name: '今日水質保養', description: '今天清潔魚缸 1 次。', activity: 'clean', target: 1, coins: 130, pearls: 1, xp: 30, daily: true },
 ];
 
+export const nurseryShellCost = 4;
+export const nurseryDurationSeconds = 75;
+
 const speciesById = new Map(species.map(entry => [entry.id, entry]));
 const habitatsById = new Map(habitats.map(entry => [entry.id, entry]));
 const decorationsById = new Map(decorations.map(entry => [entry.id, entry]));
@@ -94,15 +97,21 @@ const questsById = new Map(quests.map(entry => [entry.id, entry]));
 const xpThresholds = [0, 95, 220, 380, 580, 830, 1130, 1480, 1880, 2340];
 const activities = ['feed', 'buyFish', 'collect', 'coinsCollected', 'clean', 'decorate', 'unlockHabitat'];
 
-const STORAGE_KEY = 'tidelight-aquarium-v1';
+const STORAGE_KEY = 'tidelight-aquarium-v2';
+const LEGACY_STORAGE_KEY = 'tidelight-aquarium-v1';
 const HOUR = 60 * 60 * 1000;
 const OFFLINE_LIMIT = 8 * HOUR;
 const SAVE_INTERVAL = 15 * 1000;
 const FEED_COOLDOWN = 10 * 1000;
 const CLEAN_COOLDOWN = 15 * 1000;
+const INCUBATION_DURATION = nurseryDurationSeconds * 1000;
+const JUVENILE_DURATION = 10 * 60 * 1000;
 const HAPPINESS_DECAY = 3;
 const FRESHNESS_DECAY = 4.5;
 const MAX_PENDING_COINS = 25000;
+const MAX_PENDING_SHELLS = 1000;
+const MAX_PENDING_PEARLS = 60;
+const STARTER_HARVEST = { pendingShells: 6, pendingPearls: 1 };
 const MAX_BALANCE = 99999999;
 const MAX_XP = xpThresholds[xpThresholds.length - 1];
 const starterSpecies = ['clown', 'jelly', 'tang'];
@@ -122,18 +131,27 @@ function localDay(timestamp) {
 }
 
 function newTank(fish = []) {
-  return { fish, happiness: 74, freshness: 86, decorationId: null, feedUntil: 0, cleanUntil: 0 };
+  return {
+    fish, happiness: 74, freshness: 86, decorationId: null, feedUntil: 0, cleanUntil: 0,
+    pendingShells: 0, pendingPearls: 0, nursery: null,
+  };
 }
 
 function newSave(timestamp) {
   return {
-    version: 1,
+    version: 2,
     coins: 1280,
     pearls: 24,
+    shells: 0,
     xp: 0,
     pendingCoins: 120,
     activeHabitat: 'reef',
-    habitats: { reef: newTank(starterSpecies.map((speciesId, i) => ({ uid: `f${i + 1}`, speciesId }))) },
+    habitats: {
+      reef: {
+        ...newTank(starterSpecies.map((speciesId, i) => ({ uid: `f${i + 1}`, speciesId }))),
+        ...STARTER_HARVEST,
+      },
+    },
     ownedDecorationIds: ['driftwood'],
     discoveredSpeciesIds: [...starterSpecies],
     nextFishId: 4,
@@ -159,6 +177,14 @@ function restoreIds(input, catalog) {
   return [...new Set(input.filter(id => catalog.has(id)))];
 }
 
+function isJuvenile(fish, timestamp) {
+  return (fish.adultAt ?? 0) > timestamp;
+}
+
+function countAdults(fish, speciesId, timestamp) {
+  return fish.filter(entry => entry.speciesId === speciesId && !isJuvenile(entry, timestamp)).length;
+}
+
 function restoreSave(raw, timestamp) {
   let data;
   try {
@@ -166,8 +192,11 @@ function restoreSave(raw, timestamp) {
   } catch {
     return null;
   }
-  if (data?.version !== 1 || !Array.isArray(data.habitats?.reef?.fish)) return null;
+  if ((data?.version !== 1 && data?.version !== 2) || !Array.isArray(data.habitats?.reef?.fish)) return null;
 
+  const recordedAt = Math.max(0, number(data.updatedAt, timestamp));
+  const clockShift = Math.max(0, recordedAt - timestamp);
+  const deadline = (value, duration) => within(number(value) - clockShift, 0, timestamp + duration);
   const model = newSave(timestamp);
   model.habitats = {};
   model.ownedDecorationIds = ['driftwood', ...restoreIds(data.ownedDecorationIds, decorationsById).filter(id => id !== 'driftwood')];
@@ -183,27 +212,41 @@ function restoreSave(raw, timestamp) {
       if (fish.length >= habitat.capacity) break;
       if (typeof entry?.uid !== 'string' || !/^f[1-9]\d{0,8}$/.test(entry.uid) || fishIds.has(entry.uid) || !speciesById.has(entry.speciesId)) continue;
       fishIds.add(entry.uid);
-      fish.push({ uid: entry.uid, speciesId: entry.speciesId });
+      const restoredFish = { uid: entry.uid, speciesId: entry.speciesId };
+      const adultAt = deadline(entry.adultAt, JUVENILE_DURATION);
+      if (adultAt > timestamp) restoredFish.adultAt = adultAt;
+      fish.push(restoredFish);
       if (!model.discoveredSpeciesIds.includes(entry.speciesId)) model.discoveredSpeciesIds.push(entry.speciesId);
       model.nextFishId = Math.max(model.nextFishId, Number(entry.uid.slice(1)) + 1);
     }
-    model.habitats[habitat.id] = {
+    const starterHarvest = habitat.id === 'reef' && fish.length ? STARTER_HARVEST : {};
+    const tank = {
       fish,
       happiness: within(number(saved.happiness, 74), 0, 100),
       freshness: within(number(saved.freshness, 86), 0, 100),
       decorationId: model.ownedDecorationIds.includes(saved.decorationId) ? saved.decorationId : null,
-      feedUntil: within(number(saved.feedUntil), 0, timestamp + FEED_COOLDOWN),
-      cleanUntil: within(number(saved.cleanUntil), 0, timestamp + CLEAN_COOLDOWN),
+      feedUntil: deadline(saved.feedUntil, FEED_COOLDOWN),
+      cleanUntil: deadline(saved.cleanUntil, CLEAN_COOLDOWN),
+      pendingShells: within(number(saved.pendingShells, starterHarvest.pendingShells ?? 0), 0, MAX_PENDING_SHELLS),
+      pendingPearls: within(number(saved.pendingPearls, starterHarvest.pendingPearls ?? 0), 0, MAX_PENDING_PEARLS),
+      nursery: null,
     };
+    const nursery = saved.nursery;
+    if (Number.isFinite(nursery?.readyAt) && nursery.readyAt >= 0 && speciesById.has(nursery.speciesId)
+      && fish.length < habitat.capacity && countAdults(fish, nursery.speciesId, timestamp) >= 2) {
+      tank.nursery = { speciesId: nursery.speciesId, readyAt: deadline(nursery.readyAt, INCUBATION_DURATION) };
+    }
+    model.habitats[habitat.id] = tank;
   }
 
   if (Object.hasOwn(model.habitats, data.activeHabitat)) model.activeHabitat = data.activeHabitat;
   model.coins = balance(number(data.coins, model.coins));
   model.pearls = balance(number(data.pearls, model.pearls));
+  model.shells = balance(data.shells);
   model.xp = Math.floor(within(number(data.xp), 0, MAX_XP));
   model.pendingCoins = within(number(data.pendingCoins), 0, MAX_PENDING_COINS);
   model.sound = data.sound === true;
-  model.updatedAt = within(number(data.updatedAt, timestamp), 0, timestamp);
+  model.updatedAt = Math.min(recordedAt, timestamp);
   model.progress = restoreProgress(data.progress);
   model.claimed = restoreClaims(data.claimed, false);
   if (data.daily?.date === model.daily.date) {
@@ -231,6 +274,16 @@ function tankBaseIncome(habitatId, tank) {
   return tank.fish.reduce((sum, fish) => sum + speciesById.get(fish.speciesId).rate, 0) * habitatsById.get(habitatId).incomeBonus;
 }
 
+function harvestRates(tank) {
+  const production = tank.fish.length * (tank.decorationId ? 1.25 : 1);
+  return { shellsPerHour: production * 8, pearlsPerHour: production / 2 };
+}
+
+function wholeProduction(amount) {
+  // Absorb rounding noise after many short accrual steps.
+  return Math.floor(amount + 1e-9);
+}
+
 function incomeMultiplier(happiness, freshness) {
   return 0.58 + happiness * 0.0026 + freshness * 0.0016;
 }
@@ -250,6 +303,9 @@ function updateTime(model, timestamp) {
   let accrued = 0;
   for (const [id, tank] of Object.entries(model.habitats)) {
     if (!tank.fish.length) continue;
+    const { shellsPerHour, pearlsPerHour } = harvestRates(tank);
+    tank.pendingShells = Math.min(MAX_PENDING_SHELLS, tank.pendingShells + shellsPerHour * hours);
+    tank.pendingPearls = Math.min(MAX_PENDING_PEARLS, tank.pendingPearls + pearlsPerHour * hours);
     const happiness = Math.max(0, tank.happiness - hours * HAPPINESS_DECAY);
     const freshness = Math.max(0, tank.freshness - hours * FRESHNESS_DECAY);
     const averageHappiness = averageCondition(tank.happiness, happiness, HAPPINESS_DECAY, hours);
@@ -280,18 +336,34 @@ function snapshot(model) {
   return {
     coins: model.coins,
     pearls: model.pearls,
+    shells: model.shells,
     xp: model.xp,
     ...levelStats(model.xp),
     maxLevel: xpThresholds.length,
     activeHabitat: model.activeHabitat,
-    habitats: Object.fromEntries(tanks.map(([id, tank]) => [id, {
-      fish: tank.fish.map(fish => ({ ...fish })),
-      happiness: Math.round(tank.happiness),
-      freshness: Math.round(tank.freshness),
-      decorationId: tank.decorationId,
-      feedCooldownSeconds: timeLeft(tank.feedUntil),
-      cleanCooldownSeconds: timeLeft(tank.cleanUntil),
-    }])),
+    habitats: Object.fromEntries(tanks.map(([id, tank]) => {
+      const nursery = tank.nursery;
+      return [id, {
+        fish: tank.fish.map(fish => ({
+          uid: fish.uid,
+          speciesId: fish.speciesId,
+          juvenile: isJuvenile(fish, model.updatedAt),
+        })),
+        happiness: Math.round(tank.happiness),
+        freshness: Math.round(tank.freshness),
+        decorationId: tank.decorationId,
+        feedCooldownSeconds: timeLeft(tank.feedUntil),
+        cleanCooldownSeconds: timeLeft(tank.cleanUntil),
+        pendingShells: wholeProduction(tank.pendingShells),
+        pendingPearls: wholeProduction(tank.pendingPearls),
+        ...harvestRates(tank),
+        nursery: nursery && {
+          speciesId: nursery.speciesId,
+          remainingSeconds: timeLeft(nursery.readyAt),
+          ready: nursery.readyAt <= model.updatedAt,
+        },
+      }];
+    })),
     availableHabitatIds: tanks.map(([id]) => id),
     ownedDecorationIds: [...model.ownedDecorationIds],
     discoveredSpeciesIds: [...model.discoveredSpeciesIds],
@@ -332,9 +404,9 @@ function spend(model, entry) {
  * Storage and the clock can be supplied independently for deterministic tests.
  */
 export function createGame({ storage = getStorage(), now = Date.now } = {}) {
-  function read() {
+  function read(key = STORAGE_KEY) {
     try {
-      return storage?.getItem(STORAGE_KEY) ?? null;
+      return storage?.getItem(key) ?? null;
     } catch {
       return null;
     }
@@ -343,7 +415,8 @@ export function createGame({ storage = getStorage(), now = Date.now } = {}) {
   let timestamp = now();
   let knownSave = read();
   let lastSavedAt = timestamp;
-  let model = restoreSave(knownSave, timestamp) ?? newSave(timestamp);
+  // Keep old tabs on their own save slot so they cannot overwrite newer progress.
+  let model = restoreSave(knownSave ?? read(LEGACY_STORAGE_KEY), timestamp) ?? newSave(timestamp);
 
   function save() {
     if (!storage) return;
@@ -366,9 +439,14 @@ export function createGame({ storage = getStorage(), now = Date.now } = {}) {
     }
     if (timestamp < model.updatedAt) {
       const difference = model.updatedAt - timestamp;
+      const shiftDeadline = value => Math.max(0, value - difference);
       for (const tank of Object.values(model.habitats)) {
-        tank.feedUntil = Math.max(0, tank.feedUntil - difference);
-        tank.cleanUntil = Math.max(0, tank.cleanUntil - difference);
+        tank.feedUntil = shiftDeadline(tank.feedUntil);
+        tank.cleanUntil = shiftDeadline(tank.cleanUntil);
+        if (tank.nursery) tank.nursery.readyAt = shiftDeadline(tank.nursery.readyAt);
+        for (const fish of tank.fish) {
+          if (fish.adultAt) fish.adultAt = shiftDeadline(fish.adultAt);
+        }
       }
       model.updatedAt = timestamp;
       lastSavedAt = timestamp;
@@ -427,19 +505,66 @@ export function createGame({ storage = getStorage(), now = Date.now } = {}) {
         return success(`收取了 ${format(amount)} 枚貝幣。`, { amount, xpGained: earnXp(model, Math.min(45, Math.floor(amount / 30))) });
       });
     },
+    harvest() {
+      return act(tank => {
+        const pendingShells = wholeProduction(tank.pendingShells);
+        const pendingPearls = wholeProduction(tank.pendingPearls);
+        if (!pendingShells && !pendingPearls) return failure('這座魚缸還沒有可採收的彩貝或珍珠。');
+        const shells = Math.min(pendingShells, MAX_BALANCE - model.shells);
+        const pearls = Math.min(pendingPearls, MAX_BALANCE - model.pearls);
+        if (!shells && !pearls) return failure('彩貝或珍珠的庫存已滿。');
+        tank.pendingShells = Math.max(0, tank.pendingShells - shells);
+        tank.pendingPearls = Math.max(0, tank.pendingPearls - pearls);
+        model.shells += shells;
+        model.pearls += pearls;
+
+        const rewards = [];
+        if (shells) rewards.push(`${format(shells)} 枚彩貝`);
+        if (pearls) rewards.push(`${format(pearls)} 顆珍珠`);
+        return success(`採集了 ${rewards.join('、')}。`, { shells, pearls });
+      });
+    },
     buyFish(id) {
       return act(tank => {
         const fish = speciesById.get(id);
         if (!fish) return failure('目前找不到這個魚種。');
+        const capacity = habitatsById.get(model.activeHabitat).capacity;
+        if (tank.fish.length >= capacity) return failure('這座魚缸已經住滿了。');
+        if (tank.nursery && tank.fish.length === capacity - 1) return failure('魚缸的最後一個空位已留給育成中的小魚。');
         const problem = purchaseProblem(model, fish);
         if (problem) return failure(problem);
-        if (tank.fish.length >= habitatsById.get(model.activeHabitat).capacity) return failure('這座魚缸已經住滿了。');
         spend(model, fish);
         tank.fish.push({ uid: `f${model.nextFishId++}`, speciesId: id });
         const isNew = !model.discoveredSpeciesIds.includes(id);
         if (isNew) model.discoveredSpeciesIds.push(id);
         record(model, 'buyFish');
         return success(`${fish.name}加入了${habitatsById.get(model.activeHabitat).name}。`, { xpGained: earnXp(model, isNew ? 25 : 13) });
+      });
+    },
+    startNursery(speciesId) {
+      return act(tank => {
+        const fish = speciesById.get(speciesId);
+        if (!fish) return failure('目前找不到這個魚種。');
+        if (tank.nursery) return failure('這座魚缸已有一尾小魚在育成區。');
+        if (tank.fish.length >= habitatsById.get(model.activeHabitat).capacity) return failure('這座魚缸已經住滿了。');
+        if (countAdults(tank.fish, speciesId, timestamp) < 2) return failure(`魚缸內需要至少兩尾成年的${fish.name}。`);
+        if (model.shells < nurseryShellCost) return failure(`還需要 ${nurseryShellCost - model.shells} 枚彩貝。`);
+        model.shells -= nurseryShellCost;
+        tank.nursery = { speciesId, readyAt: timestamp + INCUBATION_DURATION };
+        return success(`開始培育${fish.name}，準備迎接新的小魚。`);
+      });
+    },
+    claimFry() {
+      return act(tank => {
+        const nursery = tank.nursery;
+        if (!nursery) return failure('這座魚缸目前沒有小魚在育成。');
+        if (nursery.readyAt > timestamp) return failure('小魚還在育成中，請再等一會。');
+        if (tank.fish.length >= habitatsById.get(model.activeHabitat).capacity) return failure('這座魚缸已經住滿了。');
+        const { speciesId } = nursery;
+        const uid = `f${model.nextFishId++}`;
+        tank.fish.push({ uid, speciesId, adultAt: timestamp + JUVENILE_DURATION });
+        tank.nursery = null;
+        return success(`${speciesById.get(speciesId).name}的小魚加入魚缸了！`, { uid, speciesId, xpGained: earnXp(model, 18) });
       });
     },
     unlockHabitat(id) {

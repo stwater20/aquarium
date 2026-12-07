@@ -1,5 +1,5 @@
-import { createGame, decorations, habitats, quests, species } from './game-state.js?v=2';
-import { createScene, drawDecorationPortrait, drawPortrait } from './fish-scene.js?v=3';
+import { createGame, decorations, habitats, nurseryDurationSeconds, nurseryShellCost, quests, species } from './game-state.js?v=4';
+import { createScene, drawDecorationPortrait, drawPortrait } from './fish-scene.js?v=4';
 
 const game = createGame();
 const number = new Intl.NumberFormat('zh-TW');
@@ -17,6 +17,9 @@ emptyTank.innerHTML = `<p>這座魚缸還沒有住民</p><button type="button" c
 const dialog = byId('game-dialog');
 const dialogContent = byId('dialog-content');
 const toastRegion = byId('toast-region');
+const harvestButton = byId('harvest-button');
+const nurseryButton = document.querySelector('[data-action="nursery"]');
+const nurseryStatus = byId('nursery-status');
 const dialogToastRegion = document.createElement('div');
 dialogToastRegion.className = 'toast-region dialog-toast-region';
 dialogToastRegion.setAttribute('role', 'status');
@@ -24,7 +27,7 @@ dialogToastRegion.setAttribute('aria-live', 'polite');
 dialogToastRegion.setAttribute('aria-atomic', 'false');
 dialog.append(dialogToastRegion);
 const scene = createScene(byId('tank-canvas'), {
-  onFishClick: (fish) => openDialog('fish', fish.speciesId),
+  onFishClick: (fish) => openDialog('fish', fish.speciesId, fish.uid),
 });
 
 const modalLabels = {
@@ -35,6 +38,7 @@ const modalLabels = {
   settings: ['遊戲選項', '設定'],
   habitats: ['潮汐海圖', '選擇魚缸'],
   fish: ['生物觀察', '魚種資訊'],
+  nursery: ['魚缸日常', '育幼所'],
 };
 
 const soundNotes = {
@@ -44,6 +48,7 @@ const soundNotes = {
   reward: [523.25, 659.25, 783.99, 1046.5],
   unlock: [392, 523.25, 659.25, 783.99],
   fish: [493.88, 659.25],
+  fry: [587.33, 739.99, 880, 1174.66],
   equip: [440, 554.37, 659.25],
 };
 
@@ -52,6 +57,7 @@ let view = null;
 let dialogTrigger = null;
 let lastQuestKey;
 let lastTankKey;
+let lastNurseryKey;
 
 function playSound(kind) {
   if (!game.state.sound) return;
@@ -194,6 +200,7 @@ function renderHud(state = game.state) {
   const happiness = Math.round(tank.happiness);
   setText('coin-count', amount(state.coins));
   setText('pearl-count', amount(state.pearls));
+  setText('shell-count', amount(state.shells));
   setText('level-number', state.level);
   const maxLevel = state.xpToNext === 0;
   setText('xp-text', maxLevel ? '已達滿等' : `${amount(state.xpInLevel)} / ${amount(state.xpToNext)} XP`);
@@ -208,11 +215,20 @@ function renderHud(state = game.state) {
   setText('rate-count', `${amount(state.coinsPerHour)} / 小時`);
   byId('collect-button').disabled = state.pendingCoins < 1;
   byId('collect-button').classList.toggle('is-ready', state.pendingCoins >= 1);
+  setText('pending-shell-count', amount(tank.pendingShells));
+  setText('pending-pearl-count', amount(tank.pendingPearls));
+  harvestButton.disabled = tank.pendingShells + tank.pendingPearls === 0;
+  harvestButton.title = tank.fish.length
+    ? `這座魚缸每小時累積約 ${number.format(tank.shellsPerHour)} 枚彩貝和 ${number.format(tank.pearlsPerHour)} 顆珍珠`
+    : '讓魚兒入住後，這座魚缸會開始累積彩貝和珍珠';
+  nurseryStatus.hidden = !tank.nursery;
+  nurseryButton.classList.toggle('is-ready', Boolean(tank.nursery?.ready));
+  setText('nursery-status', tank.nursery?.ready ? '可接回' : '育幼中');
   setCooldown('feed', tank.feedCooldownSeconds);
   setCooldown('clean', tank.cleanCooldownSeconds);
   renderQuests(state);
 
-  const tankKey = `${state.activeHabitat}:${tank.decorationId}:${tank.fish.map((fish) => fish.uid).join(',')}`;
+  const tankKey = `${state.activeHabitat}:${tank.decorationId}:${tank.fish.map((fish) => `${fish.uid}-${fish.juvenile}`).join(',')}`;
   if (tankKey !== lastTankKey) {
     lastTankKey = tankKey;
     stage.dataset.habitat = state.activeHabitat;
@@ -236,7 +252,9 @@ function fishCard(entry, state, shop) {
   const tank = state.habitats[state.activeHabitat];
   const habitat = habitatsById.get(state.activeHabitat);
   const discovered = state.discoveredSpeciesIds.includes(entry.id);
-  const disabledLabel = blockedPurchase(entry, state) || (tank.fish.length >= habitat.capacity ? '魚缸已滿' : '');
+  const full = tank.fish.length + Number(Boolean(tank.nursery)) >= habitat.capacity;
+  const roomLabel = tank.nursery && tank.fish.length < habitat.capacity ? '已預留幼魚空位' : '魚缸已滿';
+  const disabledLabel = blockedPurchase(entry, state) || (full ? roomLabel : '');
   const label = shop ? entry.name : discovered ? entry.name : '未發現的魚種';
   const description = shop || discovered ? entry.description : `於 Lv. ${entry.level} 解鎖。將牠迎進魚缸後，即可登錄圖鑑。`;
 
@@ -265,20 +283,22 @@ function renderFishList(state, shop) {
   return `<p class="dialog-intro">${caption}</p><div class="dialog-grid">${species.map((entry) => fishCard(entry, state, shop)).join('')}</div>`;
 }
 
-function renderFish(entry, state) {
+function renderFish(entry, state, uid) {
   const tank = state.habitats[state.activeHabitat];
-  const count = tank.fish.filter((fish) => fish.speciesId === entry.id).length;
+  const residents = tank.fish.filter((fish) => fish.speciesId === entry.id);
+  const fryCount = residents.filter((fish) => fish.juvenile).length;
+  const selectedFry = residents.some((fish) => fish.uid === uid && fish.juvenile);
 
   return `<article class="dialog-card dialog-fish-detail" data-species="${entry.id}">
     ${portraitMarkup(entry.id)}
     <div class="dialog-card-body">
-      <div class="dialog-card-heading"><i class="species-latin" lang="la">${entry.scientificName}</i>${rarityBadge(entry)}</div>
+      <div class="dialog-card-heading"><i class="species-latin" lang="la">${entry.scientificName}</i>${selectedFry ? '<span class="dialog-badge">幼魚</span>' : rarityBadge(entry)}</div>
       <p>${entry.description}</p>
       <dl class="species-facts">
         ${entry.alias ? `<div><dt>俗名</dt><dd>${entry.alias}</dd></div>` : ''}
         <div><dt>台灣分布</dt><dd>${entry.distribution}</dd></div>
         <div><dt>基礎收益</dt><dd>${amount(entry.rate)} 貝幣 / 小時</dd></div>
-        <div><dt>目前魚缸</dt><dd>${count} 隻</dd></div>
+        <div><dt>目前魚缸</dt><dd>${residents.length} 隻${fryCount ? `（${fryCount} 隻幼魚）` : ''}</dd></div>
       </dl>
       <div class="dialog-card-foot">
         <a class="species-source" href="${entry.sourceUrl}" target="_blank" rel="noopener">臺灣魚類資料庫</a>
@@ -286,6 +306,90 @@ function renderFish(entry, state) {
       </div>
     </div>
   </article>`;
+}
+
+function nurseryKey(state) {
+  const tank = state.habitats[state.activeHabitat];
+  return [state.activeHabitat, state.shells, tank.pendingShells, tank.pendingPearls,
+    tank.nursery?.speciesId, tank.nursery?.ready,
+    ...tank.fish.map(fish => `${fish.uid}-${fish.juvenile}`),
+  ].join(':');
+}
+
+function nurseryTime(seconds) {
+  if (seconds < 60) return `${seconds} 秒`;
+  return `${Math.floor(seconds / 60)} 分 ${seconds % 60} 秒`;
+}
+
+function renderNursery(state) {
+  lastNurseryKey = nurseryKey(state);
+  const tank = state.habitats[state.activeHabitat];
+  const habitat = habitatsById.get(state.activeHabitat);
+  const job = tank.nursery;
+  const canHarvest = tank.pendingShells + tank.pendingPearls > 0;
+  const summary = `<div class="nursery-summary">
+    <div><strong>${icon('shell')} 持有 ${amount(state.shells)} 枚彩貝</strong>
+      <p>待採集 ${amount(tank.pendingShells)} 枚彩貝、${amount(tank.pendingPearls)} 顆珍珠</p></div>
+    ${buttonMarkup('採集', 'harvest', '', { disabled: !canHarvest, quiet: true, symbol: 'shell' })}
+  </div>`;
+
+  if (job) {
+    const entry = speciesById.get(job.speciesId);
+    const elapsed = nurseryDurationSeconds - job.remainingSeconds;
+    return `${summary}<article class="dialog-card dialog-fish-detail">
+      ${portraitMarkup(entry.id)}
+      <div class="dialog-card-body">
+        <div class="dialog-card-heading"><h3>${entry.name}幼魚</h3><span class="dialog-badge">${job.ready ? '可以接回' : '育幼中'}</span></div>
+        <div class="nursery-status">
+          <p id="nursery-timer" role="timer">${job.ready ? '小魚準備好加入魚缸了！' : `還要 ${nurseryTime(job.remainingSeconds)}`}</p>
+          <div class="meter" role="progressbar" aria-label="幼魚培育進度" aria-valuenow="${elapsed}" aria-valuemin="0" aria-valuemax="${nurseryDurationSeconds}"><span id="nursery-progress-fill" style="width:${elapsed / nurseryDurationSeconds * 100}%"></span></div>
+        </div>
+        <div class="dialog-card-foot">${buttonMarkup('接回小魚', 'claim-fry', '', { disabled: !job.ready, symbol: 'fish' })}</div>
+      </div>
+    </article>`;
+  }
+
+  const adultCounts = new Map();
+  for (const fish of tank.fish) {
+    if (!adultCounts.has(fish.speciesId)) adultCounts.set(fish.speciesId, 0);
+    if (!fish.juvenile) adultCounts.set(fish.speciesId, adultCounts.get(fish.speciesId) + 1);
+  }
+  const spaceAvailable = tank.fish.length < habitat.capacity;
+  const cards = species.filter(entry => adultCounts.has(entry.id)).map(entry => {
+    const adults = adultCounts.get(entry.id);
+    const reason = adults < 2 ? '需要兩隻成魚'
+      : !spaceAvailable ? '魚缸已滿'
+      : state.shells < nurseryShellCost ? '彩貝不足' : '';
+    return `<article class="dialog-card">
+      ${portraitMarkup(entry.id)}
+      <div class="dialog-card-body">
+        <div class="dialog-card-heading"><h3>${entry.name}</h3><span class="dialog-badge">成魚 ${adults} 隻</span></div>
+        <div class="dialog-card-foot">
+          <span class="dialog-cost">${icon('shell')}${nurseryShellCost} 彩貝</span>
+          ${buttonMarkup(reason || '開始培育', 'start-nursery', entry.id, { disabled: Boolean(reason) })}
+        </div>
+      </div>
+    </article>`;
+  });
+  const shopLink = [...adultCounts.values()].some(adults => adults >= 2) || !spaceAvailable
+    ? '' : buttonMarkup('前往魚種商店', 'shop', '', { quiet: true, symbol: 'fish' });
+
+  return `${summary}<p class="dialog-intro">每座魚缸一次培育一隻幼魚。準備兩隻同種成魚、${nurseryShellCost} 枚彩貝和一個空位，等 ${nurseryTime(nurseryDurationSeconds)} 就能接小魚回家。</p>
+    ${cards.length ? `<div class="dialog-grid">${cards.join('')}</div>` : '<p class="dialog-empty">先迎接兩隻同種魚兒入住。</p>'}
+    ${shopLink ? `<p class="nursery-shop-link">${shopLink}</p>` : ''}`;
+}
+
+function refreshNursery(state) {
+  if (!dialog.open || view?.type !== 'nursery') return;
+  if (lastNurseryKey !== nurseryKey(state)) {
+    renderDialog(true);
+    return;
+  }
+  const job = state.habitats[state.activeHabitat].nursery;
+  if (job && !job.ready) {
+    setText('nursery-timer', `還要 ${nurseryTime(job.remainingSeconds)}`);
+    setProgress('nursery-progress-fill', nurseryDurationSeconds - job.remainingSeconds, nurseryDurationSeconds);
+  }
 }
 
 function renderHabitats(state) {
@@ -391,7 +495,8 @@ function renderDialog(preservePosition = false) {
     journal: () => renderJournal(state),
     settings: () => renderSettings(state),
     habitats: () => renderHabitats(state),
-    fish: () => renderFish(entry, state),
+    fish: () => renderFish(entry, state, view.uid),
+    nursery: () => renderNursery(state),
   };
   dialogContent.innerHTML = renderers[view.type]();
   drawPortraits();
@@ -403,11 +508,11 @@ function renderDialog(preservePosition = false) {
   }
 }
 
-function openDialog(type, id) {
+function openDialog(type, id, uid) {
   if (type === 'fish' && !speciesById.has(id)) return;
   const alreadyOpen = dialog.open;
   if (!alreadyOpen) dialogTrigger = document.activeElement;
-  view = { type, id };
+  view = { type, id, uid };
   renderDialog();
   if (!alreadyOpen) dialog.showModal();
   dialog.querySelector('[data-action="close-dialog"]')?.focus({ preventScroll: true });
@@ -422,6 +527,9 @@ function applyAction(action, id) {
     case 'feed': result = game.feed(); effect = 'feed'; break;
     case 'clean': result = game.clean(); effect = 'clean'; break;
     case 'collect': result = game.collect(); effect = 'collect'; break;
+    case 'harvest': result = game.harvest(); effect = 'collect'; break;
+    case 'start-nursery': result = game.startNursery(id); effect = 'equip'; break;
+    case 'claim-fry': result = game.claimFry(); effect = 'fry'; break;
     case 'buy-fish': result = game.buyFish(id); effect = 'fish'; break;
     case 'claim': result = game.claimQuest(id); effect = 'reward'; break;
     case 'unlock-habitat': result = game.unlockHabitat(id); effect = 'unlock'; break;
@@ -442,7 +550,7 @@ function applyAction(action, id) {
     return;
   }
 
-  if (['switch-habitat', 'unlock-habitat', 'buy-decoration', 'equip-decoration'].includes(action)) {
+  if (['switch-habitat', 'unlock-habitat', 'buy-decoration', 'equip-decoration', 'claim-fry'].includes(action)) {
     if (dialog.open) dialog.close();
   } else if (dialog.open) {
     renderDialog(true);
@@ -499,7 +607,9 @@ document.addEventListener('keydown', (event) => {
 function refresh() {
   if (document.hidden) return;
   game.tick();
-  renderHud();
+  const state = game.state;
+  renderHud(state);
+  refreshNursery(state);
 }
 
 renderHud();
