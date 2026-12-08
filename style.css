@@ -252,9 +252,86 @@ button:disabled { cursor: default; opacity: .55; }
 }
 .tank-stage canvas { display: block; }
 .tank-stage canvas.fish-hover { cursor: pointer; }
-.tank-empty:not([hidden]) {
+.tank-pickups {
   position: absolute;
   z-index: 1;
+  inset: 0;
+  pointer-events: none;
+}
+.tank-pickup {
+  --pickup-light: #fff0b0;
+  --pickup-color: #ffc860;
+  --pickup-ink: #855016;
+  --pickup-edge: #fff7d3;
+  --pickup-lip: #b5792d;
+  position: absolute;
+  top: var(--drop-y, 50%);
+  left: var(--drop-x, 50%);
+  display: grid;
+  width: clamp(44px, 5vw, 50px);
+  aspect-ratio: 1;
+  place-items: center;
+  padding: 0;
+  border: 2px solid var(--pickup-edge);
+  border-radius: 50%;
+  background: radial-gradient(circle at 29% 21%, #fffef0 0 8%, transparent 27%), linear-gradient(145deg, var(--pickup-light), var(--pickup-color));
+  box-shadow: inset 0 -3px #71481a26, 0 2px 0 var(--pickup-lip), 0 4px 9px #0b304fb5;
+  color: var(--pickup-ink);
+  pointer-events: auto;
+  touch-action: manipulation;
+  translate: -50% -50%;
+  transition: filter .16s ease, transform .16s ease;
+}
+.tank-pickup[data-kind="shell"] {
+  --pickup-light: #fff0f7;
+  --pickup-color: #ffaecb;
+  --pickup-ink: #8f335e;
+  --pickup-edge: #fff2fa;
+  --pickup-lip: #b66087;
+  border-radius: 43% 43% 52% 52%;
+}
+.tank-pickup[data-kind="pearl"] {
+  --pickup-light: #f4eeff;
+  --pickup-color: #cbb7f8;
+  --pickup-ink: #60399b;
+  --pickup-edge: #f9f3ff;
+  --pickup-lip: #8466b8;
+  border-radius: 42%;
+}
+.tank-pickup > .icon {
+  width: 64%;
+  height: 64%;
+  stroke-width: 1.9;
+  filter: drop-shadow(0 1px 0 #fff8);
+  pointer-events: none;
+}
+.tank-pickup:not(:disabled):is(:hover, :focus-visible) {
+  z-index: 1;
+  filter: brightness(1.08);
+  transform: scale(1.07);
+}
+.tank-pickup:focus-visible {
+  outline: 2px solid #16495c;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff9eb, 0 4px 9px #0b304fb5;
+}
+.tank-pickup:not(:disabled):active { transform: scale(.94); }
+@media (prefers-reduced-motion: no-preference) {
+  .tank-pickup { animation: tank-pickup-settle .94s ease-out; }
+}
+@keyframes tank-pickup-settle {
+  from {
+    translate: calc(-50% + var(--from-x, 0px)) calc(-50% + var(--from-y, 0px));
+    scale: .68;
+    opacity: .82;
+  }
+  74% { translate: -50% calc(-50% + 5px); scale: 1.04; opacity: 1; }
+  89% { translate: -50% calc(-50% - 2px); }
+  to { translate: -50% -50%; scale: 1; opacity: 1; }
+}
+.tank-empty:not([hidden]) {
+  position: absolute;
+  z-index: 2;
   top: 49%;
   left: 50%;
   display: grid;
@@ -272,7 +349,7 @@ button:disabled { cursor: default; opacity: .55; }
   transform: translate(-50%, -50%);
 }
 .tank-empty p { margin: 0; }
-.tank-top, .tank-bottom { position: absolute; z-index: 1; inset-inline: 13px; pointer-events: none; }
+.tank-top, .tank-bottom { position: absolute; z-index: 2; inset-inline: 13px; pointer-events: none; }
 .tank-top { top: 12px; display: flex; align-items: start; justify-content: space-between; }
 .tank-bottom { display: flex; align-items: end; justify-content: space-between; bottom: 12px; gap: 6px; }
 .tank-pill, .tank-hint {

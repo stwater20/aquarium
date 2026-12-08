@@ -14,7 +14,7 @@
   <meta property="og:url" content="https://aquarium.sectools.tw/">
   <meta property="og:title" content="台灣水族箱・潮汐小境｜免費線上養魚遊戲">
   <meta property="og:description" content="在墾丁、綠島與澎湖照顧魚群，收集 8 種台灣海魚，打造自己的水族箱。">
-  <meta property="og:image" content="https://aquarium.sectools.tw/assets/share-card.jpg?v=5">
+  <meta property="og:image" content="https://aquarium.sectools.tw/assets/share-card.jpg?v=6">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -22,10 +22,10 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="台灣水族箱・潮汐小境｜免費線上養魚遊戲">
   <meta name="twitter:description" content="在墾丁、綠島與澎湖照顧魚群，收集 8 種台灣海魚，打造自己的水族箱。">
-  <meta name="twitter:image" content="https://aquarium.sectools.tw/assets/share-card.jpg?v=5">
+  <meta name="twitter:image" content="https://aquarium.sectools.tw/assets/share-card.jpg?v=6">
   <meta name="twitter:image:alt" content="台灣水族箱・潮汐小境，光線灑進台灣珊瑚礁與魚群之間">
   <link rel="icon" href="./assets/tidelight.png" type="image/png">
-  <link rel="stylesheet" href="./style.css?v=5">
+  <link rel="stylesheet" href="./style.css?v=6">
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -46,7 +46,7 @@
           "alternateName": "Tidelight Aquarium",
           "url": "https://aquarium.sectools.tw/",
           "description": "免費線上養魚遊戲。餵養台灣海域的魚群、佈置魚缸，探索墾丁、綠島和澎湖。",
-          "image": "https://aquarium.sectools.tw/assets/share-card.jpg?v=5",
+          "image": "https://aquarium.sectools.tw/assets/share-card.jpg?v=6",
           "genre": "水族箱經營遊戲",
           "gamePlatform": "Web browser",
           "inLanguage": "zh-Hant-TW",
@@ -56,7 +56,7 @@
       ]
     }
   </script>
-  <script type="module" src="./game.js?v=4"></script>
+  <script type="module" src="./game.js?v=6"></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -137,6 +137,7 @@
         <section class="tank-stage" id="tank-stage" data-habitat="reef" aria-label="水族箱">
           <div class="tank-backdrop" aria-hidden="true"></div>
           <canvas id="tank-canvas" aria-label="游動的魚群。可點選魚兒查看資訊。"></canvas>
+          <div id="tank-pickups" class="tank-pickups" role="group" aria-label="魚缸裡的可收取資源"></div>
           <div class="tank-top">
             <div class="tank-pill" title="目前住民與容量"><svg class="icon" aria-hidden="true"><use href="#icon-fish"/></svg><span>住民</span><strong id="tank-count">3 / 8</strong></div>
             <button type="button" class="tank-pill tank-nursery" data-action="nursery">
@@ -144,7 +145,7 @@
             </button>
           </div>
           <div class="tank-bottom">
-            <p class="tank-hint"><svg class="icon" aria-hidden="true"><use href="#icon-info"/></svg>點選魚兒查看住民資訊</p>
+            <p class="tank-hint"><svg class="icon" aria-hidden="true"><use href="#icon-info"/></svg>點魚看資料，點泡泡收取資源</p>
             <button type="button" class="tank-pill tank-clean" data-action="clean"><svg class="icon" aria-hidden="true"><use href="#icon-clean"/></svg><span>清潔魚缸</span></button>
           </div>
         </section>

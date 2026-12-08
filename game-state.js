@@ -114,6 +114,14 @@ const MAX_PENDING_PEARLS = 60;
 const STARTER_HARVEST = { pendingShells: 6, pendingPearls: 1 };
 const MAX_BALANCE = 99999999;
 const MAX_XP = xpThresholds[xpThresholds.length - 1];
+const COINS_PER_XP = 30;
+const MAX_COLLECT_XP = 45;
+const MAX_PICKUP_QUANTITY = 100;
+const pickupItems = {
+  coin: { balanceKey: 'coins', pendingKey: 'pendingCoins', unit: '枚貝幣' },
+  shell: { balanceKey: 'shells', pendingKey: 'pendingShells', unit: '枚彩貝' },
+  pearl: { balanceKey: 'pearls', pendingKey: 'pendingPearls', unit: '顆珍珠' },
+};
 const starterSpecies = ['clown', 'jelly', 'tang'];
 
 const within = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -121,7 +129,7 @@ const number = (value, fallback = 0) => Number.isFinite(value) ? value : fallbac
 const balance = value => Math.floor(within(number(value), 0, MAX_BALANCE));
 const format = value => value.toLocaleString('zh-TW');
 const success = (message, details) => ({ ok: true, message, ...details });
-const failure = message => ({ ok: false, message });
+const failure = (message, details) => ({ ok: false, message, ...details });
 
 function localDay(timestamp) {
   const date = new Date(timestamp);
@@ -145,6 +153,7 @@ function newSave(timestamp) {
     shells: 0,
     xp: 0,
     pendingCoins: 120,
+    coinXpRemainder: 0,
     activeHabitat: 'reef',
     habitats: {
       reef: {
@@ -245,6 +254,7 @@ function restoreSave(raw, timestamp) {
   model.shells = balance(data.shells);
   model.xp = Math.floor(within(number(data.xp), 0, MAX_XP));
   model.pendingCoins = within(number(data.pendingCoins), 0, MAX_PENDING_COINS);
+  model.coinXpRemainder = within(balance(data.coinXpRemainder), 0, COINS_PER_XP - 1);
   model.sound = data.sound === true;
   model.updatedAt = Math.min(recordedAt, timestamp);
   model.progress = restoreProgress(data.progress);
@@ -367,7 +377,7 @@ function snapshot(model) {
     availableHabitatIds: tanks.map(([id]) => id),
     ownedDecorationIds: [...model.ownedDecorationIds],
     discoveredSpeciesIds: [...model.discoveredSpeciesIds],
-    pendingCoins: Math.floor(model.pendingCoins),
+    pendingCoins: wholeProduction(model.pendingCoins),
     coinsPerHour: Math.round(coinsPerHour),
     sound: model.sound,
     questProgress: Object.fromEntries(quests.map(quest => [quest.id, getQuestProgress(model, quest)])),
@@ -384,6 +394,27 @@ function record(model, activity, amount = 1) {
   for (const tracker of [model, model.daily]) {
     tracker.progress[activity] = balance((tracker.progress[activity] ?? 0) + amount);
   }
+}
+
+function transferProduction(model, source, { balanceKey, pendingKey }, limit = Infinity) {
+  const amount = Math.min(wholeProduction(source[pendingKey]), MAX_BALANCE - model[balanceKey], limit);
+  source[pendingKey] = Math.max(0, source[pendingKey] - amount);
+  model[balanceKey] += amount;
+  return amount;
+}
+
+function collectCoins(model, limit) {
+  const amount = transferProduction(model, model, pickupItems.coin, limit);
+  if (!amount) {
+    const message = model.coins >= MAX_BALANCE ? '貝幣的庫存已滿。' : '魚群正在累積貝幣，過一會再來收取。';
+    return failure(message, { amount });
+  }
+  record(model, 'collect');
+  record(model, 'coinsCollected', amount);
+  const coinsTowardXp = model.coinXpRemainder + amount;
+  model.coinXpRemainder = coinsTowardXp % COINS_PER_XP;
+  const xpGained = earnXp(model, Math.min(MAX_COLLECT_XP, Math.floor(coinsTowardXp / COINS_PER_XP)));
+  return success(`收取了 ${format(amount)} 枚貝幣。`, { amount, xpGained });
 }
 
 function purchaseProblem(model, entry) {
@@ -495,14 +526,28 @@ export function createGame({ storage = getStorage(), now = Date.now } = {}) {
       });
     },
     collect() {
-      return act(() => {
-        const amount = Math.floor(model.pendingCoins);
-        if (!amount) return failure('魚群正在累積貝幣，過一會再來收取。');
-        model.pendingCoins -= amount;
-        model.coins = balance(model.coins + amount);
-        record(model, 'collect');
-        record(model, 'coinsCollected', amount);
-        return success(`收取了 ${format(amount)} 枚貝幣。`, { amount, xpGained: earnXp(model, Math.min(45, Math.floor(amount / 30))) });
+      return act(() => collectCoins(model));
+    },
+    collectPickup(kind, quantity, habitatId) {
+      if (typeof kind !== 'string' || !Object.hasOwn(pickupItems, kind)) {
+        return failure('找不到這項可收取的資源。', { amount: 0 });
+      }
+      if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_PICKUP_QUANTITY) {
+        return failure('這次收取的數量無效。', { amount: 0 });
+      }
+      return act(tank => {
+        if (habitatId !== undefined && habitatId !== model.activeHabitat) {
+          return failure('已切換棲地，請在目前的魚缸收取資源。', { amount: 0 });
+        }
+        if (!tank.fish.length) return failure('先為這座魚缸迎接一位新成員。', { amount: 0 });
+        if (kind === 'coin') return collectCoins(model, quantity);
+        const item = pickupItems[kind];
+        const amount = transferProduction(model, tank, item, quantity);
+        if (!amount) {
+          const message = model[item.balanceKey] >= MAX_BALANCE ? '資源的庫存已滿。' : '這項資源已被收取。';
+          return failure(message, { amount });
+        }
+        return success(`採集了 ${format(amount)} ${item.unit}。`, { amount });
       });
     },
     harvest() {
@@ -510,13 +555,9 @@ export function createGame({ storage = getStorage(), now = Date.now } = {}) {
         const pendingShells = wholeProduction(tank.pendingShells);
         const pendingPearls = wholeProduction(tank.pendingPearls);
         if (!pendingShells && !pendingPearls) return failure('這座魚缸還沒有可採收的彩貝或珍珠。');
-        const shells = Math.min(pendingShells, MAX_BALANCE - model.shells);
-        const pearls = Math.min(pendingPearls, MAX_BALANCE - model.pearls);
+        const shells = transferProduction(model, tank, pickupItems.shell);
+        const pearls = transferProduction(model, tank, pickupItems.pearl);
         if (!shells && !pearls) return failure('彩貝或珍珠的庫存已滿。');
-        tank.pendingShells = Math.max(0, tank.pendingShells - shells);
-        tank.pendingPearls = Math.max(0, tank.pendingPearls - pearls);
-        model.shells += shells;
-        model.pearls += pearls;
 
         const rewards = [];
         if (shells) rewards.push(`${format(shells)} 枚彩貝`);

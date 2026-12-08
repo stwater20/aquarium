@@ -1,5 +1,6 @@
-import { createGame, decorations, habitats, nurseryDurationSeconds, nurseryShellCost, quests, species } from './game-state.js?v=4';
-import { createScene, drawDecorationPortrait, drawPortrait } from './fish-scene.js?v=4';
+import { createGame, decorations, habitats, nurseryDurationSeconds, nurseryShellCost, quests, species } from './game-state.js?v=6';
+import { createScene, drawDecorationPortrait, drawPortrait } from './fish-scene.js?v=6';
+import { createTankPickups } from './tank-pickups.js?v=6';
 
 const game = createGame();
 const number = new Intl.NumberFormat('zh-TW');
@@ -28,6 +29,11 @@ dialogToastRegion.setAttribute('aria-atomic', 'false');
 dialog.append(dialogToastRegion);
 const scene = createScene(byId('tank-canvas'), {
   onFishClick: (fish) => openDialog('fish', fish.speciesId, fish.uid),
+});
+const tankPickups = createTankPickups(byId('tank-pickups'), {
+  fishPositions: () => scene.getFishPositions(),
+  onTake: collectTankPickup,
+  icon,
 });
 
 const modalLabels = {
@@ -239,6 +245,7 @@ function renderHud(state = game.state) {
     if (tank.fish.length) emptyTank.remove();
     else if (!emptyTank.isConnected) stage.append(emptyTank);
   }
+  tankPickups.sync(state);
 }
 
 function blockedPurchase(entry, state) {
@@ -466,7 +473,7 @@ function renderSettings(state) {
     ${buttonMarkup(state.sound ? '已開啟' : '已關閉', 'toggle-sound', '', { quiet: !state.sound, pressed: state.sound, symbol: state.sound ? 'sound' : 'mute', accessibleLabel: '遊戲音效' })}
   </div>
   <div class="settings-row">
-    <div><h3>操作方式</h3><p>點擊魚兒即可查看資料。使用「餵食」按鈕或 F 鍵餵魚。</p></div>
+    <div><h3>操作方式</h3><p>點魚可以看資料，點魚缸裡的資源泡泡可以收取。使用「餵食」按鈕或 F 鍵餵魚。</p></div>
     ${icon('info')}
   </div>
   <div class="settings-row">
@@ -518,6 +525,26 @@ function openDialog(type, id, uid) {
   dialog.querySelector('[data-action="close-dialog"]')?.focus({ preventScroll: true });
 }
 
+function announceLevel(previous, current) {
+  if (current <= previous) return;
+  scene.celebrate('unlock');
+  toast(`管理員升到 Lv. ${current}！`);
+}
+
+function collectTankPickup(kind, quantity, point, habitatId) {
+  const previousLevel = game.state.level;
+  const result = game.collectPickup(kind, quantity, habitatId);
+  const state = game.state;
+  renderHud(state);
+
+  if (result.ok) {
+    playSound('collect');
+    scene.celebrate(kind === 'coin' ? 'collect' : 'reward', point);
+  }
+  toast(result.message, result.ok ? 'success' : 'notice');
+  announceLevel(previousLevel, state.level);
+}
+
 function applyAction(action, id) {
   const previousLevel = game.state.level;
   let result;
@@ -561,10 +588,7 @@ function applyAction(action, id) {
   else if (effect && action !== 'toggle-sound') scene.celebrate(effect);
   toast(result.message);
 
-  if (state.level > previousLevel) {
-    scene.celebrate('unlock');
-    toast(`管理員升到 Lv. ${state.level}！`);
-  }
+  announceLevel(previousLevel, state.level);
 }
 
 document.addEventListener('click', (event) => {

@@ -237,6 +237,18 @@ a:focus-visible, summary:focus-visible { outline: 3px solid #1c6d77; outline-off
   transform: scaleX(-1) rotate(-7deg);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .hero-fish { animation: hero-fish-settle 2.6s ease-in-out; }
+  .hero-fish-damselfish { animation-delay: .12s; }
+  .hero-fish-tang { animation-delay: .24s; }
+}
+
+@keyframes hero-fish-settle {
+  0%, 100% { translate: 0 0; }
+  43% { translate: 0 -7px; }
+  75% { translate: 0 2px; }
+}
+
 .intro-section { padding-block: clamp(2.9rem, 7vw, 5.1rem); }
 .intro-section + .intro-section { border-top: 1px solid var(--line); }
 
