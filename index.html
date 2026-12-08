@@ -14,7 +14,7 @@
   <meta property="og:url" content="https://aquarium.sectools.tw/">
   <meta property="og:title" content="台灣水族箱・潮汐小境｜免費線上養魚遊戲">
   <meta property="og:description" content="在墾丁、綠島與澎湖照顧魚群，收集 8 種台灣海魚，打造自己的水族箱。">
-  <meta property="og:image" content="https://aquarium.sectools.tw/assets/share-card.jpg?v=6">
+  <meta property="og:image" content="https://aquarium.sectools.tw/assets/share-card.jpg?v=7">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -22,10 +22,10 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="台灣水族箱・潮汐小境｜免費線上養魚遊戲">
   <meta name="twitter:description" content="在墾丁、綠島與澎湖照顧魚群，收集 8 種台灣海魚，打造自己的水族箱。">
-  <meta name="twitter:image" content="https://aquarium.sectools.tw/assets/share-card.jpg?v=6">
+  <meta name="twitter:image" content="https://aquarium.sectools.tw/assets/share-card.jpg?v=7">
   <meta name="twitter:image:alt" content="台灣水族箱・潮汐小境，光線灑進台灣珊瑚礁與魚群之間">
   <link rel="icon" href="./assets/tidelight.png" type="image/png">
-  <link rel="stylesheet" href="./style.css?v=6">
+  <link rel="stylesheet" href="./style.css?v=7">
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -46,7 +46,7 @@
           "alternateName": "Tidelight Aquarium",
           "url": "https://aquarium.sectools.tw/",
           "description": "免費線上養魚遊戲。餵養台灣海域的魚群、佈置魚缸，探索墾丁、綠島和澎湖。",
-          "image": "https://aquarium.sectools.tw/assets/share-card.jpg?v=6",
+          "image": "https://aquarium.sectools.tw/assets/share-card.jpg?v=7",
           "genre": "水族箱經營遊戲",
           "gamePlatform": "Web browser",
           "inLanguage": "zh-Hant-TW",
@@ -56,7 +56,7 @@
       ]
     }
   </script>
-  <script type="module" src="./game.js?v=6"></script>
+  <script type="module" src="./game.js?v=7"></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -105,9 +105,9 @@
           </span>
         </div>
         <div class="currency-group" aria-label="持有資源">
-          <div class="currency currency-gold" title="貝幣"><svg class="icon" aria-hidden="true"><use href="#icon-coin"/></svg><span class="sr-only">貝幣</span><span id="coin-count">1,280</span></div>
-          <div class="currency currency-shell" title="彩貝"><svg class="icon" aria-hidden="true"><use href="#icon-shell"/></svg><span class="sr-only">彩貝</span><span id="shell-count">0</span></div>
-          <div class="currency currency-pearl" title="珍珠"><svg class="icon" aria-hidden="true"><use href="#icon-pearl"/></svg><span class="sr-only">珍珠</span><span id="pearl-count">24</span></div>
+          <div class="currency currency-gold" title="貝幣"><img class="resource-sprite" src="./assets/pickups/coin.webp?v=7" alt="" width="22" height="22"><span class="sr-only">貝幣</span><span id="coin-count">1,280</span></div>
+          <div class="currency currency-shell" title="彩貝"><img class="resource-sprite" src="./assets/pickups/shell.webp?v=7" alt="" width="22" height="22"><span class="sr-only">彩貝</span><span id="shell-count">0</span></div>
+          <div class="currency currency-pearl" title="珍珠"><img class="resource-sprite" src="./assets/pickups/pearl.webp?v=7" alt="" width="22" height="22"><span class="sr-only">珍珠</span><span id="pearl-count">24</span></div>
         </div>
         <button type="button" class="square-button" aria-label="遊戲設定" title="遊戲設定" data-action="settings">
           <svg class="icon" aria-hidden="true"><use href="#icon-settings"/></svg>
@@ -145,7 +145,7 @@
             </button>
           </div>
           <div class="tank-bottom">
-            <p class="tank-hint"><svg class="icon" aria-hidden="true"><use href="#icon-info"/></svg>點魚看資料，點泡泡收取資源</p>
+            <p class="tank-hint"><svg class="icon" aria-hidden="true"><use href="#icon-info"/></svg>點魚看資料，點掉落物收取</p>
             <button type="button" class="tank-pill tank-clean" data-action="clean"><svg class="icon" aria-hidden="true"><use href="#icon-clean"/></svg><span>清潔魚缸</span></button>
           </div>
         </section>
@@ -197,15 +197,15 @@
 
         <section class="dashboard-card income-card" aria-label="棲地收成">
           <div class="income-top">
-            <span class="income-icon"><svg class="icon" aria-hidden="true"><use href="#icon-coin"/></svg></span>
+            <span class="income-icon"><img class="resource-sprite" src="./assets/pickups/coin.webp?v=7" alt="" width="28" height="28"></span>
             <div><p class="income-label">待收貝幣</p><strong id="pending-count">120</strong></div>
             <span id="rate-count" class="income-rate"></span>
           </div>
-          <button type="button" id="collect-button" class="button button-gold" data-action="collect"><svg class="icon" aria-hidden="true"><use href="#icon-shell"/></svg>收取貝幣</button>
+          <button type="button" id="collect-button" class="button button-gold" data-action="collect"><svg class="icon" aria-hidden="true"><use href="#icon-coin"/></svg>收取貝幣</button>
           <div class="harvest-strip">
             <div class="harvest-stock" role="group" aria-label="待採集資源">
-              <span class="harvest-amount harvest-shell" title="待採集彩貝"><svg class="icon" aria-hidden="true"><use href="#icon-shell"/></svg><span class="sr-only">待採集彩貝</span><strong id="pending-shell-count">6</strong></span>
-              <span class="harvest-amount harvest-pearl" title="待採集珍珠"><svg class="icon" aria-hidden="true"><use href="#icon-pearl"/></svg><span class="sr-only">待採集珍珠</span><strong id="pending-pearl-count">1</strong></span>
+              <span class="harvest-amount harvest-shell" title="待採集彩貝"><img class="resource-sprite" src="./assets/pickups/shell.webp?v=7" alt="" width="18" height="18"><span class="sr-only">待採集彩貝</span><strong id="pending-shell-count">6</strong></span>
+              <span class="harvest-amount harvest-pearl" title="待採集珍珠"><img class="resource-sprite" src="./assets/pickups/pearl.webp?v=7" alt="" width="18" height="18"><span class="sr-only">待採集珍珠</span><strong id="pending-pearl-count">1</strong></span>
             </div>
             <button type="button" id="harvest-button" class="button button-quiet harvest-button" data-action="harvest">採集彩貝與珍珠</button>
           </div>

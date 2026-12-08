@@ -1,6 +1,6 @@
 import { createGame, decorations, habitats, nurseryDurationSeconds, nurseryShellCost, quests, species } from './game-state.js?v=6';
-import { createScene, drawDecorationPortrait, drawPortrait } from './fish-scene.js?v=6';
-import { createTankPickups } from './tank-pickups.js?v=6';
+import { createScene, drawDecorationPortrait, drawPortrait } from './fish-scene.js?v=7';
+import { createTankPickups } from './tank-pickups.js?v=7';
 
 const game = createGame();
 const number = new Intl.NumberFormat('zh-TW');
@@ -33,7 +33,6 @@ const scene = createScene(byId('tank-canvas'), {
 const tankPickups = createTankPickups(byId('tank-pickups'), {
   fishPositions: () => scene.getFishPositions(),
   onTake: collectTankPickup,
-  icon,
 });
 
 const modalLabels = {
@@ -473,7 +472,7 @@ function renderSettings(state) {
     ${buttonMarkup(state.sound ? '已開啟' : '已關閉', 'toggle-sound', '', { quiet: !state.sound, pressed: state.sound, symbol: state.sound ? 'sound' : 'mute', accessibleLabel: '遊戲音效' })}
   </div>
   <div class="settings-row">
-    <div><h3>操作方式</h3><p>點魚可以看資料，點魚缸裡的資源泡泡可以收取。使用「餵食」按鈕或 F 鍵餵魚。</p></div>
+    <div><h3>操作方式</h3><p>點魚可以看資料，點魚缸裡的掉落物可以收取。使用「餵食」按鈕或 F 鍵餵魚。</p></div>
     ${icon('info')}
   </div>
   <div class="settings-row">

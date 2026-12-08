@@ -152,7 +152,6 @@ function clown(ctx, phase, openness, happy) {
   line(ctx, 'M-2 4Q-12 5-22 18M2 6Q-7 13-19 20', 'rgba(255,218,161,.59)');
   ctx.restore();
   cheek(ctx, 49, 20, 16.8);
-  eye(ctx, 68, -18, 7.7, '#f2ab6c', openness);
   eye(ctx, 45, -9, 16.3, '#f2ab6c', openness);
   smile(ctx, 68, 13, .97, happy, '#633849', 'double');
 }
@@ -403,8 +402,6 @@ function ray(ctx, phase, openness, happy) {
   }
   ctx.restore();
   cheek(ctx, 49, 19, 13.7, 'rgba(255,142,187,.83)');
-  cheek(ctx, 76, -10, 10, 'rgba(255,150,189,.75)');
-  eye(ctx, 54, -16, 8.6, '#9cece2', openness);
   eye(ctx, 66, 10, 12.8, '#9cece2', openness);
   ctx.save();
   ctx.translate(86, 6);

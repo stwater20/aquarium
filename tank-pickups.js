@@ -1,14 +1,14 @@
 const resources = {
-  coin: { name: '貝幣', unit: '枚', icon: 'coin', maxVisible: 3, portion: 20, interval: 4200, firstDelay: 0 },
-  shell: { name: '彩貝', unit: '枚', icon: 'shell', maxVisible: 1, portion: 3, interval: 5200, firstDelay: 700 },
-  pearl: { name: '珍珠', unit: '顆', icon: 'pearl', maxVisible: 1, portion: 1, interval: 5600, firstDelay: 1500 },
+  coin: { name: '貝幣', unit: '枚', maxVisible: 3, portion: 20, interval: 4200, firstDelay: 0 },
+  shell: { name: '彩貝', unit: '枚', maxVisible: 1, portion: 3, interval: 5200, firstDelay: 700 },
+  pearl: { name: '珍珠', unit: '顆', maxVisible: 1, portion: 1, interval: 5600, firstDelay: 1500 },
 };
 
 const kinds = Object.keys(resources);
 const offsets = [0, .15, -.15, .29, -.29, .42, -.42];
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
-export function createTankPickups(layer, { fishPositions, onTake, icon }) {
+export function createTankPickups(layer, { fishPositions, onTake }) {
   const drops = new Map();
   const nextSpawn = new Map();
   let activeHabitat;
@@ -67,7 +67,14 @@ export function createTankPickups(layer, { fishPositions, onTake, icon }) {
     button.style.setProperty('--drop-y', `${drop.y * 100}%`);
     button.style.setProperty('--from-x', `${drop.fromX}px`);
     button.style.setProperty('--from-y', `${drop.fromY}px`);
-    button.innerHTML = icon(resources[kind].icon);
+    const art = document.createElement('img');
+    art.className = 'resource-sprite';
+    art.src = `./assets/pickups/${kind}.webp?v=7`;
+    art.alt = '';
+    art.width = 48;
+    art.height = 48;
+    art.draggable = false;
+    button.append(art);
     updateLabel(drop, amount);
     drops.set(id, drop);
     layer.append(button);
