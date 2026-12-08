@@ -226,9 +226,9 @@ button:disabled { cursor: default; opacity: .55; }
   background: #a9e5dc;
   box-shadow: 0 15px 33px #387e7f30, 0 4px 0 #a8cec5;
 }
-:is(.tank-stage, .dialog-habitat-art)[data-habitat="reef"] { --habitat-art: url("./assets/kenting-q.webp"); }
-:is(.tank-stage, .dialog-habitat-art)[data-habitat="grotto"] { --habitat-art: url("./assets/green-island-q.webp"); }
-:is(.tank-stage, .dialog-habitat-art)[data-habitat="moon"] { --habitat-art: url("./assets/penghu-q.webp"); }
+:is(.tank-stage, .dialog-habitat-art)[data-habitat="reef"] { --habitat-art: url("./assets/reef.webp"); }
+:is(.tank-stage, .dialog-habitat-art)[data-habitat="grotto"] { --habitat-art: url("./assets/grotto.webp"); }
+:is(.tank-stage, .dialog-habitat-art)[data-habitat="moon"] { --habitat-art: url("./assets/moon.webp"); }
 
 .tank-backdrop, .tank-stage canvas, .tank-stage::after {
   position: absolute;

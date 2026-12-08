@@ -17,7 +17,7 @@ python3 -m http.server 8080
 有魚的棲地也會累積彩貝和珍珠。魚缸有兩隻同種成魚和一個空位時，可花 4 枚彩貝培育幼魚。75 秒後可接回幼魚，約 10 分鐘後成長為成魚。
 
 <details>
-<summary>初版棲地素材與生成提示</summary>
+<summary>目前使用的寫實棲地素材與生成提示</summary>
 
 三張場景底圖以內建 ImageGen 生成並轉為 WebP，用於詮釋台灣海域的遊戲場景。魚群、造景和粒子動畫由遊戲的 Canvas 繪製。
 
@@ -36,7 +36,7 @@ python3 -m http.server 8080
 </details>
 
 <details>
-<summary>Q 版棲地素材與生成提示</summary>
+<summary>備用 Q 版棲地素材與生成提示</summary>
 
 以內建 ImageGen 製作，使用原本的遊戲分享圖作為 Q 版魚兒的畫風參考。下面的共同提示後，再依棲地附上對應的場景提示。
 
