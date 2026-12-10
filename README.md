@@ -1,6 +1,6 @@
 # 台灣水族箱・潮汐小境
 
-繁體中文的水族箱經營遊戲。從墾丁珊瑚礁的三位住民開始，餵食、清潔、收取貝幣，再用委託獎勵解鎖綠島岩礁和澎湖礁岸。可收集八種在台灣海域有紀錄的魚，並擺放五件造景。
+繁體中文的水族箱經營遊戲。從墾丁珊瑚礁的三位住民開始，餵食、清潔、收取貝幣，再解鎖綠島岩礁、澎湖礁岸、東北角岩礁和小琉球裙礁。可收集 12 種在台灣海域有紀錄的魚，並擺放五件造景。
 
 [立即遊玩](https://aquarium.sectools.tw/) · [遊戲介紹與魚類來源](https://aquarium.sectools.tw/about/)
 
@@ -16,10 +16,12 @@ python3 -m http.server 8080
 
 有魚的棲地也會累積彩貝和珍珠。魚缸有兩隻同種成魚和一個空位時，可花 4 枚彩貝培育幼魚。75 秒後可接回幼魚，約 10 分鐘後成長為成魚。
 
+魚種與棲地的獨立介紹頁直接使用 `game-state.js` 的名稱、數值與分布資料。編輯內容後以 Node.js 22 以上執行 `node scripts/build-field-guide.mjs`，更新靜態頁面與 `sitemap.xml`。
+
 <details>
 <summary>目前使用的寫實棲地素材與生成提示</summary>
 
-三張場景底圖以內建 ImageGen 生成並轉為 WebP，用於詮釋台灣海域的遊戲場景。魚群、造景和粒子動畫由遊戲的 Canvas 繪製。
+五張場景底圖以內建 ImageGen 生成並轉為 WebP，用於詮釋台灣海域的遊戲場景。魚群、造景和粒子動畫由遊戲的 Canvas 繪製。
 
 ### 墾丁珊瑚礁 · assets/reef.webp
 
@@ -32,6 +34,14 @@ python3 -m http.server 8080
 ### 澎湖礁岸 · assets/moon.webp
 
 > Use case: stylized-concept. Asset type: an environment backdrop for an original premium fantasy aquarium management game, wide 3:2 landscape. A magical moonlit reef shelf in the open ocean seen below the surface at night. A luminous sliver of moonlight refracts through fair blue ripples around upper center. Cranberry and lavender gorgonian sea fans, silvery seashells, translucent pale pink corals and lavender grasses gathered around low slate-blue boulder outcrops tucked to both sides. A pale sandy seabed with cool silver and lilac caustics in lower center. Indigo, periwinkle, blossom pink, subtle warm pearl tones. Carefully composed from inside the water with ample dark or mid-tone uncluttered open water across the middle for animated fish added separately, framing rock and plants at sides and bottom and strong environmental depth. Fine sculpted painterly 3D fantasy game aesthetic, dramatic translucent volumetric lighting, detailed richly colored corals and sea plants, luminous atmospheric scattering, beautiful yet legible calm world. Designed for center crop on mobile. Strictly no visible animals, no fish, no jellyfish, no characters, no graphic overlays, no typography, no watermarks, no tanks or frames.
+
+### 東北角岩礁 · assets/northeast.webp
+
+> Create a brand-new 3:2 landscape background illustration for the Taiwan Aquarium game, inspired by the real Northeast Coast (東北角) of Taiwan. Realistic painterly 3D underwater environment with optically convincing clean water, layered distance haze, defined rock texture, and moving sunlight caustics. The scene is a shallow sandstone rock reef, seen entirely underwater looking into open water. Use broad angled slate-gray and ochre sedimentary bedding planes with visible long parallel strata and weathered ledges crossing the lower third, olive seaweed ribbons and textured moss green turf on the foreground rocks, and cool jade-green and blue-green water with a hint of morning amber lighting. Give the image an asymmetric arrangement, with a stepped slope rising at the left edge and light diagonally coming from the upper right. Keep clear teal open water and very little detail in the middle 60 percent between upper quarter and lower third for composited characters. Retain reef strata and a shaft of light in the central vertical crop for a phone. High-end cozy underwater game environment, soft highlights, carefully chosen landscape scale. Landscape fills the entire image. No animals, no fish, no humans, no text, no icons, no frame, no watermarks.
+
+### 小琉球裙礁 · assets/liuqiu.webp
+
+> Create a brand-new 3:2 landscape background illustration for the Taiwan Aquarium game, inspired by real Houshi Fringing Reef (厚石裙礁) on Xiaoliuqiu island (小琉球) in Taiwan. Realistic painterly 3D underwater environment with clear crystalline water, optically convincing wave caustics, limestone textures and layered water haze. Viewed entirely underwater just beneath a sunlit tropical sea surface, shallow pale cream reef ridges and deep parallel turquoise grooves shine through along the lower third like pleats in a skirt, with a few corals in lilac, dusty apricot and lemon on outer edges, clear turquoise, sapphire-blue water and pearl-white sand. A larger horizontal limestone ledge on the right curls away across the bottom, with a distant reef outline across the left lower quadrant. Keep broad, softly shaded medium blue open water in the middle 60 percent between upper quarter and lower third for composited colorful cartoon characters. Let some cream ridges and caustics appear in the central vertical crop for a phone. Airy late-morning light, high-end cinematic aquarium game backdrop, color and striking geological texture without visual clutter. Landscape fills the entire image. No animals including turtles and fish, no humans, no text, no icons, no frame, no watermarks.
 
 </details>
 

@@ -56,12 +56,72 @@ export const species = [
     sourceUrl: 'https://fishdb.sinica.edu.tw/chi/species.php?id=382867',
     rarity: '珍奇', price: 1420, pearlPrice: 10, level: 5, rate: 820,
   },
+  {
+    id: 'knifejaw', name: '條石鯛', alias: '海膽鯛', scientificName: 'Oplegnathus fasciatus',
+    description: '深色條帶從眼部排到尾柄，成魚在岩礁間覓食，能用利齒咬開海膽和貝殼。',
+    distribution: '臺灣北部、東北部、東部、南部及離島沿岸礁區',
+    sourceUrl: 'https://fishdb.sinica.edu.tw/taxon/382221-fishdb',
+    rarity: '稀有', price: 1250, pearlPrice: 0, level: 5, rate: 625,
+  },
+  {
+    id: 'puffer', name: '六斑二齒魨', alias: '刺規', scientificName: 'Diodon holocanthus',
+    description: '灰褐色背部散布深色斑塊。牠常在夜間到礁石或砂地間找尋螃蟹、海膽等食物。',
+    distribution: '臺灣各地近海，北部較常見',
+    sourceUrl: 'https://fishdb.sinica.edu.tw/taxon/382979-fishdb',
+    rarity: '稀有', price: 1550, pearlPrice: 4, level: 6, rate: 720,
+  },
+  {
+    id: 'boxfish', name: '粒突箱魨', alias: '木瓜', scientificName: 'Ostracion cubicum',
+    description: '硬質體甲勾勒出方形輪廓。幼魚鮮黃帶黑點，長大後體色轉深，常在有遮蔽的珊瑚礁出沒。',
+    distribution: '臺灣各地海域，包括小琉球、澎湖、綠島及蘭嶼',
+    sourceUrl: 'https://fishdb.sinica.edu.tw/chi/species.php?gen=Ostracion&spe=cubicus',
+    rarity: '珍奇', price: 1700, pearlPrice: 6, level: 6, rate: 880,
+  },
+  {
+    id: 'idol', name: '角蝶魚', alias: '角蝶', scientificName: 'Zanclus cornutus',
+    description: '黑、白、黃三色襯著側扁的魚身，背鰭拉出一條長絲，隨水流擺動。',
+    distribution: '臺灣各地沿岸礁區，包括小琉球、綠島及蘭嶼',
+    sourceUrl: 'https://fishdb.sinica.edu.tw/chi/species.php?id=382693',
+    rarity: '珍奇', price: 2100, pearlPrice: 8, level: 7, rate: 980,
+  },
 ];
 
 export const habitats = [
-  { id: 'reef', name: '墾丁珊瑚礁', description: '日光穿過清澈的水面，照亮南臺灣淺礁上的珊瑚。', level: 1, capacity: 8, price: 0, pearlPrice: 0, incomeBonus: 1 },
-  { id: 'grotto', name: '綠島岩礁', description: '以綠島礁石為靈感，沿著幽藍岩壁一路探入洞穴。', level: 3, capacity: 10, price: 1100, pearlPrice: 5, incomeBonus: 1.2 },
-  { id: 'moon', name: '澎湖礁岸', description: '沿著澎湖海蝕地形的輪廓，月光灑在岩拱和砂地上。', level: 5, capacity: 12, price: 2400, pearlPrice: 12, incomeBonus: 1.4 },
+  {
+    id: 'reef', name: '墾丁珊瑚礁', region: '屏東縣恆春半島',
+    description: '日光穿過清澈的水面，照亮南臺灣淺礁上的珊瑚。',
+    featuredSpeciesIds: ['clown', 'jelly', 'tang'],
+    sourceUrl: 'https://www.ktnp.gov.tw/cp.aspx?n=74963f5f05bdb4fb&s=E5C0F6A40A13E849',
+    level: 1, capacity: 8, price: 0, pearlPrice: 0, incomeBonus: 1,
+  },
+  {
+    id: 'grotto', name: '綠島岩礁', region: '臺東縣綠島鄉',
+    description: '以綠島礁石為靈感，沿著幽藍岩壁一路探入洞穴。',
+    featuredSpeciesIds: ['tang', 'angel', 'lionfish'],
+    sourceUrl: 'https://www.eastcoast-nsa.gov.tw/zh-tw/travel/waters/diving/',
+    level: 3, capacity: 10, price: 1100, pearlPrice: 5, incomeBonus: 1.2,
+  },
+  {
+    id: 'moon', name: '澎湖礁岸', region: '澎湖群島',
+    description: '沿著澎湖海蝕地形的輪廓，月光灑在岩拱和砂地上。',
+    featuredSpeciesIds: ['clown', 'jelly', 'seahorse'],
+    sourceUrl: 'https://www.penghu.gov.tw/farm/home.jsp?id=162',
+    level: 5, capacity: 12, price: 2400, pearlPrice: 12, incomeBonus: 1.4,
+  },
+  {
+    id: 'northeast', name: '東北角岩礁', region: '新北市鼻頭角至龍洞',
+    description: '砂岩在海床上疊成交錯的岩脊，海藻隨浪擺動，珊瑚散布在岩石之間。',
+    featuredSpeciesIds: ['knifejaw', 'puffer'],
+    sourceUrl: 'https://www.necoast-nsa.gov.tw/Articles.aspx?a=110&l=1',
+    level: 6, capacity: 14, price: 3300, pearlPrice: 14, incomeBonus: 1.6,
+  },
+  {
+    id: 'liuqiu', name: '小琉球裙礁', region: '屏東縣琉球鄉',
+    description: '淺海的珊瑚礁沿島岸向外延伸，越過礁台邊緣便是向深處傾斜的礁坡。',
+    featuredSpeciesIds: ['boxfish', 'idol'],
+    sourceUrl: 'https://landscape.forest.gov.tw/Front/land_search/Landscape.aspx?Sn=35&id=kVsq7hIIvoI%3D',
+    level: 7, capacity: 16, price: 4600, pearlPrice: 18, incomeBonus: 1.8,
+  },
 ];
 
 export const decorations = [
@@ -72,16 +132,23 @@ export const decorations = [
   { id: 'gate', name: '月門遺跡', description: '一座覆著海藻的石門，拱頂仍看得到月牙刻紋。', level: 5, price: 980, pearlPrice: 5 },
 ];
 
+const firstCatalogIds = ['clown', 'jelly', 'tang', 'betta', 'angel', 'seahorse', 'ray', 'lionfish'];
+const expeditionCatalogIds = ['knifejaw', 'puffer', 'boxfish', 'idol'];
+
 export const quests = [
   { id: 'first-feed', name: '第一口點心', description: '餵食魚群 1 次。', activity: 'feed', target: 1, coins: 160, pearls: 0, xp: 45, daily: false },
   { id: 'first-fish', name: '新來的夥伴', description: '在魚種商店迎接 1 位魚缸新成員。', activity: 'buyFish', target: 1, coins: 250, pearls: 0, xp: 50, daily: false },
   { id: 'first-collect', name: '潮水帶來的禮物', description: '收取 1 次魚群累積的貝幣。', activity: 'collect', target: 1, coins: 130, pearls: 0, xp: 35, daily: false },
   { id: 'first-clean', name: '透亮水面', description: '清潔魚缸 1 次，讓水質恢復。', activity: 'clean', target: 1, coins: 100, pearls: 0, xp: 30, daily: false },
   { id: 'first-decoration', name: '親手佈置的家', description: '為任一魚缸擺放 1 件裝飾。', activity: 'decorate', target: 1, coins: 220, pearls: 2, xp: 45, daily: false },
-  { id: 'deeper-water', name: '綠島探礁', description: '解鎖第二座魚缸，探索綠島岩礁。', activity: 'unlockHabitat', target: 1, coins: 500, pearls: 4, xp: 80, daily: false },
+  { id: 'deeper-water', name: '綠島探礁', description: '解鎖綠島岩礁。', activity: 'unlockHabitat', habitatIds: ['grotto'], target: 1, coins: 500, pearls: 4, xp: 80, daily: false },
   { id: 'discover-six', name: '海洋觀察家', description: '在圖鑑記錄 6 種魚。', activity: 'discovered', target: 6, coins: 620, pearls: 5, xp: 100, daily: false },
-  { id: 'moonward', name: '澎湖月夜', description: '解鎖包括澎湖礁岸在內的 3 座魚缸。', activity: 'unlockHabitat', target: 2, coins: 960, pearls: 8, xp: 160, daily: false },
-  { id: 'discover-all', name: '臺灣海魚圖鑑', description: '在圖鑑記錄全部 8 種魚。', activity: 'discovered', target: 8, coins: 1350, pearls: 12, xp: 180, daily: false },
+  { id: 'moonward', name: '澎湖月夜', description: '解鎖綠島岩礁及澎湖礁岸。', activity: 'unlockHabitat', habitatIds: ['grotto', 'moon'], target: 2, coins: 960, pearls: 8, xp: 160, daily: false },
+  { id: 'discover-all', name: '臺灣海魚圖鑑', description: '在圖鑑登錄首批 8 種海魚。', activity: 'discovered', speciesIds: firstCatalogIds, target: 8, coins: 1350, pearls: 12, xp: 180, daily: false },
+  { id: 'expedition-north', name: '東北角踏查', description: '解鎖東北角岩礁。', activity: 'unlockHabitat', habitatIds: ['northeast'], target: 1, coins: 850, pearls: 6, xp: 105, daily: false },
+  { id: 'expedition-coasts', name: '沿礁向南', description: '解鎖東北角岩礁及小琉球裙礁。', activity: 'unlockHabitat', habitatIds: ['northeast', 'liuqiu'], target: 2, coins: 1450, pearls: 8, xp: 150, daily: false },
+  { id: 'expedition-fish', name: '北岸與南島', description: '在圖鑑登錄條石鯛、六斑二齒魨、粒突箱魨及角蝶魚。', activity: 'discovered', speciesIds: expeditionCatalogIds, target: 4, coins: 1450, pearls: 12, xp: 130, daily: false },
+  { id: 'discover-twelve', name: '島嶼水族誌', description: '在圖鑑登錄 12 種臺灣海魚。', activity: 'discovered', speciesIds: [...firstCatalogIds, ...expeditionCatalogIds], target: 12, coins: 2400, pearls: 18, xp: 260, daily: false },
   { id: 'daily-feed', name: '今日用餐時間', description: '今天餵食魚群 3 次。', activity: 'feed', target: 3, coins: 180, pearls: 1, xp: 35, daily: true },
   { id: 'daily-collect', name: '今日的潮汐收成', description: '今天從魚群收取 120 枚貝幣。', activity: 'coinsCollected', target: 120, coins: 200, pearls: 1, xp: 40, daily: true },
   { id: 'daily-clean', name: '今日水質保養', description: '今天清潔魚缸 1 次。', activity: 'clean', target: 1, coins: 130, pearls: 1, xp: 30, daily: true },
@@ -122,7 +189,7 @@ const pickupItems = {
   shell: { balanceKey: 'shells', pendingKey: 'pendingShells', unit: '枚彩貝' },
   pearl: { balanceKey: 'pearls', pendingKey: 'pendingPearls', unit: '顆珍珠' },
 };
-const starterSpecies = ['clown', 'jelly', 'tang'];
+export const starterSpecies = ['clown', 'jelly', 'tang'];
 
 const within = (value, min, max) => Math.min(max, Math.max(min, value));
 const number = (value, fallback = 0) => Number.isFinite(value) ? value : fallback;
@@ -330,7 +397,14 @@ function updateTime(model, timestamp) {
 
 function getQuestProgress(model, quest) {
   const tracker = quest.daily ? model.daily : model;
-  const total = quest.activity === 'discovered' ? model.discoveredSpeciesIds.length : tracker.progress[quest.activity] ?? 0;
+  let total = tracker.progress[quest.activity] ?? 0;
+  if (quest.habitatIds) {
+    total = quest.habitatIds.filter(id => Object.hasOwn(model.habitats, id)).length;
+  } else if (quest.activity === 'discovered') {
+    total = quest.speciesIds
+      ? quest.speciesIds.filter(id => model.discoveredSpeciesIds.includes(id)).length
+      : model.discoveredSpeciesIds.length;
+  }
   return {
     count: Math.min(total, quest.target),
     target: quest.target,

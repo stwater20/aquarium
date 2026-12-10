@@ -1,5 +1,5 @@
-import { createGame, decorations, habitats, nurseryDurationSeconds, nurseryShellCost, quests, species } from './game-state.js?v=6';
-import { createScene, drawDecorationPortrait, drawPortrait } from './fish-scene.js?v=7';
+import { createGame, decorations, habitats, nurseryDurationSeconds, nurseryShellCost, quests, species } from './game-state.js?v=9';
+import { createScene, drawDecorationPortrait, drawPortrait } from './fish-scene.js?v=9';
 import { createTankPickups } from './tank-pickups.js?v=7';
 
 const game = createGame();
@@ -307,7 +307,10 @@ function renderFish(entry, state, uid) {
         <div><dt>目前魚缸</dt><dd>${residents.length} 隻${fryCount ? `（${fryCount} 隻幼魚）` : ''}</dd></div>
       </dl>
       <div class="dialog-card-foot">
-        <a class="species-source" href="${entry.sourceUrl}" target="_blank" rel="noopener">臺灣魚類資料庫</a>
+        <div class="dialog-reference-links">
+          <a class="species-source" href="./fish/${entry.id}/">${entry.name}介紹</a>
+          <a class="species-source" href="${entry.sourceUrl}" target="_blank" rel="noopener">臺灣魚類資料庫</a>
+        </div>
         ${buttonMarkup('魚類圖鑑', 'compendium', '', { quiet: true, symbol: 'book' })}
       </div>
     </div>
@@ -413,6 +416,7 @@ function renderHabitats(state) {
         <div class="dialog-card-heading"><h3>${habitat.name}</h3>${active ? '<span class="dialog-badge">所在位置</span>' : ''}</div>
         <p>${habitat.description}</p>
         <div class="dialog-card-meta">${icon('fish')} 可容納 ${habitat.capacity} 隻</div>
+        <a class="species-source habitat-detail-link" href="./habitats/${habitat.id}/" aria-label="${habitat.name}棲地介紹">棲地介紹</a>
         <div class="dialog-card-foot"><div class="dialog-cost">${unlocked ? '' : costMarkup(habitat)}</div>${control}</div>
       </div>
     </article>`;
