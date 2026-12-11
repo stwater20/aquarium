@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#e1f7f8">
-  <meta name="description" content="《台灣水族箱・潮汐小境》是免費線上養魚遊戲。餵養 12 種台灣海魚、拾取貝幣、培育幼魚，探索墾丁、綠島、澎湖、東北角與小琉球五座棲地。">
+  <meta name="description" content="《台灣水族箱・潮汐小境》是免費線上養魚遊戲。幫 Q 版台灣海魚取名、撿魚種收藏品、培育幼魚，自由佈置墾丁、綠島、澎湖、東北角與小琉球五座魚缸。">
   <meta name="robots" content="max-image-preview:large">
   <title>台灣水族箱・潮汐小境｜免費線上養魚遊戲</title>
   <link rel="canonical" href="https://aquarium.sectools.tw/">
@@ -13,7 +13,7 @@
   <meta property="og:site_name" content="台灣水族箱・潮汐小境">
   <meta property="og:url" content="https://aquarium.sectools.tw/">
   <meta property="og:title" content="台灣水族箱・潮汐小境｜免費線上養魚遊戲">
-  <meta property="og:description" content="從墾丁啟程，探索綠島、澎湖、東北角與小琉球，餵養 12 種台灣海魚並培育幼魚。">
+  <meta property="og:description" content="為 12 種 Q 版台灣海魚取名、收集魚兒掉下的寶物、養大幼魚，探索五座台灣礁岸。">
   <meta property="og:image" content="https://aquarium.sectools.tw/assets/share-card.jpg?v=9">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
@@ -21,12 +21,12 @@
   <meta property="og:image:alt" content="台灣水族箱・潮汐小境，小琉球裙礁與三種 Q 版海魚">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="台灣水族箱・潮汐小境｜免費線上養魚遊戲">
-  <meta name="twitter:description" content="從墾丁啟程，探索綠島、澎湖、東北角與小琉球，餵養 12 種台灣海魚並培育幼魚。">
+  <meta name="twitter:description" content="為 12 種 Q 版台灣海魚取名、收集魚兒掉下的寶物、養大幼魚，探索五座台灣礁岸。">
   <meta name="twitter:image" content="https://aquarium.sectools.tw/assets/share-card.jpg?v=9">
   <meta name="twitter:image:alt" content="台灣水族箱・潮汐小境，小琉球裙礁與三種 Q 版海魚">
   <link rel="icon" href="./assets/tidelight.png" type="image/png">
   <link rel="preload" href="./assets/reef.webp" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="./style.css?v=9">
+  <link rel="stylesheet" href="./style.css?v=10">
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -46,7 +46,7 @@
           "name": "台灣水族箱・潮汐小境",
           "alternateName": "Tidelight Aquarium",
           "url": "https://aquarium.sectools.tw/",
-          "description": "免費線上養魚遊戲。照顧 12 種台灣海魚，拾取貝幣、培育幼魚，並探索墾丁、綠島、澎湖、東北角與小琉球五座棲地。",
+          "description": "免費線上養魚遊戲。照顧 12 種台灣海魚，替魚兒取名、收集專屬寶物、培育幼魚，並探索墾丁、綠島、澎湖、東北角與小琉球五座棲地。",
           "image": "https://aquarium.sectools.tw/assets/share-card.jpg?v=9",
           "genre": "水族箱經營遊戲",
           "gamePlatform": "Web browser",
@@ -57,7 +57,7 @@
       ]
     }
   </script>
-  <script type="module" src="./game.js?v=9"></script>
+  <script type="module" src="./game.js?v=10"></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -137,16 +137,17 @@
       <div class="tank-column">
         <section class="tank-stage" id="tank-stage" data-habitat="reef" aria-label="水族箱">
           <div class="tank-backdrop" aria-hidden="true"></div>
-          <canvas id="tank-canvas" aria-label="游動的魚群。可點選魚兒查看資訊。"></canvas>
+          <canvas id="tank-canvas" aria-label="游動的魚群，點魚就能逗魚。也可透過住民按鈕選擇魚兒。"></canvas>
           <div id="tank-pickups" class="tank-pickups" role="group" aria-label="魚缸裡的可收取資源"></div>
           <div class="tank-top">
-            <div class="tank-pill" title="目前住民與容量"><svg class="icon" aria-hidden="true"><use href="#icon-fish"/></svg><span>住民</span><strong id="tank-count">3 / 8</strong></div>
+            <button type="button" class="tank-pill tank-residents" title="查看魚缸住民" data-action="residents"><svg class="icon" aria-hidden="true"><use href="#icon-fish"/></svg><span>住民</span><strong id="tank-count">3 / 8</strong></button>
             <button type="button" class="tank-pill tank-nursery" data-action="nursery">
               <svg class="icon" aria-hidden="true"><use href="#icon-shell"/></svg><span>育幼所</span><span id="nursery-status" class="nursery-ready" hidden></span>
             </button>
           </div>
           <div class="tank-bottom">
-            <p class="tank-hint"><svg class="icon" aria-hidden="true"><use href="#icon-info"/></svg>點魚看資料，點掉落物收取</p>
+            <p class="tank-hint" id="tank-hint"><svg class="icon" aria-hidden="true"><use href="#icon-info"/></svg>點魚互動，點寶物收取</p>
+            <button type="button" class="tank-pill tank-inspect" id="tank-inspect" data-action="inspect-fish" hidden><svg class="icon" aria-hidden="true"><use href="#icon-info"/></svg><span>魚兒資料</span></button>
             <button type="button" class="tank-pill tank-clean" data-action="clean"><svg class="icon" aria-hidden="true"><use href="#icon-clean"/></svg><span>清潔魚缸</span></button>
           </div>
         </section>
@@ -167,6 +168,12 @@
           <button type="button" class="dock-button" data-action="journal">
             <span class="dock-icon"><svg class="icon" aria-hidden="true"><use href="#icon-journal"/></svg></span><span>航海日誌</span>
           </button>
+        </nav>
+        <nav class="tank-utility" aria-label="收藏、探索和分享">
+          <button type="button" class="button button-quiet" data-action="collection"><svg class="icon" aria-hidden="true"><use href="#icon-gift"/></svg>收藏<span class="utility-badge" id="collection-badge" hidden></span></button>
+          <button type="button" class="button button-quiet" data-action="observations"><svg class="icon" aria-hidden="true"><use href="#icon-compass"/></svg>海域觀察</button>
+          <button type="button" class="button button-quiet" data-action="share-tank"><svg class="icon" aria-hidden="true"><use href="#icon-expand"/></svg>分享魚缸</button>
+          <button type="button" class="button button-quiet" id="friends-button" data-action="friends" hidden><svg class="icon" aria-hidden="true"><use href="#icon-heart"/></svg>魚友</button>
         </nav>
       </div>
 
@@ -217,12 +224,13 @@
     <section class="game-guide" aria-labelledby="game-guide-heading">
       <div>
         <h2 id="game-guide-heading">在台灣水族箱養一缸海魚</h2>
-        <p>從墾丁珊瑚礁的三位住民開始，餵魚、收取貝幣和培育幼魚。養成 12 種台灣海魚，逐步解鎖綠島、澎湖、東北角與小琉球。手機和電腦都能免費玩。</p>
+        <p>從墾丁珊瑚礁的三位住民開始，替魚兒取名字、收集專屬寶物，也能培育幼魚和佈置魚缸。帶著 12 種台灣海魚探索綠島、澎湖、東北角與小琉球。手機和電腦都能免費玩。</p>
       </div>
       <nav class="game-guide-links" aria-label="養魚攻略與圖鑑">
         <a class="button button-quiet" href="./guide/"><svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg>新手攻略</a>
         <a class="button button-quiet" href="./about/#species"><svg class="icon" aria-hidden="true"><use href="#icon-fish"/></svg>台灣魚種圖鑑</a>
         <a class="button button-quiet" href="./about/#habitats"><svg class="icon" aria-hidden="true"><use href="#icon-compass"/></svg>五座礁岸棲地</a>
+        <a class="button button-quiet" href="./guide/#treasures"><svg class="icon" aria-hidden="true"><use href="#icon-gift"/></svg>魚種收藏攻略</a>
       </nav>
     </section>
   </main>

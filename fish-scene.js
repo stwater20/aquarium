@@ -754,6 +754,37 @@ const decorations = {
     glow(ctx, 0, -52, 25, 'rgba(138,227,254,.53)');
     shape(ctx, `M0 ${-52 - light}L4-52L0 ${-52 + light}L-4-52Z`, '#d2fbff');
   },
+  'shell-mobile'(ctx, phase) {
+    const gold = linear(ctx, -38, -83, 29, -6, [0, '#e9ca96'], [.48, '#ae8b6e'], [1, '#6d5662']);
+    shape(ctx, 'M-37 1Q-35-12-20-14Q-8-16 0-10Q14-18 28-9Q33-5 38 1Z',
+      linear(ctx, -26, -17, 17, 1, [0, '#8eb6b2'], [.54, '#588f94'], [1, '#515f77']), '#8db0b0', 1.35);
+    line(ctx, 'M-22-5Q-32-22-30-44Q-30-66-16-81Q1-96 20-86Q31-82 35-73', '#635261', 6);
+    line(ctx, 'M-22-5Q-32-22-30-44Q-30-66-16-81Q1-96 20-86Q31-82 35-73', gold, 3.75);
+    line(ctx, 'M-27-34Q-29-56-21-68Q-11-88 5-87', '#f1d6a0', 1.25);
+    line(ctx, 'M-16-81Q-17-75-14-72Q7-74 29-75', '#b39d84', 1.35);
+    const ornaments = [
+      [-15, -74, 23, .79, '#f6c3ab', '#b17282'],
+      [3, -75, 44, .93, '#f5ecbc', '#ac8786'],
+      [23, -77, 25, .77, '#bde7d8', '#6798a8'],
+    ];
+    for (const [x, y, length, size, light, shadow] of ornaments) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(Math.sin(phase * 1.35 + x * .16) * .115);
+      line(ctx, `M0 0Q-2 ${length * .55} 0 ${length}`, '#e2c894', 1.25);
+      ctx.translate(0, length);
+      ctx.scale(size, size);
+      shape(ctx, 'M-10-4Q-15-9-9-12Q-8-16-3-15Q0-19 3-15Q8-16 10-12Q15-9 10-4Q6 1 3 3L-3 3Q-6 1-10-4Z',
+        linear(ctx, -7, -15, 4, 5, [0, '#fff4dc'], [.42, light], [1, shadow]), shadow, 1.3);
+      line(ctx, 'M0 1Q-2-6-8-11M0 1Q0-8 0-14M0 1Q3-7 8-11', '#fff6e29e', 1.1);
+      ctx.restore();
+    }
+    const shimmer = Math.sin(phase * 1.35 + .48) * 3;
+    glow(ctx, 3 + shimmer, -42, 19, 'rgba(255,238,200,.35)');
+    disk(ctx, 3 + shimmer, -42, 5.0, 5.0,
+      linear(ctx, 1, -46, 5, -37, [0, '#fffce6'], [.55, '#f4ddc7'], [1, '#c5a4a8']));
+    disk(ctx, 1.5 + shimmer, -44, 1.48, 1.16, '#fffdf1');
+  },
 };
 
 export function drawDecorationPortrait(canvas, id) {
@@ -761,7 +792,7 @@ export function drawDecorationPortrait(canvas, id) {
   const paint = decorations[id];
   if (!ctx || !paint) return;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  const height = { driftwood: 57, lantern: 82, geode: 67, garden: 55, gate: 94 }[id];
+  const height = { driftwood: 57, lantern: 82, geode: 67, garden: 55, gate: 94, 'shell-mobile': 92 }[id];
   const scale = Math.min(canvas.width / 158, canvas.height / (Math.max(height, 70) + 34));
   ctx.save();
   ctx.translate(canvas.width / 2, canvas.height / 2 + (height - 6) * scale / 2);
@@ -775,6 +806,27 @@ const anchors = [
   [.31, .48], [.53, .31], [.70, .59], [.39, .69],
   [.72, .38], [.21, .34], [.54, .57], [.79, .49],
 ];
+
+const decorationPositions = {
+  left: { x: .26, y: .88 },
+  center: { x: .52, y: .87 },
+  right: { x: .76, y: .86 },
+};
+
+const gestures = {
+  clown: { duration: 1.12, lift: 31, travel: 14, tilt: .16, swell: .095, beats: 1 },
+  jelly: { duration: .9, lift: 12, travel: 13, tilt: .23, swell: .12, beats: 3 },
+  tang: { duration: .85, lift: 16, travel: 59, tilt: .15, swell: -.08, beats: 1 },
+  betta: { duration: 1.24, lift: 55, travel: 31, tilt: .39, swell: -.10, beats: 1 },
+  angel: { duration: 1.24, lift: 18, travel: 26, tilt: .36, swell: .05, beats: 2 },
+  seahorse: { duration: 1.32, lift: 44, travel: 7, tilt: .16, swell: .075, beats: 2 },
+  ray: { duration: 1.30, lift: 18, travel: 53, tilt: .23, swell: .12, beats: 1 },
+  lionfish: { duration: 1.30, lift: 12, travel: 12, tilt: .13, swell: .20, beats: 2 },
+  knifejaw: { duration: .87, lift: 15, travel: 43, tilt: .20, swell: -.05, beats: 2 },
+  boxfish: { duration: .95, lift: 21, travel: 7, tilt: .34, swell: .13, beats: 3 },
+  puffer: { duration: 1.55, lift: 7, travel: 6, tilt: .10, swell: .35, beats: 1 },
+  idol: { duration: 1.31, lift: 36, travel: 27, tilt: .45, swell: .065, beats: 2 },
+};
 
 const palettes = {
   reef: { particle: '#b9f4ea', light: '#c4ffeb', bubble: 'rgba(183,247,251,.49)' },
@@ -790,6 +842,7 @@ const effects = {
   reward: ['#fff3bc', '#ffc97d'],
   unlock: ['#f5e6ff', '#a2c9ff'],
   fish: ['#ffe8c5', '#ff9aab'],
+  keepsake: ['#fff2c4', '#ffcce5', '#a9f8ec'],
   fry: ['#ffe3a8', '#ffa5be', '#cafff1'],
 };
 
@@ -833,7 +886,7 @@ export function createScene(canvas, { onFishClick } = {}) {
   const motes = backdropParticles();
   let swimmers = [];
   let palette = palettes.reef;
-  let decorationId = null;
+  let placedDecorations = [];
   let particles = [];
   let pellets = [];
   let meal = null;
@@ -902,45 +955,68 @@ export function createScene(canvas, { onFishClick } = {}) {
     return ageScale * size * fish.art.size * (.84 + fish.y * .26) * (swimmers.length > 7 ? .87 : 1);
   }
 
+  function fishPose(fish) {
+    const gesture = gestures[fish.item.speciesId] ?? gestures.clown;
+    const friendly = fish.reaction?.kind === 'friendly';
+    const progress = fish.reaction && !motion.matches
+      ? clamp((elapsed - fish.reaction.started) / (gesture.duration * (friendly ? 1.35 : 1)), 0, 1)
+      : 1;
+    const intensity = progress === 1 ? 0 : Math.sin(Math.PI * progress) * (fish.reaction.kind === 'soothe' ? .56 : 1);
+    const beat = Math.sin(progress * TAU * (gesture.beats + Number(friendly)));
+    const nearFood = Boolean(meal && Math.hypot(fish.x - meal.x, fish.y - meal.y) < .16);
+    const happy = nearFood || intensity > .28;
+    const swimBeat = elapsed * 2.1 + fish.phase;
+    const bounce = motion.matches ? 0 : Math.sin(swimBeat) * (happy ? .051 : .031);
+    const blinkTime = (elapsed + fish.phase * 1.57) % fish.blinkPeriod;
+    const blink = motion.matches || blinkTime > .20 ? 1 : 1 - Math.sin(Math.PI * blinkTime / .20);
+    const openness = happy ? Math.min(blink, .68 + Math.cos(swimBeat * 1.6) * .24) : blink;
+    const heading = Math.sign(fish.facing || 1);
+    const motionScale = clamp(width / 740, .57, 1) * (fish.item.juvenile ? .72 : 1);
+    const rise = gesture.lift * intensity * motionScale;
+    const travel = gesture.travel * intensity * Math.sin(progress * TAU) * motionScale * heading;
+    const scale = fishScale(fish);
+    const swell = gesture.swell * intensity;
+    const stretchX = Math.max(Math.abs(fish.facing), .16) * heading * (1 + bounce + swell);
+    const stretchY = 1 - bounce + swell * .92;
+    const belly = Math.min(width / 2, fish.art.width * scale * Math.abs(stretchX) * .46);
+    const x = intensity > 0 ? clamp(fish.x * width + travel, belly, width - belly) : fish.x * width;
+    const y = fish.y * height + bounce * 99 - rise * (1 + beat * .16);
+    const tilt = motion.matches ? 0 : Math.sin(swimBeat) * (happy ? .09 : .058) + gesture.tilt * beat * intensity;
+    const phase = elapsed * (fish.art.finSpeed ?? 4.2) + fish.phase + beat * intensity * .91;
+    return { x, y, scale, stretchX, stretchY, tilt, phase, openness, happy };
+  }
+
+  function orderedSwimmers() {
+    return swimmers.map((fish) => ({ fish, pose: fishPose(fish) })).sort((one, two) => one.pose.y - two.pose.y);
+  }
+
   function paintSwimmers() {
-    for (const fish of [...swimmers].sort((one, two) => one.y - two.y)) {
-      const happy = Boolean(meal && Math.hypot(fish.x - meal.x, fish.y - meal.y) < .16);
-      const swimBeat = elapsed * (happy ? 3.8 : 2.1) + fish.phase;
-      const bounce = motion.matches ? 0 : Math.sin(swimBeat) * (happy ? .051 : .031);
-      const blinkTime = (elapsed + fish.phase * 1.57) % fish.blinkPeriod;
-      const blink = motion.matches || blinkTime > .20 ? 1 : 1 - Math.sin(Math.PI * blinkTime / .20);
-      const openness = happy ? Math.min(blink, .61 + Math.cos(swimBeat * 1.6) * .22) : blink;
-      const x = fish.x * width;
-      const y = fish.y * height + bounce * 99;
-      const scale = fishScale(fish);
-      const facing = fish.facing;
-      const phase = elapsed * (fish.art.finSpeed ?? 4.2) + fish.phase;
+    for (const { fish, pose } of orderedSwimmers()) {
       ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(scale, scale);
+      ctx.translate(pose.x, pose.y);
+      ctx.scale(pose.scale, pose.scale);
       if (hoverId === fish.id) {
         glow(ctx, 0, 1, fish.art.width * .64, fish.art.tint + '34');
         star(ctx, fish.art.width * .37, -fish.art.height * .38, 4.2, '#fff2cd', 1.45);
       }
-      ctx.rotate(motion.matches ? 0 : Math.sin(swimBeat) * (happy ? .09 : .058));
-      const squeeze = Math.max(Math.abs(facing), .16) * Math.sign(facing || 1);
-      ctx.scale(squeeze * (1 + bounce), 1 - bounce);
+      ctx.rotate(pose.tilt);
+      ctx.scale(pose.stretchX, pose.stretchY);
       ctx.translate(fish.art.x, fish.art.y);
-      fish.art.paint(ctx, phase, openness, happy);
+      fish.art.paint(ctx, pose.phase, pose.openness, pose.happy);
       ctx.restore();
     }
   }
 
-  function paintDecoration() {
-    const paint = decorations[decorationId];
-    if (!paint) return;
-    ctx.save();
-    const scale = clamp(width / 850, .7, 1.2);
-    ctx.translate(width * .52, height * .87);
-    ctx.scale(scale, scale);
-    disk(ctx, 0, 1, 51, 8, 'rgba(15,19,43,.24)');
-    paint(ctx, elapsed);
-    ctx.restore();
+  function paintDecorations() {
+    const scale = clamp(width / 850, .64, 1.2);
+    for (const { paint, x, y } of placedDecorations) {
+      ctx.save();
+      ctx.translate(width * x, height * y);
+      ctx.scale(scale, scale);
+      disk(ctx, 0, 1, 51, 8, 'rgba(15,19,43,.24)');
+      paint(ctx, elapsed + (x - .52) * 3);
+      ctx.restore();
+    }
   }
 
   function paintPellets() {
@@ -972,7 +1048,7 @@ export function createScene(canvas, { onFishClick } = {}) {
   function draw() {
     ctx.clearRect(0, 0, width, height);
     paintAtmosphere();
-    paintDecoration();
+    paintDecorations();
     paintSwimmers();
     paintPellets();
     paintEffects();
@@ -1039,6 +1115,7 @@ export function createScene(canvas, { onFishClick } = {}) {
       meal = null;
       pellets = [];
       particles = [];
+      swimmers.forEach((fish) => { fish.reaction = null; });
       updatePositions(0);
       draw();
     } else if (!frame) {
@@ -1089,6 +1166,41 @@ export function createScene(canvas, { onFishClick } = {}) {
     }
   }
 
+  function reactToFish(uid, kind = 'play') {
+    const fish = swimmers.find((swimmer) => swimmer.id === uid);
+    if (!fish) return false;
+    if (fish.reaction && elapsed - fish.reaction.started < .18) return true;
+    const pose = fishPose(fish);
+    const heading = Math.sign(fish.facing || 1);
+    const x = pose.x + heading * Math.min(22, width * .045);
+    const y = pose.y - Math.min(31, height * .06);
+    if (!motion.matches) {
+      fish.reaction = { kind, started: elapsed };
+      particles.push({ x, y, vx: 10 * heading, vy: -32, life: 1.28, size: fish.item.juvenile ? 7 : 10, heart: true });
+      if (kind === 'friendly') {
+        particles.push(
+          { x: x - 9, y, vx: -19, vy: -22, life: .92, size: 6, heart: true },
+          { x: x + 9, y, vx: 19, vy: -37, life: 1.13, size: 7, heart: true },
+        );
+      }
+    }
+    const point = { x: x / Math.max(1, width), y: y / Math.max(1, height) };
+    const gift = kind === 'gift';
+    floaters(gift ? 'keepsake' : 'fish', point, gift || kind === 'friendly' ? 16 : 8);
+    return true;
+  }
+
+  function setDecorations(placements) {
+    const bySlot = new Map();
+    for (const { id, slot } of placements) {
+      if (Object.hasOwn(decorations, id) && Object.hasOwn(decorationPositions, slot)) {
+        bySlot.set(slot, { paint: decorations[id], ...decorationPositions[slot] });
+      }
+    }
+    placedDecorations = [...bySlot.values()].sort((one, two) => one.y - two.y);
+    draw();
+  }
+
   function pointerPosition(event) {
     const rect = canvas.getBoundingClientRect();
     return {
@@ -1098,12 +1210,17 @@ export function createScene(canvas, { onFishClick } = {}) {
   }
 
   function pick(point) {
-    return [...swimmers].sort((one, two) => two.y - one.y).find((fish) => {
-      const radius = fishScale(fish);
-      const x = (point.x - fish.x) * width / Math.max(fish.art.width * radius * .48, 23);
-      const y = (point.y - fish.y) * height / Math.max(fish.art.height * radius * .46, 21);
+    return orderedSwimmers().reverse().find(({ fish, pose }) => {
+      const dx = point.x * width - pose.x;
+      const dy = point.y * height - pose.y;
+      const cos = Math.cos(pose.tilt);
+      const sin = Math.sin(pose.tilt);
+      const radiusX = Math.max(23, fish.art.width * pose.scale * Math.abs(pose.stretchX) * .48);
+      const radiusY = Math.max(21, fish.art.height * pose.scale * pose.stretchY * .46);
+      const x = (dx * cos + dy * sin) / radiusX;
+      const y = (dy * cos - dx * sin) / radiusY;
       return x * x + y * y < 1;
-    });
+    })?.fish;
   }
 
   function onMove(event) {
@@ -1123,7 +1240,7 @@ export function createScene(canvas, { onFishClick } = {}) {
     const point = pointerPosition(event);
     const fish = pick(point);
     if (!fish) return;
-    if (onFishClick?.(fish.item, point) !== false) floaters('fish', point, 9);
+    if (onFishClick?.(fish.item, point) !== false) reactToFish(fish.id);
   }
 
   canvas.addEventListener('pointermove', onMove);
@@ -1139,6 +1256,14 @@ export function createScene(canvas, { onFishClick } = {}) {
     getFishPositions() {
       return swimmers.map(({ x, y }) => ({ x, y }));
     },
+    getPickupOrigins() {
+      return swimmers.map((fish) => {
+        const pose = fishPose(fish);
+        return { uid: fish.id, speciesId: fish.item.speciesId, x: width ? pose.x / width : fish.x, y: height ? pose.y / height : fish.y };
+      });
+    },
+    reactToFish,
+    setDecorations,
     setFish(items) {
       const previous = new Map(swimmers.map((fish) => [fish.id, fish]));
       swimmers = items.flatMap((item, index) => {
@@ -1157,6 +1282,7 @@ export function createScene(canvas, { onFishClick } = {}) {
           goalX, goalY,
           direction: existing?.direction ?? direction,
           facing: existing?.facing ?? direction,
+          reaction: existing?.reaction ?? null,
           phase: index * 1.79 + 1,
           speed: .44 + (index % 5) * .092,
           blinkPeriod: 3.8 + (index % 5) * .62,
@@ -1170,11 +1296,11 @@ export function createScene(canvas, { onFishClick } = {}) {
       meal = null;
       pellets = [];
       particles = [];
+      swimmers.forEach((fish) => { fish.reaction = null; });
       draw();
     },
     setDecoration(id) {
-      decorationId = id;
-      draw();
+      setDecorations(id ? [{ id, slot: 'center' }] : []);
     },
     feed(point = { x: .51, y: .47 }) {
       const x = clamp(point.x, .15, .85);

@@ -64,6 +64,8 @@
 .guide-toc {
   position: sticky;
   top: 1rem;
+  max-block-size: calc(100svh - 2rem);
+  overflow-y: auto;
   padding: .8rem .7rem .7rem;
   background: var(--glass-dense);
   -webkit-backdrop-filter: var(--glass-filter);
@@ -110,6 +112,11 @@
 .guide-resources dt img { width: 2.45rem; height: 2.45rem; flex: none; }
 .guide-resources dd { margin: .3rem 0 0; color: var(--muted); font-size: .9375rem; }
 
+.guide-collection-list { display: grid; gap: .5rem; margin: .9rem 0; }
+.guide-collection-list > div { padding: .6rem .85rem; border: 1px solid var(--glass-edge); border-radius: .9rem; background: var(--glass-fill); }
+.guide-collection-list dt { color: var(--ink); font-weight: 800; }
+.guide-collection-list dd { margin: .12rem 0 0; color: var(--muted); }
+
 .guide-habitats {
   width: 100%;
   margin: 1rem 0 0;
@@ -137,7 +144,7 @@
 
 @media (max-width: 46rem) {
   .guide-layout { grid-template-columns: minmax(0, 1fr); }
-  .guide-toc { position: static; }
+  .guide-toc { position: static; max-block-size: none; overflow: visible; }
   .guide-toc ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
   .guide-toc a { background: #e7f7f9; }
 }

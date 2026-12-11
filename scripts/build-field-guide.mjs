@@ -1,5 +1,5 @@
 import { mkdir, writeFile } from 'node:fs/promises';
-import { habitats, species, starterSpecies } from '../game-state.js';
+import { collections, expeditions, habitats, keepsakes, species, starterSpecies } from '../game-state.js';
 
 const origin = 'https://aquarium.sectools.tw';
 const siteName = '台灣水族箱・潮汐小境';
@@ -82,7 +82,7 @@ function layout({ name, category, index, path, description, image, content }) {
     '@graph': [
       {
         '@type': 'WebPage', '@id': url + '#page', name: title, url, description,
-        inLanguage: 'zh-Hant-TW', isPartOf: { '@id': origin + '/#website' },
+        inLanguage: 'zh-Hant-TW', isPartOf: { '@id': origin + '/#website' }, about: { '@id': origin + '/#game' },
         breadcrumb: { '@id': url + '#breadcrumbs' },
         primaryImageOfPage: { '@type': 'ImageObject', url: origin + image.path },
       },
@@ -161,6 +161,8 @@ ${content}
 
 function fishPage(entry) {
   const starter = starterSpecies.includes(entry.id);
+  const keepsake = keepsakes.find(item => item.id === entry.id);
+  const collectionNames = collections.filter(group => group.speciesIds.includes(entry.id)).map(group => group.name);
   const image = {
     path: `/assets/fish/${entry.id}.webp?v=9`,
     alt: `${entry.name}的 Q 版側面立繪`, width: 384, height: 222,
@@ -171,7 +173,7 @@ function fishPage(entry) {
     : [['查看所有海域棲地', '/about/#habitats']];
   return layout({
     ...entry, image, path: fishPath(entry.id), category: '台灣魚種圖鑑', index: '/about/#species',
-    description: `${entry.name}（${entry.scientificName}）又稱${entry.alias}。查看台灣分布與 Q 版立繪，以及遊戲解鎖方式與貝幣收益。`,
+    description: `${entry.name}（${entry.scientificName}）又稱${entry.alias}。查看台灣分布與 Q 版立繪，以及《潮汐小境》的魚種解鎖條件與信物收藏。`,
     content: `    <article aria-labelledby="field-title">
       <header class="field-hero field-hero-fish">
         <div class="field-title">
@@ -193,11 +195,13 @@ function fishPage(entry) {
           ${details([
             ['商店開放', `${entry.level} 級`], ['購買費用', cost(entry)], ['圖鑑稀有度', entry.rarity],
             ['基礎收益', `每小時 ${format(entry.rate)} 枚貝幣`],
+            ['魚兒信物', keepsake.name], ['收藏組合', collectionNames.join('、')],
           ])}
+          <p>魚兒入缸後，可以<a href="/guide/#fish-care">替牠取名並互動</a>，再把信物收入收藏。</p>
         </section>
       </div>
       <nav class="field-related" aria-label="延伸閱讀"><ul>
-        ${links([...relatedLinks, ['返回魚種圖鑑', '/about/#species']])}
+        ${links([...relatedLinks, ['信物與收藏攻略', '/guide/#treasures'], ['返回魚種圖鑑', '/about/#species']])}
       </ul></nav>
     </article>`,
   });
@@ -207,9 +211,10 @@ function habitatPage(entry) {
   const notes = habitatNotes[entry.id];
   const image = { path: `/assets/${entry.id}.webp`, alt: notes.alt, width: 1536, height: 1024 };
   const notStarter = entry.price > 0;
+  const daily = expeditions.find(observation => observation.habitatId === entry.id);
   return layout({
     ...entry, image, path: habitatPath(entry.id), category: '海域棲地', index: '/about/#habitats',
-    description: `探索${entry.region}的${entry.name}。${entry.description}查看地景原型、魚缸容量與解鎖方式。`,
+    description: `探索${entry.region}的${entry.name}。查看礁岸地景原型，以及《潮汐小境》的解鎖方式、魚缸容量與每日海域觀察。`,
     content: `    <article aria-labelledby="field-title">
       <header class="field-hero field-hero-habitat">
         <div class="field-title">
@@ -233,7 +238,10 @@ function habitatPage(entry) {
             ['解鎖等級', notStarter ? `${entry.level} 級` : '開局即可使用'],
             ['解鎖費用', notStarter ? cost(entry) : '免費'],
             ['魚缸容量', `${entry.capacity} 隻`], ['貝幣收益倍率', `×${entry.incomeBonus}`],
+            ['每日海域觀察', daily.name],
+            ['觀察目標', daily.objectives.map(step => `${step.label} ×${step.target}`).join('、')],
           ])}
+          <p>到<a href="/guide/#observations">海域觀察攻略</a>查看每日獎勵，以及每週要走訪幾座棲地。</p>
         </section>
       </div>
       <section class="field-related" aria-labelledby="fish-heading">

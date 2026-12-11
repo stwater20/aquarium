@@ -372,6 +372,9 @@ button:disabled { cursor: default; opacity: .55; }
   font-weight: 710;
 }
 .tank-pill { min-height: 38px; white-space: nowrap; }
+.tank-residents, .tank-inspect { pointer-events: auto; }
+.tank-residents:not(:disabled):hover, .tank-inspect:not(:disabled):hover { background: #effdff; }
+.tank-inspect[hidden], .tank-hint[hidden], .utility-badge[hidden] { display: none; }
 .tank-pill .icon, .tank-hint .icon { color: var(--lagoon); }
 .tank-pill strong { font-weight: 820; font-variant-numeric: tabular-nums; color: #153c52; }
 .tank-clean { pointer-events: auto; transition: background .18s, border-color .18s, transform .18s; }
@@ -457,6 +460,28 @@ button:disabled { cursor: default; opacity: .55; }
 }
 .dock-feed .dock-icon .icon { fill: #fff7d3; }
 .dock-feed:not(:disabled):hover { border-color: #fff9e4; background: linear-gradient(#fffaf0, #ffdd92); }
+
+.tank-utility {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(5px, 1vw, 10px);
+  margin-top: 10px;
+}
+.tank-utility .button { min-height: 44px; padding-inline: clamp(8px, 1.6vw, 16px); font-size: .85rem; }
+.tank-utility .button[hidden] { display: none; }
+.tank-utility .icon { width: 17px; height: 17px; color: var(--lagoon); }
+.utility-badge {
+  display: inline-grid;
+  min-width: 1.25rem;
+  min-height: 1.25rem;
+  place-items: center;
+  padding-inline: .25rem;
+  border-radius: 999px;
+  background: #ffe2a3;
+  color: #744410;
+  font-size: .72rem;
+}
 
 .dashboard { display: grid; gap: 14px; align-content: start; min-width: 0; }
 .dashboard-card {
@@ -713,6 +738,102 @@ button:disabled { cursor: default; opacity: .55; }
 .species-source { color: #126b6d; text-underline-offset: .2em; }
 .habitat-detail-link { width: fit-content; font-size: .83rem; }
 .dialog-reference-links { display: flex; flex-wrap: wrap; gap: .5rem 1rem; font-size: .88rem; }
+.fish-care, .observation-week {
+  min-width: 0;
+  padding: .85rem;
+  border: 1px solid #fbffff;
+  border-radius: 16px;
+  background: linear-gradient(160deg, #effdfd, #dff5f3bc);
+}
+.fish-care-heading, .fish-form-controls, .decor-place-form, .field-actions, .observation-week {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem .65rem;
+}
+.fish-care-heading { margin-bottom: .46rem; }
+.fish-care-heading > span { margin-inline-end: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+.fish-care-heading .button, .decor-place-form .button { min-height: 40px; }
+.friendship-fill { background: linear-gradient(90deg, #cf6899, #f09eb7); }
+.fish-name-form { display: grid; gap: .4rem; margin-top: .85rem; }
+.fish-name-form > label, .field-copy > label { font-weight: 740; }
+.fish-form-controls .fish-input { flex: 1 1 10rem; }
+.fish-input {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 42px;
+  padding: .42rem .68rem;
+  border: 1px solid #97c3cd;
+  border-radius: 12px;
+  background: #fbfeff;
+  color: var(--ink);
+  font: inherit;
+}
+.fish-input:focus-visible { outline: 2px solid #136d73; outline-offset: 2px; }
+.resident-list, .objectives { display: grid; gap: .53rem; margin: 0; padding: 0; list-style-type: none; }
+.resident-row, .keepsake-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem .72rem;
+  min-width: 0;
+  padding: .5rem;
+  border: 1px solid #fff;
+  border-radius: 15px;
+  background: #f7fdffdc;
+}
+.resident-row > div, .keepsake-entry > div { flex: 1 1 9rem; min-width: 0; overflow-wrap: anywhere; }
+.resident-row strong, .keepsake-entry strong { display: block; }
+.resident-row small, .keepsake-entry small { display: block; margin-top: .18rem; color: var(--muted); line-height: 1.4; }
+.resident-row img { flex: none; object-fit: contain; border-radius: .7rem; background: #dcf5f4; }
+.keepsake-mark {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  border: 1px solid #fff;
+  border-radius: 40%;
+  background: color-mix(in srgb, var(--keepsake-color, #c0e9e7) 50%, #f5fcff);
+  color: #184e63;
+}
+.keepsake-entry.is-unfound .keepsake-mark { background: #e5eef2; color: #627f87; }
+.objectives li { display: flex; align-items: center; gap: .45rem; color: var(--muted); font-size: .86rem; }
+.objectives li span { flex: 1; }
+.objectives li strong { flex: none; }
+.objectives .icon { width: 16px; height: 16px; color: var(--lagoon); }
+.observation-week { margin-bottom: 1rem; gap: .65rem 1rem; }
+.observation-week > div { flex: 1 1 12rem; }
+.observation-week h3 { margin: 0 0 .2rem; }
+.observation-week p { margin: 0; color: var(--muted); font-size: .88rem; }
+.tank-share-preview {
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(165px, 33vw, 300px);
+  display: flex;
+  align-items: end;
+  border: 1px solid #fff;
+  border-radius: 18px;
+  overflow: hidden;
+}
+.tank-share-preview > strong {
+  z-index: 1;
+  margin: .75rem;
+  padding: .42rem .8rem;
+  border: 1px solid #fff;
+  border-radius: 999px;
+  background: #e8fafdde;
+  color: var(--ink);
+  pointer-events: none;
+}
+.visit-tank canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.field-actions { margin-block: .9rem; }
+.field-copy:not([hidden]) { display: grid; gap: .35rem; }
+.field-visit-residents { color: var(--muted); overflow-wrap: anywhere; }
+.friends-grid { display: grid; gap: .75rem; }
+.friends-grid h3 { margin: 0; }
+.social-profile-form { display: grid; gap: .4rem; }
+.social-profile-form label { font-weight: 740; }
 .dialog-card-art:is([data-species="jelly"], [data-species="ray"]) { --art-wash: #e8daf8; }
 .dialog-card-art:is([data-species="clown"], [data-species="lionfish"]) { --art-wash: #f5dbcb; }
 .dialog-card-art:is([data-species="seahorse"], [data-species="betta"]) { --art-wash: #e9efcd; }
@@ -913,6 +1034,8 @@ button:disabled { cursor: default; opacity: .55; }
   .currency .resource-sprite { width: 14px; height: 14px; }
   .masthead .square-button { width: 31px; }
   .about-link .icon, .habitat-button > .icon:first-child, .tank-hint .icon { display: none; }
+  .tank-utility .button { min-height: 42px; padding-inline: 6px; gap: 4px; font-size: .73rem; }
+  .tank-utility .icon { width: 14px; height: 14px; }
 }
 
 @media (max-width: 300px) {

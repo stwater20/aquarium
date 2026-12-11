@@ -1,3 +1,7 @@
+import { collections, expeditions, keepsakes, weeklyExpedition } from './aquarium-activities.js?v=10';
+
+export { collections, expeditions, keepsakes, weeklyExpedition };
+
 // Keep catalog IDs stable so existing fish and discoveries retain their progress.
 export const species = [
   {
@@ -130,6 +134,10 @@ export const decorations = [
   { id: 'geode', name: '螢石晶簇', description: '深海晶簇在光線變暗時泛起青色光澤。', level: 2, price: 430, pearlPrice: 0 },
   { id: 'garden', name: '絨海花園', description: '粉紫色的海葵在海流裡一開一合。', level: 3, price: 620, pearlPrice: 3 },
   { id: 'gate', name: '月門遺跡', description: '一座覆著海藻的石門，拱頂仍看得到月牙刻紋。', level: 5, price: 980, pearlPrice: 5 },
+  {
+    id: 'shell-mobile', name: '裙礁貝殼風鈴', description: '三枚小巧的礁岸吊飾，圍著珠光風鈴隨水流擺動。',
+    level: 1, price: 0, pearlPrice: 0, recipe: [{ id: 'clown', amount: 1 }, { id: 'jelly', amount: 1 }, { id: 'tang', amount: 1 }],
+  },
 ];
 
 const firstCatalogIds = ['clown', 'jelly', 'tang', 'betta', 'angel', 'seahorse', 'ray', 'lionfish'];
@@ -156,21 +164,32 @@ export const quests = [
 
 export const nurseryShellCost = 4;
 export const nurseryDurationSeconds = 75;
+export const decorationSlots = ['left', 'center', 'right'];
 
 const speciesById = new Map(species.map(entry => [entry.id, entry]));
 const habitatsById = new Map(habitats.map(entry => [entry.id, entry]));
 const decorationsById = new Map(decorations.map(entry => [entry.id, entry]));
 const questsById = new Map(quests.map(entry => [entry.id, entry]));
+const keepsakesById = new Map(keepsakes.map(entry => [entry.id, entry]));
+const collectionsById = new Map(collections.map(entry => [entry.id, entry]));
+const expeditionsById = new Map(expeditions.map(entry => [entry.id, entry]));
+const expeditionForHabitat = new Map(expeditions.map(entry => [entry.habitatId, entry]));
 const xpThresholds = [0, 95, 220, 380, 580, 830, 1130, 1480, 1880, 2340];
 const activities = ['feed', 'buyFish', 'collect', 'coinsCollected', 'clean', 'decorate', 'unlockHabitat'];
 
-const STORAGE_KEY = 'tidelight-aquarium-v2';
+const STORAGE_KEY = 'tidelight-aquarium-v3';
+const PREVIOUS_STORAGE_KEY = 'tidelight-aquarium-v2';
 const LEGACY_STORAGE_KEY = 'tidelight-aquarium-v1';
 const HOUR = 60 * 60 * 1000;
 const OFFLINE_LIMIT = 8 * HOUR;
 const SAVE_INTERVAL = 15 * 1000;
 const FEED_COOLDOWN = 10 * 1000;
 const CLEAN_COOLDOWN = 15 * 1000;
+const PET_COOLDOWN = 30 * 1000;
+const MAX_FRIENDSHIP = 100;
+const KEEPSAKE_FRIENDSHIP = 30;
+const MAX_FRIEND_AID_IDS = 512;
+const MAX_FRIEND_AID_BATCH = 100;
 const INCUBATION_DURATION = nurseryDurationSeconds * 1000;
 const JUVENILE_DURATION = 10 * 60 * 1000;
 const HAPPINESS_DECAY = 3;
@@ -205,16 +224,37 @@ function localDay(timestamp) {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
+function localWeek(timestamp) {
+  const date = new Date(timestamp);
+  date.setDate(date.getDate() - (date.getDay() + 6) % 7);
+  return localDay(date.getTime());
+}
+
+function newDaily(date) {
+  return { date, progress: {}, claimed: [], expeditionProgress: {}, expeditionClaims: [] };
+}
+
+function newWeekly(week) {
+  return { week, completed: [], claimed: false };
+}
+
+function normalizedNickname(value) {
+  if (typeof value !== 'string' || value.length > 48) return null;
+  const nickname = value.normalize('NFC').trim();
+  const forbidden = /[<>\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/;
+  return [...nickname].length <= 12 && !forbidden.test(nickname) ? nickname : null;
+}
+
 function newTank(fish = []) {
   return {
-    fish, happiness: 74, freshness: 86, decorationId: null, feedUntil: 0, cleanUntil: 0,
+    fish, happiness: 74, freshness: 86, decorations: [], feedUntil: 0, cleanUntil: 0,
     pendingShells: 0, pendingPearls: 0, nursery: null,
   };
 }
 
 function newSave(timestamp) {
   return {
-    version: 2,
+    version: 3,
     coins: 1280,
     pearls: 24,
     shells: 0,
@@ -230,10 +270,15 @@ function newSave(timestamp) {
     },
     ownedDecorationIds: ['driftwood'],
     discoveredSpeciesIds: [...starterSpecies],
+    keepsakes: Object.fromEntries(keepsakes.map(({ id }) => [id, 0])),
+    discoveredKeepsakeIds: [],
+    claimedCollections: [],
+    friendAidIds: [],
     nextFishId: 4,
     progress: {},
     claimed: [],
-    daily: { date: localDay(timestamp), progress: {}, claimed: [] },
+    daily: newDaily(localDay(timestamp)),
+    weekly: newWeekly(localWeek(timestamp)),
     sound: false,
     updatedAt: timestamp,
   };
@@ -253,6 +298,32 @@ function restoreIds(input, catalog) {
   return [...new Set(input.filter(id => catalog.has(id)))];
 }
 
+function aidId(value) {
+  return typeof value === 'string' && /^[a-z0-9:_-]{1,100}$/i.test(value);
+}
+
+function restoreDecorations(saved, owned) {
+  if (!Array.isArray(saved.decorations)) {
+    return owned.includes(saved.decorationId) ? [{ id: saved.decorationId, slot: 'center' }] : [];
+  }
+  const placed = [];
+  for (const item of saved.decorations) {
+    if (!owned.includes(item?.id) || !decorationSlots.includes(item?.slot)) continue;
+    if (placed.some(existing => existing.id === item.id || existing.slot === item.slot)) continue;
+    placed.push({ id: item.id, slot: item.slot });
+  }
+  return placed;
+}
+
+function restoreExpeditionProgress(input) {
+  return Object.fromEntries(expeditions.map(expedition => [
+    expedition.habitatId,
+    Object.fromEntries(expedition.objectives
+      .filter(objective => objective.activity !== 'decorations')
+      .map(({ activity, target }) => [activity, Math.min(balance(input?.[expedition.habitatId]?.[activity]), target)])),
+  ]));
+}
+
 function isJuvenile(fish, timestamp) {
   return (fish.adultAt ?? 0) > timestamp;
 }
@@ -268,7 +339,7 @@ function restoreSave(raw, timestamp) {
   } catch {
     return null;
   }
-  if ((data?.version !== 1 && data?.version !== 2) || !Array.isArray(data.habitats?.reef?.fish)) return null;
+  if (![1, 2, 3].includes(data?.version) || !Array.isArray(data.habitats?.reef?.fish)) return null;
 
   const recordedAt = Math.max(0, number(data.updatedAt, timestamp));
   const clockShift = Math.max(0, recordedAt - timestamp);
@@ -277,6 +348,12 @@ function restoreSave(raw, timestamp) {
   model.habitats = {};
   model.ownedDecorationIds = ['driftwood', ...restoreIds(data.ownedDecorationIds, decorationsById).filter(id => id !== 'driftwood')];
   model.discoveredSpeciesIds = [...new Set([...starterSpecies, ...restoreIds(data.discoveredSpeciesIds, speciesById)])];
+  model.keepsakes = Object.fromEntries(keepsakes.map(({ id }) => [id, balance(data.keepsakes?.[id])]));
+  model.discoveredKeepsakeIds = [...new Set([
+    ...restoreIds(data.discoveredKeepsakeIds, keepsakesById), ...keepsakes.filter(({ id }) => model.keepsakes[id] > 0).map(({ id }) => id),
+  ])];
+  model.claimedCollections = restoreIds(data.claimedCollections, collectionsById);
+  if (Array.isArray(data.friendAidIds)) model.friendAidIds = [...new Set(data.friendAidIds.filter(aidId))].slice(-MAX_FRIEND_AID_IDS);
 
   const fishIds = new Set();
   for (const habitat of habitats) {
@@ -288,7 +365,13 @@ function restoreSave(raw, timestamp) {
       if (fish.length >= habitat.capacity) break;
       if (typeof entry?.uid !== 'string' || !/^f[1-9]\d{0,8}$/.test(entry.uid) || fishIds.has(entry.uid) || !speciesById.has(entry.speciesId)) continue;
       fishIds.add(entry.uid);
-      const restoredFish = { uid: entry.uid, speciesId: entry.speciesId };
+      const restoredFish = {
+        uid: entry.uid, speciesId: entry.speciesId, nickname: normalizedNickname(entry.nickname) ?? '',
+        friendship: Math.min(MAX_FRIENDSHIP, balance(entry.friendship)), petUntil: deadline(entry.petUntil, PET_COOLDOWN),
+        keepsakeReady: entry.keepsakeReady === true,
+        lastKeepsakeDay: typeof entry.lastKeepsakeDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(entry.lastKeepsakeDay)
+          ? entry.lastKeepsakeDay : '',
+      };
       const adultAt = deadline(entry.adultAt, JUVENILE_DURATION);
       if (adultAt > timestamp) restoredFish.adultAt = adultAt;
       fish.push(restoredFish);
@@ -300,7 +383,7 @@ function restoreSave(raw, timestamp) {
       fish,
       happiness: within(number(saved.happiness, 74), 0, 100),
       freshness: within(number(saved.freshness, 86), 0, 100),
-      decorationId: model.ownedDecorationIds.includes(saved.decorationId) ? saved.decorationId : null,
+      decorations: restoreDecorations(saved, model.ownedDecorationIds),
       feedUntil: deadline(saved.feedUntil, FEED_COOLDOWN),
       cleanUntil: deadline(saved.cleanUntil, CLEAN_COOLDOWN),
       pendingShells: within(number(saved.pendingShells, starterHarvest.pendingShells ?? 0), 0, MAX_PENDING_SHELLS),
@@ -315,7 +398,9 @@ function restoreSave(raw, timestamp) {
     model.habitats[habitat.id] = tank;
   }
 
-  if (Object.hasOwn(model.habitats, data.activeHabitat)) model.activeHabitat = data.activeHabitat;
+  if (habitatsById.has(data.activeHabitat) && Object.hasOwn(model.habitats, data.activeHabitat)) {
+    model.activeHabitat = data.activeHabitat;
+  }
   model.coins = balance(number(data.coins, model.coins));
   model.pearls = balance(number(data.pearls, model.pearls));
   model.shells = balance(data.shells);
@@ -329,6 +414,12 @@ function restoreSave(raw, timestamp) {
   if (data.daily?.date === model.daily.date) {
     model.daily.progress = restoreProgress(data.daily.progress);
     model.daily.claimed = restoreClaims(data.daily.claimed, true);
+    model.daily.expeditionProgress = restoreExpeditionProgress(data.daily.expeditionProgress);
+    model.daily.expeditionClaims = restoreIds(data.daily.expeditionClaims, expeditionsById);
+  }
+  if (data.weekly?.week === model.weekly.week) {
+    model.weekly.completed = restoreIds(data.weekly.completed, expeditionsById);
+    model.weekly.claimed = data.weekly.claimed === true;
   }
   return model;
 }
@@ -352,7 +443,7 @@ function tankBaseIncome(habitatId, tank) {
 }
 
 function harvestRates(tank) {
-  const production = tank.fish.length * (tank.decorationId ? 1.25 : 1);
+  const production = tank.fish.length * (tank.decorations.length ? 1.25 : 1);
   return { shellsPerHour: production * 8, pearlsPerHour: production / 2 };
 }
 
@@ -372,7 +463,9 @@ function averageCondition(before, after, decay, hours) {
 
 function updateTime(model, timestamp) {
   const day = localDay(timestamp);
-  if (day > model.daily.date) model.daily = { date: day, progress: {}, claimed: [] };
+  const week = localWeek(timestamp);
+  if (day > model.daily.date) model.daily = newDaily(day);
+  if (week > model.weekly.week) model.weekly = newWeekly(week);
 
   const hours = Math.min(timestamp - model.updatedAt, OFFLINE_LIMIT) / HOUR;
   if (hours <= 0) return;
@@ -405,12 +498,32 @@ function getQuestProgress(model, quest) {
       ? quest.speciesIds.filter(id => model.discoveredSpeciesIds.includes(id)).length
       : model.discoveredSpeciesIds.length;
   }
-  return {
-    count: Math.min(total, quest.target),
-    target: quest.target,
-    claimed: tracker.claimed.includes(quest.id),
-    complete: total >= quest.target,
-  };
+  return progressStatus(total, quest.target, tracker.claimed.includes(quest.id));
+}
+
+function progressStatus(total, target, claimed) {
+  return { count: Math.min(total, target), target, claimed, complete: total >= target };
+}
+
+function getCollectionProgress(model, collection) {
+  const total = collection.speciesIds.filter(id => model.discoveredKeepsakeIds.includes(id)).length;
+  return progressStatus(total, collection.speciesIds.length, model.claimedCollections.includes(collection.id));
+}
+
+function getExpeditionProgress(model, expedition) {
+  const tank = model.habitats[expedition.habitatId];
+  const tracker = model.daily.expeditionProgress[expedition.habitatId];
+  const claimed = model.daily.expeditionClaims.includes(expedition.id);
+  const objectives = expedition.objectives.map(objective => {
+    const total = objective.activity === 'decorations' ? tank?.decorations.length ?? 0 : tracker?.[objective.activity] ?? 0;
+    const count = claimed ? objective.target : Math.min(total, objective.target);
+    return { ...objective, count, complete: count >= objective.target };
+  });
+  return { objectives, complete: Boolean(tank) && objectives.every(objective => objective.complete), claimed };
+}
+
+function getWeeklyExpeditionProgress(model) {
+  return progressStatus(model.weekly.completed.length, weeklyExpedition.target, model.weekly.claimed);
 }
 
 function snapshot(model) {
@@ -432,10 +545,15 @@ function snapshot(model) {
           uid: fish.uid,
           speciesId: fish.speciesId,
           juvenile: isJuvenile(fish, model.updatedAt),
+          nickname: fish.nickname ?? '',
+          friendship: fish.friendship ?? 0,
+          petCooldownSeconds: timeLeft(fish.petUntil ?? 0),
+          keepsakeReady: fish.keepsakeReady === true,
         })),
         happiness: Math.round(tank.happiness),
         freshness: Math.round(tank.freshness),
-        decorationId: tank.decorationId,
+        decorationId: tank.decorations.find(item => item.slot === 'center')?.id ?? tank.decorations[0]?.id ?? null,
+        decorations: tank.decorations.map(item => ({ ...item })),
         feedCooldownSeconds: timeLeft(tank.feedUntil),
         cleanCooldownSeconds: timeLeft(tank.cleanUntil),
         pendingShells: wholeProduction(tank.pendingShells),
@@ -451,10 +569,15 @@ function snapshot(model) {
     availableHabitatIds: tanks.map(([id]) => id),
     ownedDecorationIds: [...model.ownedDecorationIds],
     discoveredSpeciesIds: [...model.discoveredSpeciesIds],
+    keepsakes: { ...model.keepsakes },
+    discoveredKeepsakeIds: [...model.discoveredKeepsakeIds],
     pendingCoins: wholeProduction(model.pendingCoins),
     coinsPerHour: Math.round(coinsPerHour),
     sound: model.sound,
     questProgress: Object.fromEntries(quests.map(quest => [quest.id, getQuestProgress(model, quest)])),
+    collectionProgress: Object.fromEntries(collections.map(entry => [entry.id, getCollectionProgress(model, entry)])),
+    expeditionProgress: Object.fromEntries(expeditions.map(entry => [entry.id, getExpeditionProgress(model, entry)])),
+    weeklyExpeditionProgress: getWeeklyExpeditionProgress(model),
   };
 }
 
@@ -464,10 +587,59 @@ function earnXp(model, amount) {
   return model.xp - before;
 }
 
+function grantReward(model, reward) {
+  model.coins = balance(model.coins + reward.coins);
+  model.pearls = balance(model.pearls + reward.pearls);
+  return earnXp(model, reward.xp);
+}
+
 function record(model, activity, amount = 1) {
   for (const tracker of [model, model.daily]) {
     tracker.progress[activity] = balance((tracker.progress[activity] ?? 0) + amount);
   }
+}
+
+function recordExpedition(model, activity, amount = 1) {
+  const habitatId = model.activeHabitat;
+  const objective = expeditionForHabitat.get(habitatId)?.objectives.find(item => item.activity === activity);
+  if (!objective || amount < 1) return;
+  const tracker = model.daily.expeditionProgress[habitatId] ??= {};
+  tracker[activity] = Math.min(objective.target, (tracker[activity] ?? 0) + amount);
+}
+
+function buildFriendship(fish, amount) {
+  const previous = fish.friendship ?? 0;
+  fish.friendship = Math.min(MAX_FRIENDSHIP, previous + amount);
+  return fish.friendship - previous;
+}
+
+function offerKeepsake(model, fish) {
+  if (fish.keepsakeReady || fish.lastKeepsakeDay >= model.daily.date) return false;
+  const collected = model.discoveredKeepsakeIds.includes(fish.speciesId);
+  if (collected && fish.friendship < KEEPSAKE_FRIENDSHIP) return false;
+  if (!collected && Object.values(model.habitats).some(tank =>
+    tank.fish.some(other => other.speciesId === fish.speciesId && other.keepsakeReady))) return false;
+  fish.keepsakeReady = true;
+  fish.lastKeepsakeDay = model.daily.date;
+  return true;
+}
+
+function nextDecorationSlot(tank) {
+  return ['center', 'left', 'right'].find(slot => !tank.decorations.some(item => item.slot === slot));
+}
+
+function placeTankDecoration(model, tank, id, slot) {
+  const current = tank.decorations.find(item => item.id === id);
+  if (current?.slot === slot) return;
+  const occupying = tank.decorations.find(item => item.slot === slot);
+  if (current) {
+    if (occupying) occupying.slot = current.slot;
+    current.slot = slot;
+  } else {
+    if (occupying) tank.decorations = tank.decorations.filter(item => item !== occupying);
+    tank.decorations.push({ id, slot });
+  }
+  record(model, 'decorate');
 }
 
 function transferProduction(model, source, { balanceKey, pendingKey }, limit = Infinity) {
@@ -485,6 +657,7 @@ function collectCoins(model, limit) {
   }
   record(model, 'collect');
   record(model, 'coinsCollected', amount);
+  if (model.habitats[model.activeHabitat].fish.length) recordExpedition(model, 'coinsCollected', amount);
   const coinsTowardXp = model.coinXpRemainder + amount;
   model.coinXpRemainder = coinsTowardXp % COINS_PER_XP;
   const xpGained = earnXp(model, Math.min(MAX_COLLECT_XP, Math.floor(coinsTowardXp / COINS_PER_XP)));
@@ -521,7 +694,10 @@ export function createGame({ storage = getStorage(), now = Date.now } = {}) {
   let knownSave = read();
   let lastSavedAt = timestamp;
   // Keep old tabs on their own save slot so they cannot overwrite newer progress.
-  let model = restoreSave(knownSave ?? read(LEGACY_STORAGE_KEY), timestamp) ?? newSave(timestamp);
+  let model = restoreSave(knownSave, timestamp)
+    ?? restoreSave(read(PREVIOUS_STORAGE_KEY), timestamp)
+    ?? restoreSave(read(LEGACY_STORAGE_KEY), timestamp)
+    ?? newSave(timestamp);
 
   function save() {
     if (!storage) return;
@@ -551,6 +727,7 @@ export function createGame({ storage = getStorage(), now = Date.now } = {}) {
         if (tank.nursery) tank.nursery.readyAt = shiftDeadline(tank.nursery.readyAt);
         for (const fish of tank.fish) {
           if (fish.adultAt) fish.adultAt = shiftDeadline(fish.adultAt);
+          if (fish.petUntil) fish.petUntil = shiftDeadline(fish.petUntil);
         }
       }
       model.updatedAt = timestamp;
@@ -577,6 +754,55 @@ export function createGame({ storage = getStorage(), now = Date.now } = {}) {
       advance();
       if (timestamp - lastSavedAt >= SAVE_INTERVAL) save();
     },
+    exportSave() {
+      advance();
+      save();
+      return JSON.stringify(model);
+    },
+    restoreCloudSave(serialized) {
+      if (typeof serialized !== 'string' || serialized.length > 180000) return failure('這個養魚存檔無法讀取。');
+      const restoredAt = now();
+      const restored = restoreSave(serialized, restoredAt);
+      if (!restored) return failure('這個養魚存檔無法讀取。');
+      model = restored;
+      timestamp = restoredAt;
+      updateTime(model, timestamp);
+      save();
+      return success('已載入雲端水族箱。');
+    },
+    claimFriendAid(deliveries) {
+      if (!Array.isArray(deliveries) || deliveries.length > MAX_FRIEND_AID_BATCH) {
+        return failure('互助紀錄無法讀取。', { appliedIds: [], shells: 0, feeds: 0 });
+      }
+      return act(() => {
+        const processed = new Set(model.friendAidIds);
+        const applied = new Set();
+        let shells = 0;
+        let feeds = 0;
+        for (const delivery of deliveries) {
+          if (!aidId(delivery?.id) || !['shell', 'feed'].includes(delivery.kind)) continue;
+          if (!processed.has(delivery.id)) {
+            if (delivery.kind === 'shell') {
+              if (model.shells > MAX_BALANCE - 2) continue;
+              model.shells += 2;
+              shells += 2;
+            } else {
+              const habitatId = delivery.habitatId ?? model.activeHabitat;
+              if (!habitatsById.has(habitatId) || !model.habitats[habitatId]?.fish.length) continue;
+              const target = model.habitats[habitatId];
+              target.happiness = Math.min(100, target.happiness + 4);
+              feeds += 1;
+            }
+            processed.add(delivery.id);
+          }
+          applied.add(delivery.id);
+        }
+        model.friendAidIds = [...processed].slice(-MAX_FRIEND_AID_IDS);
+        const details = { appliedIds: [...applied], shells, feeds };
+        if (!applied.size) return failure('目前沒有可接收的互助。', details);
+        return success(shells || feeds ? '已接收好友的互助。' : '這批互助已接收。', details);
+      });
+    },
     feed() {
       return act(tank => {
         if (!tank.fish.length) return failure('先為這座魚缸迎接一位新成員。');
@@ -584,7 +810,9 @@ export function createGame({ storage = getStorage(), now = Date.now } = {}) {
         tank.happiness = Math.min(100, tank.happiness + 11);
         tank.freshness = Math.max(0, tank.freshness - 3);
         tank.feedUntil = timestamp + FEED_COOLDOWN;
+        tank.fish.forEach(fish => buildFriendship(fish, 2));
         record(model, 'feed');
+        recordExpedition(model, 'feed');
         return success('魚群游過來吃點心了。', { xpGained: earnXp(model, 7) });
       });
     },
@@ -595,7 +823,9 @@ export function createGame({ storage = getStorage(), now = Date.now } = {}) {
         tank.freshness = Math.min(100, tank.freshness + 25);
         tank.happiness = Math.min(100, tank.happiness + 3);
         tank.cleanUntil = timestamp + CLEAN_COOLDOWN;
+        tank.fish.forEach(fish => buildFriendship(fish, 1));
         record(model, 'clean');
+        if (tank.fish.length) recordExpedition(model, 'clean');
         return success('水質恢復，魚群在清澈的水中游動。', { xpGained: earnXp(model, 8) });
       });
     },
@@ -621,6 +851,7 @@ export function createGame({ storage = getStorage(), now = Date.now } = {}) {
           const message = model[item.balanceKey] >= MAX_BALANCE ? '資源的庫存已滿。' : '這項資源已被收取。';
           return failure(message, { amount });
         }
+        recordExpedition(model, `${item.balanceKey}Collected`, amount);
         return success(`採集了 ${format(amount)} ${item.unit}。`, { amount });
       });
     },
@@ -632,11 +863,51 @@ export function createGame({ storage = getStorage(), now = Date.now } = {}) {
         const shells = transferProduction(model, tank, pickupItems.shell);
         const pearls = transferProduction(model, tank, pickupItems.pearl);
         if (!shells && !pearls) return failure('彩貝或珍珠的庫存已滿。');
+        recordExpedition(model, 'shellsCollected', shells);
+        recordExpedition(model, 'pearlsCollected', pearls);
 
         const rewards = [];
         if (shells) rewards.push(`${format(shells)} 枚彩貝`);
         if (pearls) rewards.push(`${format(pearls)} 顆珍珠`);
         return success(`採集了 ${rewards.join('、')}。`, { shells, pearls });
+      });
+    },
+    renameFish(uid, name) {
+      const nickname = normalizedNickname(name);
+      if (nickname === null) return failure('暱稱最多 12 個字，請使用單行文字。');
+      return act(tank => {
+        const fish = tank.fish.find(entry => entry.uid === uid);
+        if (!fish) return failure('這座魚缸裡找不到這尾魚。');
+        fish.nickname = nickname;
+        return success(nickname ? `這尾魚有了新名字「${nickname}」。` : '已恢復魚種名稱。');
+      });
+    },
+    petFish(uid) {
+      return act(tank => {
+        const fish = tank.fish.find(entry => entry.uid === uid);
+        if (!fish) return failure('這座魚缸裡找不到這尾魚。');
+        if (fish.petUntil > timestamp) return failure('牠正在休息，稍後再來打招呼。');
+        const friendshipGained = buildFriendship(fish, 10);
+        fish.petUntil = timestamp + PET_COOLDOWN;
+        const newKeepsake = offerKeepsake(model, fish);
+        recordExpedition(model, 'pet');
+        const name = fish.nickname || speciesById.get(fish.speciesId).name;
+        const message = newKeepsake ? `${name}帶來了一件信物。` : `${name}游過來打招呼了。`;
+        return success(message, { friendshipGained, newKeepsake, keepsakeReady: fish.keepsakeReady === true });
+      });
+    },
+    collectKeepsake(uid, habitatId) {
+      return act(tank => {
+        if (habitatId !== undefined && habitatId !== model.activeHabitat) return failure('已切換棲地，請在目前的魚缸收取信物。');
+        const fish = tank.fish.find(entry => entry.uid === uid);
+        if (!fish?.keepsakeReady) return failure('這件信物已被收取。');
+        const id = fish.speciesId;
+        if (model.keepsakes[id] >= MAX_BALANCE) return failure('信物庫存已滿。');
+        const firstDiscovery = !model.discoveredKeepsakeIds.includes(id);
+        fish.keepsakeReady = false;
+        model.keepsakes[id] += 1;
+        if (firstDiscovery) model.discoveredKeepsakeIds.push(id);
+        return success(`收下了「${keepsakesById.get(id).name}」。`, { amount: 1, keepsakeId: id, firstDiscovery });
       });
     },
     buyFish(id) {
@@ -698,7 +969,7 @@ export function createGame({ storage = getStorage(), now = Date.now } = {}) {
     },
     switchHabitat(id) {
       return act(() => {
-        if (!Object.hasOwn(model.habitats, id)) return failure('請先解鎖這座魚缸。');
+        if (!habitatsById.has(id) || !Object.hasOwn(model.habitats, id)) return failure('請先解鎖這座魚缸。');
         model.activeHabitat = id;
         return success(`來到${habitatsById.get(id).name}。`);
       });
@@ -708,25 +979,55 @@ export function createGame({ storage = getStorage(), now = Date.now } = {}) {
         const decoration = decorationsById.get(id);
         if (!decoration) return failure('目前找不到這件裝飾。');
         if (model.ownedDecorationIds.includes(id)) return failure('你已經擁有這件裝飾。');
+        if (decoration.recipe) return failure('這件造景可用信物製作。');
         const problem = purchaseProblem(model, decoration);
         if (problem) return failure(problem);
         spend(model, decoration);
         model.ownedDecorationIds.push(id);
-        tank.decorationId = id;
-        record(model, 'decorate');
-        return success(`已在魚缸擺放${decoration.name}。`, { xpGained: earnXp(model, 18) });
+        const slot = nextDecorationSlot(tank);
+        if (slot) placeTankDecoration(model, tank, id, slot);
+        return success(slot ? `已在魚缸擺放${decoration.name}。` : `已取得${decoration.name}，可在佈置魚缸時擺放。`, { xpGained: earnXp(model, 18) });
+      });
+    },
+    craftDecoration(id) {
+      return act(tank => {
+        const decoration = decorationsById.get(id);
+        if (!decoration?.recipe) return failure('目前找不到這件造景的配方。');
+        if (model.ownedDecorationIds.includes(id)) return failure('你已經擁有這件裝飾。');
+        if (decoration.recipe.some(item => model.keepsakes[item.id] < item.amount)) return failure('信物不足，請先收集配方需要的信物。');
+        for (const item of decoration.recipe) model.keepsakes[item.id] -= item.amount;
+        model.ownedDecorationIds.push(id);
+        const slot = nextDecorationSlot(tank);
+        if (slot) placeTankDecoration(model, tank, id, slot);
+        return success(`製作了${decoration.name}。`, { xpGained: earnXp(model, 24) });
       });
     },
     equipDecoration(id) {
       return act(tank => {
         if (!model.ownedDecorationIds.includes(id)) return failure('請先取得這件裝飾。');
-        if (tank.decorationId === id) {
-          tank.decorationId = null;
+        if (tank.decorations.some(item => item.id === id)) {
+          tank.decorations = tank.decorations.filter(item => item.id !== id);
           return success(`已收起${decorationsById.get(id).name}。`);
         }
-        tank.decorationId = id;
-        record(model, 'decorate');
+        const slot = nextDecorationSlot(tank);
+        if (!slot) return failure('三個造景位置都已使用，可在佈置魚缸時替換。');
+        placeTankDecoration(model, tank, id, slot);
         return success(`已在魚缸擺放${decorationsById.get(id).name}。`);
+      });
+    },
+    placeDecoration(id, slot) {
+      return act(tank => {
+        if (!model.ownedDecorationIds.includes(id)) return failure('請先取得這件裝飾。');
+        if (!decorationSlots.includes(slot)) return failure('請選擇左側、中央或右側的造景位置。');
+        placeTankDecoration(model, tank, id, slot);
+        return success(`已擺放${decorationsById.get(id).name}。`);
+      });
+    },
+    removeDecoration(id) {
+      return act(tank => {
+        if (!tank.decorations.some(item => item.id === id)) return failure('這件裝飾目前沒有擺放。');
+        tank.decorations = tank.decorations.filter(item => item.id !== id);
+        return success(`已收起${decorationsById.get(id).name}。`);
       });
     },
     claimQuest(id) {
@@ -738,9 +1039,39 @@ export function createGame({ storage = getStorage(), now = Date.now } = {}) {
         if (!progress.complete) return failure('完成任務後即可領取獎勵。');
         const tracker = quest.daily ? model.daily : model;
         tracker.claimed.push(id);
-        model.coins = balance(model.coins + quest.coins);
-        model.pearls = balance(model.pearls + quest.pearls);
-        return success(`已領取「${quest.name}」的獎勵。`, { xpGained: earnXp(model, quest.xp) });
+        return success(`已領取「${quest.name}」的獎勵。`, { xpGained: grantReward(model, quest) });
+      });
+    },
+    claimCollectionReward(id) {
+      return act(() => {
+        const collection = collectionsById.get(id);
+        if (!collection) return failure('目前找不到這組收藏。');
+        const progress = getCollectionProgress(model, collection);
+        if (progress.claimed) return failure('這組收藏的獎勵已領取。');
+        if (!progress.complete) return failure('首次收齊整組信物後即可領取獎勵。');
+        model.claimedCollections.push(id);
+        return success(`已領取「${collection.name}」的獎勵。`, { xpGained: grantReward(model, collection) });
+      });
+    },
+    claimExpedition(id) {
+      return act(() => {
+        const expedition = expeditionsById.get(id);
+        if (!expedition || !model.habitats[expedition.habitatId]) return failure('請先解鎖這座觀察棲地。');
+        const progress = getExpeditionProgress(model, expedition);
+        if (progress.claimed) return failure('今天已領取這座棲地的觀察獎勵。');
+        if (!progress.complete) return failure('完成這座棲地的觀察目標後即可領取獎勵。');
+        model.daily.expeditionClaims.push(id);
+        if (!model.weekly.completed.includes(id)) model.weekly.completed.push(id);
+        return success(`已記錄「${expedition.name}」並領取獎勵。`, { xpGained: grantReward(model, expedition) });
+      });
+    },
+    claimWeeklyExpedition() {
+      return act(() => {
+        const progress = getWeeklyExpeditionProgress(model);
+        if (progress.claimed) return failure('本週的觀察獎勵已領取。');
+        if (!progress.complete) return failure('請先領取三座不同棲地的觀察獎勵。');
+        model.weekly.claimed = true;
+        return success(`已領取「${weeklyExpedition.name}」的獎勵。`, { xpGained: grantReward(model, weeklyExpedition) });
       });
     },
     toggleSound() {

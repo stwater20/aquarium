@@ -1,14 +1,21 @@
-import { createGame, decorations, habitats, nurseryDurationSeconds, nurseryShellCost, quests, species } from './game-state.js?v=9';
-import { createScene, drawDecorationPortrait, drawPortrait } from './fish-scene.js?v=9';
-import { createTankPickups } from './tank-pickups.js?v=7';
+import { collections, createGame, decorations, expeditions, habitats, keepsakes, nurseryDurationSeconds, nurseryShellCost, quests, species, weeklyExpedition } from './game-state.js?v=10';
+import { createScene, drawDecorationPortrait, drawPortrait } from './fish-scene.js?v=10';
+import { createTankPickups } from './tank-pickups.js?v=10';
+import { downloadTankCard, readSnapshot, snapshotLink, tankSnapshot, validateSnapshot } from './tank-share.js?v=10';
+import { connectFriends, connectedDestination, disconnectFriends, hasSocialSession, publishedTankLink, socialEnabled, socialRequest } from './social-client.js?v=10';
 
 const game = createGame();
 const number = new Intl.NumberFormat('zh-TW');
 const byId = (id) => document.getElementById(id);
 const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#icon-${name}"></use></svg>`;
 const amount = (value) => number.format(Math.floor(value));
+const escape = (value) => String(value).replace(/[&<>"']/g, char => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+})[char]);
 const speciesById = new Map(species.map((entry) => [entry.id, entry]));
 const habitatsById = new Map(habitats.map((entry) => [entry.id, entry]));
+const keepsakesById = new Map(keepsakes.map((entry) => [entry.id, entry]));
+const slotLabels = { left: '左側', center: '中央', right: '右側' };
 const dailyQuests = quests.filter((quest) => quest.daily).slice(0, 3);
 const rarityTypes = { 常見: 'common', 稀有: 'rare', 珍奇: 'epic' };
 const stage = byId('tank-stage');
@@ -21,6 +28,8 @@ const toastRegion = byId('toast-region');
 const harvestButton = byId('harvest-button');
 const nurseryButton = document.querySelector('[data-action="nursery"]');
 const nurseryStatus = byId('nursery-status');
+const inspectFish = byId('tank-inspect');
+const tankHint = byId('tank-hint');
 const dialogToastRegion = document.createElement('div');
 dialogToastRegion.className = 'toast-region dialog-toast-region';
 dialogToastRegion.setAttribute('role', 'status');
@@ -28,11 +37,13 @@ dialogToastRegion.setAttribute('aria-live', 'polite');
 dialogToastRegion.setAttribute('aria-atomic', 'false');
 dialog.append(dialogToastRegion);
 const scene = createScene(byId('tank-canvas'), {
-  onFishClick: (fish) => openDialog('fish', fish.speciesId, fish.uid),
+  onFishClick: (fish) => petResident(fish.uid),
 });
 const tankPickups = createTankPickups(byId('tank-pickups'), {
-  fishPositions: () => scene.getFishPositions(),
+  fishPositions: () => scene.getPickupOrigins(),
+  fishLabel: (fish) => keepsakesById.get(fish.speciesId)?.name ?? '魚種收藏品',
   onTake: collectTankPickup,
+  onKeepsake: takeKeepsake,
 });
 
 const modalLabels = {
@@ -44,6 +55,12 @@ const modalLabels = {
   habitats: ['潮汐海圖', '選擇魚缸'],
   fish: ['生物觀察', '魚種資訊'],
   nursery: ['魚缸日常', '育幼所'],
+  residents: ['魚缸日常', '魚缸住民'],
+  collection: ['魚種寶物', '收藏'],
+  observations: ['台灣海域', '海域觀察'],
+  'share-tank': ['魚缸相簿', '分享魚缸'],
+  visit: ['水族箱參觀', '魚友的魚缸'],
+  friends: ['魚友互助', '魚友'],
 };
 
 const soundNotes = {
@@ -63,6 +80,18 @@ let dialogTrigger = null;
 let lastQuestKey;
 let lastTankKey;
 let lastNurseryKey;
+let lastObservationKey;
+let lastHabitat;
+let selectedFishId;
+let visitingScene;
+let visitingTank;
+let visitingProfile;
+let visitLoading = false;
+let visitError = '';
+let visitRun = 0;
+let friendAccount;
+let friendLoading = false;
+let friendError = '';
 
 function playSound(kind) {
   if (!game.state.sound) return;
@@ -145,7 +174,7 @@ function costMarkup(entry) {
 
 function buttonMarkup(label, action, id = '', options = {}) {
   const { disabled = false, quiet = false, pressed, symbol, accessibleLabel } = options;
-  return `<button type="button" class="button ${quiet ? 'button-quiet' : 'button-primary'}" data-action="${action}"${id ? ` data-id="${id}"` : ''}${disabled ? ' disabled' : ''}${typeof pressed === 'boolean' ? ` aria-pressed="${pressed}"` : ''}${accessibleLabel ? ` aria-label="${accessibleLabel}"` : ''}>${symbol ? icon(symbol) : ''}${label}</button>`;
+  return `<button type="button" class="button ${quiet ? 'button-quiet' : 'button-primary'}" data-action="${action}"${id ? ` data-id="${escape(id)}"` : ''}${disabled ? ' disabled' : ''}${typeof pressed === 'boolean' ? ` aria-pressed="${pressed}"` : ''}${accessibleLabel ? ` aria-label="${escape(accessibleLabel)}"` : ''}>${symbol ? icon(symbol) : ''}${escape(label)}</button>`;
 }
 
 function rarityBadge(entry) {
@@ -228,22 +257,37 @@ function renderHud(state = game.state) {
     : '讓魚兒入住後，這座魚缸會開始累積彩貝和珍珠';
   nurseryStatus.hidden = !tank.nursery;
   nurseryButton.classList.toggle('is-ready', Boolean(tank.nursery?.ready));
-  setText('nursery-status', tank.nursery?.ready ? '可接回' : '育幼中');
+  setText('nursery-status', tank.nursery?.ready ? '可接回' : tank.nursery ? nurseryTime(tank.nursery.remainingSeconds) : '');
   setCooldown('feed', tank.feedCooldownSeconds);
   setCooldown('clean', tank.cleanCooldownSeconds);
   renderQuests(state);
 
-  const tankKey = `${state.activeHabitat}:${tank.decorationId}:${tank.fish.map((fish) => `${fish.uid}-${fish.juvenile}`).join(',')}`;
+  const collectionBadge = byId('collection-badge');
+  const claimable = Object.values(state.collectionProgress).filter(progress => progress.complete && !progress.claimed).length;
+  collectionBadge.hidden = !claimable;
+  setText('collection-badge', claimable || '');
+
+  if (lastHabitat !== state.activeHabitat) {
+    lastHabitat = state.activeHabitat;
+    selectedFishId = null;
+    stage.dataset.habitat = state.activeHabitat;
+    scene.setHabitat(state.activeHabitat);
+  }
+  const tankKey = JSON.stringify([
+    state.activeHabitat, tank.decorations,
+    tank.fish.map(({ uid, speciesId, juvenile, nickname, friendship }) => [uid, speciesId, juvenile, nickname, friendship]),
+  ]);
   if (tankKey !== lastTankKey) {
     lastTankKey = tankKey;
-    stage.dataset.habitat = state.activeHabitat;
-    stage.dataset.decoration = tank.decorationId ?? '';
-    scene.setHabitat(state.activeHabitat);
-    scene.setDecoration(tank.decorationId);
+    scene.setDecorations(tank.decorations);
     scene.setFish(tank.fish);
     if (tank.fish.length) emptyTank.remove();
     else if (!emptyTank.isConnected) stage.append(emptyTank);
   }
+  const selected = tank.fish.find(fish => fish.uid === selectedFishId);
+  inspectFish.hidden = !selected;
+  tankHint.hidden = Boolean(selected);
+  if (selected) inspectFish.setAttribute('aria-label', `查看${selected.nickname || speciesById.get(selected.speciesId).name}的魚兒資料`);
   tankPickups.sync(state);
 }
 
@@ -293,19 +337,38 @@ function renderFish(entry, state, uid) {
   const tank = state.habitats[state.activeHabitat];
   const residents = tank.fish.filter((fish) => fish.speciesId === entry.id);
   const fryCount = residents.filter((fish) => fish.juvenile).length;
-  const selectedFry = residents.some((fish) => fish.uid === uid && fish.juvenile);
+  const selected = residents.find(fish => fish.uid === uid);
+  const care = selected ? `<section class="fish-care" aria-label="照顧這尾魚">
+    <div class="fish-care-heading">
+      <strong>親密度</strong><span id="fish-friendship">${selected.friendship} / 100</span>
+      ${buttonMarkup('逗魚', 'pet-fish', selected.uid, { quiet: true, symbol: 'heart' })}
+    </div>
+    <div class="meter meter-heart" role="progressbar" aria-label="魚兒親密度" aria-valuenow="${selected.friendship}"><span class="friendship-fill" style="width:${selected.friendship}%"></span></div>
+    <p>${selected.friendship >= 30 ? '已解鎖更親近的互動動作。' : '親密度達到 30 會解鎖更親近的互動動作。'}</p>
+    <form class="fish-name-form" id="fish-name-form" data-fish-uid="${escape(selected.uid)}">
+      <label for="fish-nickname">魚兒名字</label>
+      <div class="fish-form-controls">
+        <input class="fish-input" id="fish-nickname" name="nickname" type="text" maxlength="24" value="${escape(selected.nickname)}" placeholder="${entry.name}" autocomplete="off">
+        <button class="button button-primary" type="submit">儲存名字</button>
+      </div>
+      <p>最多 12 個字，清空會恢復魚種名稱。</p>
+    </form>
+  </section>` : '';
 
   return `<article class="dialog-card dialog-fish-detail" data-species="${entry.id}">
     ${portraitMarkup(entry.id)}
     <div class="dialog-card-body">
-      <div class="dialog-card-heading"><i class="species-latin" lang="la">${entry.scientificName}</i>${selectedFry ? '<span class="dialog-badge">幼魚</span>' : rarityBadge(entry)}</div>
+      <div class="dialog-card-heading"><i class="species-latin" lang="la">${entry.scientificName}</i>${selected?.juvenile ? '<span class="dialog-badge">幼魚</span>' : rarityBadge(entry)}</div>
       <p>${entry.description}</p>
+      ${care}
       <dl class="species-facts">
         ${entry.alias ? `<div><dt>俗名</dt><dd>${entry.alias}</dd></div>` : ''}
         <div><dt>台灣分布</dt><dd>${entry.distribution}</dd></div>
         <div><dt>基礎收益</dt><dd>${amount(entry.rate)} 貝幣 / 小時</dd></div>
         <div><dt>目前魚缸</dt><dd>${residents.length} 隻${fryCount ? `（${fryCount} 隻幼魚）` : ''}</dd></div>
       </dl>
+      ${!selected && residents.length ? `<div class="dialog-reference-links">${residents.map((fish, index) =>
+        buttonMarkup(fish.nickname || `${entry.name} ${index + 1}`, 'resident-details', fish.uid, { quiet: true, symbol: 'fish' })).join('')}</div>` : ''}
       <div class="dialog-card-foot">
         <div class="dialog-reference-links">
           <a class="species-source" href="./fish/${entry.id}/">${entry.name}介紹</a>
@@ -315,6 +378,20 @@ function renderFish(entry, state, uid) {
       </div>
     </div>
   </article>`;
+}
+
+function renderResidents(state) {
+  const { fish } = state.habitats[state.activeHabitat];
+  if (!fish.length) return `<p class="dialog-empty">這座魚缸還沒有住民。</p>${buttonMarkup('魚種商店', 'shop', '', { symbol: 'fish' })}`;
+  const rows = fish.map((resident, index) => {
+    const entry = speciesById.get(resident.speciesId);
+    return `<li class="resident-row">
+      <img src="./assets/fish/${entry.id}.webp?v=9" alt="" width="84" height="49">
+      <div><strong>${escape(resident.nickname || entry.name)}</strong><small>${entry.name}${resident.juvenile ? ' · 幼魚' : ''} · 親密度 ${resident.friendship}</small></div>
+      ${buttonMarkup('魚兒資料', 'resident-details', resident.uid, { quiet: true, accessibleLabel: `查看${resident.nickname || entry.name}（住民 ${index + 1}）的資料` })}
+    </li>`;
+  });
+  return `<ul class="resident-list">${rows.join('')}</ul>`;
 }
 
 function nurseryKey(state) {
@@ -429,23 +506,199 @@ function renderDecorations(state) {
   const tank = state.habitats[state.activeHabitat];
   const cards = decorations.map((entry) => {
     const owned = state.ownedDecorationIds.includes(entry.id);
-    const equipped = tank.decorationId === entry.id;
+    const equipped = tank.decorations.find(placement => placement.id === entry.id);
     const reason = owned ? '' : blockedPurchase(entry, state);
-    const control = owned
-      ? buttonMarkup(equipped ? '收起' : '擺放', 'equip-decoration', entry.id, { quiet: equipped })
-      : buttonMarkup(reason || '購入', 'buy-decoration', entry.id, { disabled: Boolean(reason) });
+    const craft = entry.recipe?.length && !owned;
+    const options = Object.entries(slotLabels).map(([slot, label]) => {
+      const occupant = tank.decorations.find(placement => placement.slot === slot);
+      const occupied = occupant && occupant.id !== entry.id;
+      const selected = (equipped?.slot ?? Object.keys(slotLabels).find(position => !tank.decorations.some(item => item.slot === position))) === slot;
+      return `<option value="${slot}"${selected ? ' selected' : ''}>${label}${occupied ? equipped ? '（交換）' : '（替換）' : ''}</option>`;
+    }).join('');
+    const canCraft = !reason && entry.recipe?.every(item => (state.keepsakes[item.id] ?? 0) >= item.amount);
+    let control = buttonMarkup(reason || '購入', 'buy-decoration', entry.id, { disabled: Boolean(reason) });
+    if (craft) control = buttonMarkup(reason || '製作', 'craft-decoration', entry.id, { disabled: !canCraft, symbol: 'spark' });
+    if (owned) control = `<form class="decor-place-form" data-decoration="${entry.id}">
+      <label><span class="sr-only">${entry.name}位置</span><select class="fish-input" name="slot">${options}</select></label>
+      <button class="button button-primary" type="submit">${equipped ? '移動' : '擺放'}</button>
+      ${equipped ? buttonMarkup('收起', 'remove-decoration', entry.id, { quiet: true }) : ''}
+    </form>`;
+    const supplies = craft
+      ? entry.recipe.map(item => `<span>${keepsakesById.get(item.id).name} ${state.keepsakes[item.id] ?? 0}/${item.amount}</span>`).join('')
+      : owned ? '' : costMarkup(entry);
 
     return `<article class="dialog-card" data-decoration="${entry.id}">
       <div class="dialog-card-art dialog-decoration-art" data-decoration="${entry.id}" aria-hidden="true"><canvas width="256" height="148" data-decoration-portrait="${entry.id}"></canvas></div>
       <div class="dialog-card-body">
-        <div class="dialog-card-heading"><h3>${entry.name}</h3>${owned ? `<span class="dialog-badge">${equipped ? '已擺放' : '已收藏'}</span>` : ''}</div>
+        <div class="dialog-card-heading"><h3>${entry.name}</h3>${owned ? `<span class="dialog-badge">${equipped ? slotLabels[equipped.slot] : '已擁有'}</span>` : ''}</div>
         <p>${entry.description}</p>
-        <div class="dialog-card-foot"><div class="dialog-cost">${owned ? '' : costMarkup(entry)}</div>${control}</div>
+        <div class="dialog-card-foot"><div class="dialog-cost">${supplies}</div>${control}</div>
       </div>
     </article>`;
   });
 
-  return `<p class="dialog-intro">魚缸佈置 · ${habitatsById.get(state.activeHabitat).name}</p><div class="dialog-grid">${cards.join('')}</div>`;
+  return `<p class="dialog-intro">${habitatsById.get(state.activeHabitat).name} · 已擺放 ${tank.decorations.length} / 3 件造景</p><div class="dialog-grid">${cards.join('')}</div>`;
+}
+
+function renderCollection(state) {
+  const collected = new Set(state.discoveredKeepsakeIds);
+  const active = state.habitats[state.activeHabitat];
+  const pending = active.fish.some(fish => fish.keepsakeReady);
+  const rewards = collections.map(collection => {
+    const progress = state.collectionProgress[collection.id];
+    const items = collection.speciesIds.map(id => {
+      const name = keepsakesById.get(id).name;
+      return `<li>${icon(collected.has(id) ? 'check' : 'shell')}<span>${name}</span></li>`;
+    });
+    return `<article class="dialog-card">
+      <div class="dialog-card-body">
+        <div class="dialog-card-heading"><h3>${collection.name}</h3><span class="dialog-badge">${progress.count} / ${progress.target}</span></div>
+        <p>${collection.description}</p><ul class="objectives">${items.join('')}</ul>
+        <div class="dialog-card-foot"><div class="dialog-cost">${rewardMarkup(collection)}</div>
+          ${buttonMarkup(progress.claimed ? '已領取' : '領取獎勵', 'claim-collection', collection.id, { disabled: progress.claimed || !progress.complete, symbol: 'gift' })}
+        </div>
+      </div>
+    </article>`;
+  });
+  const inventory = keepsakes.map(keepsake => `<li class="keepsake-entry${collected.has(keepsake.id) ? '' : ' is-unfound'}">
+    <span class="keepsake-mark" style="--keepsake-color:${escape(keepsake.color)}">${icon('shell')}</span>
+    <div><strong>${keepsake.name}</strong><small>${speciesById.get(keepsake.id).name} · ${keepsake.description}</small></div>
+    <span class="dialog-badge">${collected.has(keepsake.id) ? `持有 ${amount(state.keepsakes[keepsake.id] ?? 0)}` : '尚未拾到'}</span>
+  </li>`);
+  return `<p class="dialog-intro">已發現 ${collected.size} / ${keepsakes.length} 種寶物。${pending ? '缸內有寶物，點一下即可收下。' : '和魚兒互動，再從魚缸拾取牠留下的寶物。'}</p>
+    <section class="dialog-section"><h3>收藏套組</h3><div class="dialog-grid">${rewards.join('')}</div></section>
+    <section class="dialog-section"><h3>已知寶物</h3><ul class="resident-list">${inventory.join('')}</ul></section>`;
+}
+
+function renderObservations(state) {
+  lastObservationKey = observationKey(state);
+  const weekly = state.weeklyExpeditionProgress;
+  const cards = expeditions.map(entry => {
+    const progress = state.expeditionProgress[entry.id];
+    const inHabitat = state.activeHabitat === entry.habitatId;
+    const unlocked = state.availableHabitatIds.includes(entry.habitatId);
+    const habitat = habitatsById.get(entry.habitatId);
+    const objectives = progress.objectives.map(objective => `<li>
+      ${icon(objective.complete ? 'check' : 'spark')}<span>${objective.label}</span><strong>${objective.count} / ${objective.target}</strong>
+    </li>`).join('');
+    let action = buttonMarkup(progress.claimed ? '今日已領取' : '領取觀察獎勵', 'claim-expedition', entry.id, {
+      disabled: progress.claimed || !progress.complete, symbol: 'gift',
+    });
+    if (!unlocked) action = buttonMarkup('查看棲地', 'habitats', '', { quiet: true, symbol: 'compass' });
+    else if (!inHabitat && !progress.complete) action = buttonMarkup('前往魚缸', 'switch-habitat', entry.habitatId, { quiet: true, symbol: 'compass' });
+    return `<article class="dialog-card">
+      <div class="dialog-card-art dialog-habitat-art" data-habitat="${habitat.id}" aria-hidden="true"></div>
+      <div class="dialog-card-body">
+        <div class="dialog-card-heading"><h3>${entry.name}</h3>${unlocked ? '' : '<span class="dialog-badge">尚未解鎖</span>'}</div>
+        <p>${habitat.name}</p><ul class="objectives">${objectives}</ul>
+        <div class="dialog-card-foot"><div class="dialog-cost">${rewardMarkup(entry)}</div>${action}</div>
+      </div>
+    </article>`;
+  });
+  return `<section class="observation-week">
+      <div><h3>${weeklyExpedition.name}</h3><p>本週在三座不同海域完成並領取觀察獎勵。</p></div>
+      <strong>${weekly.count} / ${weekly.target}</strong>
+      ${buttonMarkup(weekly.claimed ? '本週已領取' : '領取每週獎勵', 'claim-weekly-expedition', '', { disabled: weekly.claimed || !weekly.complete, symbol: 'gift' })}
+    </section>
+    <p class="dialog-intro">各海域每天更新，完成指定魚缸的目標就能領取獎勵。</p>
+    <div class="dialog-grid">${cards.join('')}</div>`;
+}
+
+function observationKey(state) {
+  return JSON.stringify([state.weeklyExpeditionProgress, state.expeditionProgress, state.availableHabitatIds, state.activeHabitat]);
+}
+
+function renderShareTank(state) {
+  const habitat = habitatsById.get(state.activeHabitat);
+  return `<div class="tank-share-preview dialog-habitat-art" data-habitat="${habitat.id}"><strong>${habitat.name}</strong></div>
+    <div class="field-actions">
+      ${buttonMarkup('下載魚缸照片', 'download-tank', '', { symbol: 'expand' })}
+      ${buttonMarkup('複製參觀連結', 'copy-tank', '', { quiet: true, symbol: 'fish' })}
+    </div>
+    <p class="dialog-intro">參觀連結會保存目前魚缸的魚兒、名字和造景。分享前可先確認魚兒名字。</p>
+    <div class="field-copy" id="snapshot-copy" hidden>
+      <label for="snapshot-url">魚缸參觀連結</label>
+      <input id="snapshot-url" class="fish-input" readonly value="${escape(snapshotLink(state))}">
+    </div>`;
+}
+
+function renderVisit() {
+  if (visitLoading) return '<p class="dialog-empty" role="status">正在開啟魚友的魚缸…</p>';
+  if (!visitingTank) return `<p class="dialog-empty">${escape(visitError || '這個魚缸參觀連結無法讀取，請確認連結是否完整。')}</p>`;
+  const habitat = habitatsById.get(visitingTank.habitatId);
+  const inTank = visitingTank.fish.map(fish => escape(fish.nickname || speciesById.get(fish.speciesId).name)).join('、');
+  const profile = visitingProfile;
+  const ownTank = profile && profile.id === friendAccount?.id;
+  const help = profile && !ownTank ? hasSocialSession()
+    ? [
+      buttonMarkup('幫忙餵魚', 'social-feed', profile.id, { disabled: friendLoading || !visitingTank.fish.length, symbol: 'feed' }),
+      buttonMarkup('送 2 枚彩貝', 'social-shell', profile.id, { disabled: friendLoading, quiet: true, symbol: 'gift' }),
+    ].join('')
+    : buttonMarkup('連線後幫餵與送禮', 'social-connect', '', { symbol: 'heart' }) : '';
+  return `<div class="tank-share-preview visit-tank dialog-habitat-art" data-habitat="${habitat.id}">
+      <strong>${profile ? `${escape(profile.name)} · ` : ''}${habitat.name}</strong>
+      <canvas id="visit-canvas" aria-label="正在魚缸裡游泳的魚兒"></canvas>
+    </div>
+    <p class="field-visit-residents">${inTank || '這座魚缸尚未放入魚兒。'}</p>
+    <div class="field-actions">
+      ${profile ? help : buttonMarkup('看看魚群用餐', 'visit-preview-feed', '', { disabled: !visitingTank.fish.length, symbol: 'feed' })}
+      ${buttonMarkup('回到我的魚缸', 'close-dialog', '', { quiet: true })}
+    </div>`;
+}
+
+function renderFriends() {
+  const status = friendError ? `<p class="dialog-empty" role="status">${escape(friendError)}</p>` : '';
+  if (!hasSocialSession()) return `${status}
+    <p class="dialog-intro">連線後可以發佈參觀連結、拜訪魚友、幫忙餵魚與贈送彩貝，也能在不同裝置還原雲端進度。</p>
+    ${buttonMarkup('使用 ChatGPT 連線', 'social-connect', '', { disabled: friendLoading, symbol: 'heart' })}`;
+  if (!friendAccount) return `${status}${friendLoading
+    ? '<p class="dialog-empty" role="status">正在開啟魚友資料…</p>'
+    : buttonMarkup('重試連線', 'social-refresh', '', { symbol: 'heart' })}`;
+  const { profile, id, deliveries, hasSave } = friendAccount;
+  const feed = deliveries.filter(item => item.kind === 'feed').length;
+  const shells = deliveries.filter(item => item.kind === 'shell').length;
+  return `${status}<div class="friends-grid">
+    <section class="dialog-card">
+      <div class="dialog-card-body">
+        <h3>我的拜訪連結</h3>
+        <p>發佈目前魚缸的配置和魚兒名字。知道連結的人就能參觀，可以隨時停止分享。</p>
+        <form class="social-profile-form" id="social-profile-form">
+          <label for="social-name">魚友顯示名稱</label>
+          <div class="fish-form-controls"><input class="fish-input" id="social-name" name="name" value="${escape(profile?.name ?? '')}" maxlength="24" placeholder="海邊的魚友" autocomplete="off" required>
+          <button class="button button-primary" type="submit"${friendLoading ? ' disabled' : ''}>${profile ? '更新魚缸' : '發佈魚缸'}</button></div>
+        </form>
+        ${profile ? `<div class="field-copy">
+          <label for="live-tank-link">魚缸參觀連結</label>
+          <input class="fish-input" id="live-tank-link" readonly value="${escape(publishedTankLink(id))}">
+        </div>
+        <div class="dialog-card-foot">
+          ${buttonMarkup('複製拜訪連結', 'social-copy', '', { disabled: friendLoading, quiet: true })}
+          ${buttonMarkup('停止分享', 'social-unpublish', '', { disabled: friendLoading, quiet: true })}
+        </div>` : ''}
+      </div>
+    </section>
+    <section class="dialog-card">
+      <div class="dialog-card-body">
+        <h3>魚友來訪</h3>
+        <p>待領 ${feed} 次代餵、${shells * 2} 枚彩貝。代餵會提升發佈魚缸的住民心情。</p>
+        <div class="dialog-card-foot">${buttonMarkup('領取並備份', 'social-claim', '', { disabled: friendLoading || !deliveries.length, symbol: 'gift' })}</div>
+      </div>
+    </section>
+    <section class="dialog-card">
+      <div class="dialog-card-body">
+        <h3>雲端存檔</h3>
+        <p>由你選擇何時備份。還原會取代此裝置的遊戲進度。${hasSave ? '已有雲端備份。' : '目前沒有雲端備份。'}</p>
+        <div class="dialog-card-foot">
+          ${buttonMarkup('備份目前進度', 'social-backup', '', { disabled: friendLoading, symbol: 'book' })}
+          ${buttonMarkup('還原雲端進度', 'social-restore', '', { disabled: friendLoading || !hasSave, quiet: true })}
+        </div>
+      </div>
+    </section>
+  </div>
+  <div class="field-actions">
+    ${buttonMarkup('重新整理魚友資料', 'social-refresh', '', { disabled: friendLoading, quiet: true })}
+    ${buttonMarkup('中斷此裝置連線', 'social-disconnect', '', { disabled: friendLoading, quiet: true })}
+  </div>`;
 }
 
 function journalQuest(quest, progress) {
@@ -476,7 +729,7 @@ function renderSettings(state) {
     ${buttonMarkup(state.sound ? '已開啟' : '已關閉', 'toggle-sound', '', { quiet: !state.sound, pressed: state.sound, symbol: state.sound ? 'sound' : 'mute', accessibleLabel: '遊戲音效' })}
   </div>
   <div class="settings-row">
-    <div><h3>操作方式</h3><p>點魚可以看資料，點魚缸裡的掉落物可以收取。使用「餵食」按鈕或 F 鍵餵魚。</p></div>
+    <div><h3>操作方式</h3><p>點魚能和牠玩，從「住民」可查看魚兒資料。點魚缸的掉落物可收下，按「餵食」或 F 鍵可以餵魚。</p></div>
     ${icon('info')}
   </div>
   <div class="settings-row">
@@ -494,8 +747,9 @@ function renderDialog(preservePosition = false) {
   const scroll = preservePosition ? dialogContent.scrollTop : 0;
   const [kicker, title] = modalLabels[view.type];
   const entry = view.type === 'fish' ? speciesById.get(view.id) : null;
+  const resident = game.state.habitats[state.activeHabitat].fish.find(fish => view.uid === fish.uid);
   byId('dialog-kicker').textContent = kicker;
-  byId('dialog-title').textContent = entry?.name ?? title;
+  byId('dialog-title').textContent = resident?.nickname || entry?.name || title;
   dialog.dataset.view = view.type;
 
   const renderers = {
@@ -507,9 +761,23 @@ function renderDialog(preservePosition = false) {
     habitats: () => renderHabitats(state),
     fish: () => renderFish(entry, state, view.uid),
     nursery: () => renderNursery(state),
+    residents: () => renderResidents(state),
+    collection: () => renderCollection(state),
+    observations: () => renderObservations(state),
+    'share-tank': () => renderShareTank(state),
+    visit: renderVisit,
+    friends: renderFriends,
   };
+  visitingScene?.destroy();
+  visitingScene = null;
   dialogContent.innerHTML = renderers[view.type]();
   drawPortraits();
+  if (view.type === 'visit' && visitingTank) {
+    visitingScene = createScene(byId('visit-canvas'), { onFishClick: (fish) => visitingScene?.reactToFish(fish.uid) });
+    visitingScene.setHabitat(visitingTank.habitatId);
+    visitingScene.setDecorations(visitingTank.decorations);
+    visitingScene.setFish(visitingTank.fish);
+  }
   dialogContent.scrollTop = scroll;
 
   if (active && preservePosition) {
@@ -526,6 +794,91 @@ function openDialog(type, id, uid) {
   renderDialog();
   if (!alreadyOpen) dialog.showModal();
   dialog.querySelector('[data-action="close-dialog"]')?.focus({ preventScroll: true });
+  if (type === 'friends' && !friendLoading && hasSocialSession()) runSocial('social-refresh');
+}
+
+async function runSocial(action, value) {
+  if (!socialEnabled || friendLoading) return;
+  if (action === 'social-copy') {
+    try {
+      await navigator.clipboard.writeText(publishedTankLink(friendAccount.id));
+      toast('已複製魚友拜訪連結。');
+    } catch {
+      const link = byId('live-tank-link');
+      link?.focus();
+      link?.select();
+    }
+    return;
+  }
+  if (action === 'social-restore' && !window.confirm('要用雲端備份取代這個裝置的遊戲進度嗎？')) return;
+  friendLoading = true;
+  friendError = '';
+  let showFeeding = false;
+  let updateAccount = false;
+  if (dialog.open && view.type === 'friends') renderDialog(true);
+  try {
+    if (action === 'social-connect') {
+      await connectFriends();
+      return;
+    }
+    if (action === 'social-refresh') friendAccount = await socialRequest('/me');
+    else if (action === 'social-disconnect') {
+      await disconnectFriends();
+      friendAccount = null;
+      toast('已中斷此裝置的魚友連線。');
+    } else if (action === 'social-feed' || action === 'social-shell') {
+      const kind = action === 'social-feed' ? 'feed' : 'shell';
+      await socialRequest(`/visit/${value}/aid`, { method: 'POST', body: { kind } });
+      showFeeding = kind === 'feed';
+      toast(showFeeding ? '已幫魚友餵魚！' : '已送出 2 枚彩貝！');
+    } else if (action === 'social-publish') {
+      await socialRequest('/profile', { method: 'PUT', body: { name: value, snapshot: tankSnapshot(game.state) } });
+      toast('這座魚缸可以開放拜訪了。');
+      updateAccount = true;
+    } else if (action === 'social-unpublish') {
+      await socialRequest('/profile', { method: 'DELETE' });
+      toast('已停止分享魚缸。');
+      updateAccount = true;
+    } else if (action === 'social-restore') {
+      const { save } = await socialRequest('/save');
+      const result = game.restoreCloudSave(save);
+      if (!result.ok) throw new Error(result.message);
+      renderHud();
+      toast('已從雲端還原魚缸進度。');
+      updateAccount = true;
+    } else if (action === 'social-backup' || action === 'social-claim') {
+      const deliveries = action === 'social-claim' ? friendAccount.deliveries : [];
+      let save = game.exportSave();
+      let ackIds = [];
+      if (deliveries.length) {
+        // Prepare the gift on an isolated save. The live aquarium changes only after the server accepts the revision.
+        const candidate = createGame({ storage: null });
+        candidate.restoreCloudSave(save);
+        const result = candidate.claimFriendAid(deliveries);
+        if (!result.ok) throw new Error(result.message);
+        ackIds = result.appliedIds;
+        save = candidate.exportSave();
+      }
+      await socialRequest('/save', { method: 'PUT', body: { revision: friendAccount.revision, save, ackIds } });
+      if (deliveries.length) {
+        const delivery = game.claimFriendAid(deliveries);
+        renderHud();
+        toast(delivery.message);
+      } else {
+        toast('已備份目前的魚缸進度。');
+      }
+      updateAccount = true;
+    }
+    if (updateAccount) friendAccount = await socialRequest('/me');
+  } catch (error) {
+    friendError = error.message;
+    if (error.status === 401) friendAccount = null;
+    toast(error.message, 'notice');
+  } finally {
+    friendLoading = false;
+    if (dialog.open && ['friends', 'visit'].includes(view.type)) renderDialog(true);
+    if (showFeeding && view?.type === 'visit') visitingScene?.feed();
+  }
 }
 
 function announceLevel(previous, current) {
@@ -548,7 +901,68 @@ function collectTankPickup(kind, quantity, point, habitatId) {
   announceLevel(previousLevel, state.level);
 }
 
-function applyAction(action, id) {
+function findResident(uid) {
+  const state = game.state;
+  return state.habitats[state.activeHabitat].fish.find(fish => fish.uid === uid);
+}
+
+function showResident(uid) {
+  const fish = findResident(uid);
+  if (fish) openDialog('fish', fish.speciesId, fish.uid);
+}
+
+function petResident(uid) {
+  const fish = findResident(uid);
+  if (!fish) return;
+  selectedFishId = uid;
+  const result = game.petFish(uid);
+  renderHud();
+  const close = fish.friendship + (result.friendshipGained ?? 0) >= 30;
+  scene.reactToFish(uid, result.newKeepsake ? 'gift' : close ? 'friendly' : 'pet');
+  if (result.ok) {
+    playSound('fish');
+    toast(result.message);
+    if (dialog.open && view?.type === 'fish') renderDialog(true);
+  } else if (dialog.open) toast(result.message, 'notice');
+  return false;
+}
+
+function takeKeepsake(uid, point, habitatId) {
+  const result = game.collectKeepsake(uid, habitatId);
+  renderHud();
+  if (result.ok) {
+    playSound('reward');
+    scene.celebrate('reward', point);
+  }
+  toast(result.message, result.ok ? 'success' : 'notice');
+}
+
+async function shareTank(action) {
+  const state = game.state;
+  if (action === 'copy-tank') {
+    try {
+      await navigator.clipboard.writeText(snapshotLink(state));
+      toast('已複製魚缸參觀連結。');
+    } catch {
+      const field = byId('snapshot-copy');
+      if (!field) return;
+      field.hidden = false;
+      const input = byId('snapshot-url');
+      input.focus();
+      input.select();
+    }
+    return;
+  }
+  const habitat = habitatsById.get(state.activeHabitat);
+  try {
+    await downloadTankCard(byId('tank-canvas'), habitat.name, habitat.id);
+    toast('魚缸照片已準備下載。');
+  } catch {
+    toast('這次無法下載魚缸照片，請再試一次。', 'notice');
+  }
+}
+
+function applyAction(action, id, value) {
   const previousLevel = game.state.level;
   let result;
   let effect;
@@ -566,6 +980,13 @@ function applyAction(action, id) {
     case 'switch-habitat': result = game.switchHabitat(id); break;
     case 'buy-decoration': result = game.buyDecoration(id); effect = 'equip'; break;
     case 'equip-decoration': result = game.equipDecoration(id); effect = 'equip'; break;
+    case 'place-decoration': result = game.placeDecoration(id, value); effect = 'equip'; break;
+    case 'remove-decoration': result = game.removeDecoration(id); effect = 'equip'; break;
+    case 'craft-decoration': result = game.craftDecoration(id); effect = 'reward'; break;
+    case 'rename-fish': result = game.renameFish(id, value); break;
+    case 'claim-collection': result = game.claimCollectionReward(id); effect = 'reward'; break;
+    case 'claim-expedition': result = game.claimExpedition(id); effect = 'reward'; break;
+    case 'claim-weekly-expedition': result = game.claimWeeklyExpedition(); effect = 'reward'; break;
     case 'toggle-sound': result = game.toggleSound(); effect = 'feed'; break;
     default: return;
   }
@@ -576,7 +997,7 @@ function applyAction(action, id) {
 
   if (!result.ok) {
     toast(result.message, 'notice');
-    if (dialog.open) renderDialog(true);
+    if (dialog.open && action !== 'rename-fish') renderDialog(true);
     return;
   }
 
@@ -600,9 +1021,30 @@ document.addEventListener('click', (event) => {
   const { action, id } = button.dataset;
 
   if (action === 'close-dialog') dialog.close();
+  else if (action === 'inspect-fish') showResident(selectedFishId);
+  else if (action === 'resident-details') showResident(id);
+  else if (action === 'pet-fish') petResident(id);
+  else if (action === 'copy-tank' || action === 'download-tank') shareTank(action);
+  else if (action === 'visit-preview-feed') visitingScene?.feed();
   else if (action === 'fish-details') openDialog('fish', id);
+  else if (action.startsWith('social-')) runSocial(action, id);
   else if (Object.hasOwn(modalLabels, action)) openDialog(action);
   else applyAction(action, id);
+});
+
+dialogContent.addEventListener('submit', (event) => {
+  const { target: form } = event;
+  if (form.id === 'fish-name-form') {
+    event.preventDefault();
+    applyAction('rename-fish', form.dataset.fishUid, new FormData(form).get('nickname'));
+    byId('fish-nickname')?.focus({ preventScroll: true });
+  } else if (form.classList.contains('decor-place-form')) {
+    event.preventDefault();
+    applyAction('place-decoration', form.dataset.decoration, new FormData(form).get('slot'));
+  } else if (form.id === 'social-profile-form') {
+    event.preventDefault();
+    runSocial('social-publish', new FormData(form).get('name'));
+  }
 });
 
 dialog.addEventListener('click', (event) => {
@@ -612,6 +1054,16 @@ dialog.addEventListener('click', (event) => {
 });
 
 dialog.addEventListener('close', () => {
+  if (view?.type === 'visit') {
+    visitRun += 1;
+    visitingScene?.destroy();
+    visitingScene = null;
+    visitingTank = null;
+    visitingProfile = null;
+    if (/^#(?:visit|friend)=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+  } else if (view?.type === 'friends' && location.hash === '#friends') {
+    history.replaceState(null, '', location.pathname + location.search);
+  }
   view = null;
   dialogToastRegion.replaceChildren();
   if (dialogTrigger instanceof HTMLElement && dialogTrigger !== document.body && dialogTrigger.isConnected) {
@@ -637,8 +1089,51 @@ function refresh() {
   const state = game.state;
   renderHud(state);
   refreshNursery(state);
+  if (view?.type === 'observations' && lastObservationKey !== observationKey(state)) renderDialog(true);
 }
 
+async function openVisitFromLink() {
+  const run = ++visitRun;
+  const destination = socialEnabled && connectedDestination();
+  if (destination) history.replaceState(null, '', destination);
+  const hash = location.hash;
+  if (hash === '#friends' && socialEnabled) {
+    openDialog('friends');
+    return;
+  }
+  if (!/^#(?:visit|friend)=/.test(hash)) return;
+  visitingProfile = null;
+  visitingTank = null;
+  visitError = '';
+  visitLoading = false;
+  if (hash.startsWith('#visit=')) {
+    visitingTank = readSnapshot(hash.slice(7));
+    openDialog('visit');
+    return;
+  }
+  const id = hash.slice(8);
+  visitLoading = socialEnabled && /^[a-f0-9]{32}$/.test(id);
+  openDialog('visit');
+  if (!visitLoading) return;
+  try {
+    const profile = await socialRequest(`/visit/${id}`, { publicRead: true });
+    if (run !== visitRun) return;
+    visitingTank = validateSnapshot(profile.snapshot);
+    if (visitingTank) visitingProfile = profile;
+  } catch (error) {
+    if (run !== visitRun) return;
+    visitError = error.message;
+  } finally {
+    if (run === visitRun && view?.type === 'visit') {
+      visitLoading = false;
+      renderDialog(true);
+    }
+  }
+}
+
+byId('friends-button').hidden = !socialEnabled;
 renderHud();
+openVisitFromLink();
 window.setInterval(refresh, 1000);
+window.addEventListener('hashchange', openVisitFromLink);
 document.addEventListener('visibilitychange', refresh);
