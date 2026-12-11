@@ -26,7 +26,7 @@
   <meta name="twitter:image:alt" content="台灣水族箱・潮汐小境，小琉球裙礁與三種 Q 版海魚">
   <link rel="icon" href="./assets/tidelight.png" type="image/png">
   <link rel="preload" href="./assets/reef.webp" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="./style.css?v=11">
+  <link rel="stylesheet" href="./style.css?v=12">
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -57,7 +57,7 @@
       ]
     }
   </script>
-  <script type="module" src="./game.js?v=12"></script>
+  <script type="module" src="./game.js?v=13"></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -110,7 +110,7 @@
           <div class="currency currency-shell" title="彩貝"><img class="resource-sprite" src="./assets/pickups/shell.webp?v=7" alt="" width="22" height="22"><span class="sr-only">彩貝</span><span id="shell-count">0</span></div>
           <div class="currency currency-pearl" title="珍珠"><img class="resource-sprite" src="./assets/pickups/pearl.webp?v=7" alt="" width="22" height="22"><span class="sr-only">珍珠</span><span id="pearl-count">24</span></div>
         </div>
-        <button type="button" class="square-button" aria-label="遊戲設定" title="遊戲設定" data-action="settings">
+        <button type="button" class="square-button" id="backup" aria-label="遊戲設定" title="遊戲設定" data-action="settings">
           <svg class="icon" aria-hidden="true"><use href="#icon-settings"/></svg>
         </button>
       </div>
@@ -231,6 +231,7 @@
         <a class="button button-quiet" href="./about/#species"><svg class="icon" aria-hidden="true"><use href="#icon-fish"/></svg>台灣魚種圖鑑</a>
         <a class="button button-quiet" href="./about/#habitats"><svg class="icon" aria-hidden="true"><use href="#icon-compass"/></svg>五座礁岸棲地</a>
         <a class="button button-quiet" href="./guide/#treasures"><svg class="icon" aria-hidden="true"><use href="#icon-gift"/></svg>魚種收藏攻略</a>
+        <a class="button button-quiet" href="./guide/#save"><svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg>存檔轉移教學</a>
       </nav>
     </section>
   </main>

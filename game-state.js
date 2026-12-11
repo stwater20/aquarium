@@ -204,6 +204,8 @@ const MAX_PENDING_SHELLS = 1000;
 const MAX_PENDING_PEARLS = 60;
 const STARTER_HARVEST = { pendingShells: 6, pendingPearls: 1 };
 const MAX_BALANCE = 99999999;
+const MAX_SAVE_LENGTH = 180000;
+const MAX_SAVE_TIMESTAMP = 8640000000000000;
 const MAX_XP = xpThresholds[xpThresholds.length - 1];
 const COINS_PER_XP = 30;
 const MAX_COLLECT_XP = 45;
@@ -338,7 +340,7 @@ function countAdults(fish, speciesId, timestamp) {
   return fish.filter(entry => entry.speciesId === speciesId && !isJuvenile(entry, timestamp)).length;
 }
 
-function restoreSave(raw, timestamp) {
+function decodeSave(raw) {
   let data;
   try {
     data = JSON.parse(raw);
@@ -346,7 +348,15 @@ function restoreSave(raw, timestamp) {
     return null;
   }
   if (![1, 2, 3].includes(data?.version) || !Array.isArray(data.habitats?.reef?.fish)) return null;
+  return data;
+}
 
+function restoreSave(raw, timestamp) {
+  const data = decodeSave(raw);
+  return data ? restoreSaveData(data, timestamp) : null;
+}
+
+function restoreSaveData(data, timestamp) {
   const recordedAt = Math.max(0, number(data.updatedAt, timestamp));
   const clockShift = Math.max(0, recordedAt - timestamp);
   const deadline = (value, duration) => within(number(value) - clockShift, 0, timestamp + duration);
@@ -444,6 +454,110 @@ function restoreSave(raw, timestamp) {
     trackGrottoDailyCompletion(model);
   }
   return model;
+}
+
+const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const inRange = (value, max) => Number.isFinite(value) && value >= 0 && value <= max;
+const isCount = (value, max = MAX_BALANCE) => Number.isSafeInteger(value) && inRange(value, max);
+const isSaveTimestamp = value => isCount(value, MAX_SAVE_TIMESTAMP);
+const isDayKey = value => typeof value === 'string' && /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/.test(value);
+
+function validIdList(list, validId) {
+  return Array.isArray(list) && new Set(list).size === list.length && list.every(validId);
+}
+
+function validCounts(values, allowedKey) {
+  return isRecord(values) && Object.entries(values).every(([key, value]) => allowedKey(key) && isCount(value));
+}
+
+function validBackupFish(fish, uids) {
+  if (!isRecord(fish) || typeof fish.uid !== 'string' || !/^f[1-9]\d{0,8}$/.test(fish.uid)
+    || uids.has(fish.uid) || !speciesById.has(fish.speciesId)) return false;
+  if (fish.adultAt !== undefined && !isSaveTimestamp(fish.adultAt)) return false;
+  if (fish.nickname !== undefined && normalizedNickname(fish.nickname) === null) return false;
+  if (fish.friendship !== undefined && !isCount(fish.friendship, MAX_FRIENDSHIP)) return false;
+  if (fish.petUntil !== undefined && !isSaveTimestamp(fish.petUntil)) return false;
+  if (fish.keepsakeReady !== undefined && typeof fish.keepsakeReady !== 'boolean') return false;
+  if (fish.lastKeepsakeDay !== undefined && fish.lastKeepsakeDay !== '' && !isDayKey(fish.lastKeepsakeDay)) return false;
+  uids.add(fish.uid);
+  return true;
+}
+
+function validBackupTank(tank, habitat, data, uids) {
+  if (!isRecord(tank) || !Array.isArray(tank.fish) || tank.fish.length > habitat.capacity
+    || !tank.fish.every(fish => validBackupFish(fish, uids))) return false;
+  if (![tank.happiness, tank.freshness].every(value => inRange(value, 100))
+    || ![tank.feedUntil, tank.cleanUntil].every(isSaveTimestamp)) return false;
+
+  const owned = data.ownedDecorationIds;
+  if (data.version === 3) {
+    if (!Array.isArray(tank.decorations) || tank.decorations.length > decorationSlots.length
+      || tank.decorations.some(item => !isRecord(item) || !owned.includes(item.id) || !decorationSlots.includes(item.slot))
+      || new Set(tank.decorations.map(item => item.slot)).size !== tank.decorations.length
+      || new Set(tank.decorations.map(item => item.id)).size !== tank.decorations.length) return false;
+  } else if (tank.decorationId !== null && !owned.includes(tank.decorationId)) return false;
+
+  if (data.version > 1 || tank.pendingShells !== undefined || tank.pendingPearls !== undefined) {
+    if (!inRange(tank.pendingShells, MAX_PENDING_SHELLS) || !inRange(tank.pendingPearls, MAX_PENDING_PEARLS)) return false;
+  }
+  const nursery = tank.nursery;
+  if (nursery === null || (data.version === 1 && nursery === undefined)) return true;
+  return isRecord(nursery) && speciesById.has(nursery.speciesId) && isSaveTimestamp(nursery.readyAt)
+    && tank.fish.length < habitat.capacity && countAdults(tank.fish, nursery.speciesId, data.updatedAt) >= 2;
+}
+
+function validBackupProgress(data) {
+  const daily = data.daily;
+  if (!validCounts(data.progress, key => activities.includes(key))
+    || !validIdList(data.claimed, id => questsById.get(id)?.daily === false)
+    || !isRecord(daily) || !isDayKey(daily.date) || !validCounts(daily.progress, key => activities.includes(key))
+    || !validIdList(daily.claimed, id => questsById.get(id)?.daily === true)) return false;
+  if (data.version < 3) return true;
+
+  const weekly = data.weekly;
+  return isRecord(daily.expeditionProgress)
+    && Object.entries(daily.expeditionProgress).every(([habitatId, counts]) => {
+      const expedition = expeditionForHabitat.get(habitatId);
+      return Boolean(expedition) && validCounts(counts, key => expedition.objectives.some(item => item.activity === key && key !== 'decorations'));
+    })
+    && validIdList(daily.expeditionClaims, id => expeditionsById.has(id))
+    && isRecord(weekly) && isDayKey(weekly.week)
+    && typeof weekly.claimed === 'boolean' && validIdList(weekly.completed, id => expeditionsById.has(id))
+    && validCounts(data.keepsakes, id => keepsakesById.has(id))
+    && validIdList(data.discoveredKeepsakeIds, id => keepsakesById.has(id))
+    && validIdList(data.claimedCollections, id => collectionsById.has(id))
+    && validIdList(data.friendAidIds, aidId) && data.friendAidIds.length <= MAX_FRIEND_AID_IDS
+    && (data.nightObservationDone === undefined || validIdList(data.nightObservationDone, id => nightObjectiveIds.has(id)));
+}
+
+function readBackup(raw, timestamp) {
+  if (typeof raw !== 'string' || raw.length > MAX_SAVE_LENGTH) return null;
+  const data = decodeSave(raw);
+  // Import is stricter than autosave recovery. Partial files must never replace a game.
+  if (!data || !isSaveTimestamp(data.updatedAt) || !isCount(data.coins) || !isCount(data.pearls)
+    || !isCount(data.xp, MAX_XP) || !inRange(data.pendingCoins, MAX_PENDING_COINS)
+    || !isCount(data.nextFishId, 1000000000) || data.nextFishId === 0 || typeof data.sound !== 'boolean'
+    || !validIdList(data.ownedDecorationIds, id => decorationsById.has(id))
+    || !validIdList(data.discoveredSpeciesIds, id => speciesById.has(id))
+    || !isRecord(data.habitats) || !habitatsById.has(data.activeHabitat) || !Object.hasOwn(data.habitats, data.activeHabitat)
+    || !data.habitats.reef.fish.length || !validBackupProgress(data)) return null;
+  if ((data.version > 1 || data.shells !== undefined) && !isCount(data.shells)) return null;
+  if (data.coinXpRemainder !== undefined && !isCount(data.coinXpRemainder, COINS_PER_XP - 1)) return null;
+
+  const uids = new Set();
+  const tanks = Object.entries(data.habitats);
+  for (const [id, tank] of tanks) {
+    const habitat = habitatsById.get(id);
+    if (!habitat || !validBackupTank(tank, habitat, data, uids)) return null;
+  }
+  const model = restoreSaveData(data, timestamp);
+  const summary = {
+    version: data.version, updatedAt: data.updatedAt, activeHabitat: model.activeHabitat,
+    habitatCount: tanks.length, fishCount: uids.size,
+    coins: model.coins, pearls: model.pearls, shells: model.shells, xp: model.xp,
+    level: levelStats(model.xp).level,
+  };
+  return { model, summary };
 }
 
 function getStorage() {
@@ -756,6 +870,38 @@ export function createGame({ storage = getStorage(), now = Date.now } = {}) {
     lastSavedAt = timestamp;
   }
 
+  function applyBackup(restored, restoredAt) {
+    if (!storage) return false;
+    updateTime(restored, restoredAt);
+    const serialized = JSON.stringify(restored);
+    let previous;
+    try {
+      previous = storage.getItem(STORAGE_KEY);
+      // A failed Web Storage write leaves the previous value intact.
+      storage.setItem(STORAGE_KEY, serialized);
+    } catch {
+      return false;
+    }
+    try {
+      if (storage.getItem(STORAGE_KEY) !== serialized) return false;
+    } catch {
+      // The write succeeded but could not be confirmed. Restore the previous value where possible.
+      try {
+        if (previous == null) storage.removeItem(STORAGE_KEY);
+        else storage.setItem(STORAGE_KEY, previous);
+      } catch {
+        // The active game still holds its original model if storage became unavailable.
+      }
+      return false;
+    }
+
+    model = restored;
+    timestamp = restoredAt;
+    knownSave = serialized;
+    lastSavedAt = restoredAt;
+    return true;
+  }
+
   function advance() {
     timestamp = now();
     const stored = read();
@@ -807,8 +953,20 @@ export function createGame({ storage = getStorage(), now = Date.now } = {}) {
       save();
       return JSON.stringify(model);
     },
+    inspectBackup(text) {
+      const backup = readBackup(text, now());
+      if (!backup) return failure('無法讀取這份備份。請選擇完整的台灣水族箱存檔。');
+      return success('備份檔案已驗證。', { summary: backup.summary });
+    },
+    restoreBackup(text) {
+      const restoredAt = now();
+      const backup = readBackup(text, restoredAt);
+      if (!backup) return failure('無法讀取這份備份。請選擇完整的台灣水族箱存檔。');
+      if (!applyBackup(backup.model, restoredAt)) return failure('無法寫入瀏覽器存檔，目前的水族箱沒有變更。');
+      return success('已從備份還原水族箱。', { summary: backup.summary });
+    },
     restoreCloudSave(serialized) {
-      if (typeof serialized !== 'string' || serialized.length > 180000) return failure('這個養魚存檔無法讀取。');
+      if (typeof serialized !== 'string' || serialized.length > MAX_SAVE_LENGTH) return failure('這個養魚存檔無法讀取。');
       const restoredAt = now();
       const restored = restoreSave(serialized, restoredAt);
       if (!restored) return failure('這個養魚存檔無法讀取。');

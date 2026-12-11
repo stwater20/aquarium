@@ -1,11 +1,13 @@
-import { collections, createGame, decorations, expeditions, habitats, keepsakes, nightObservation, nurseryDurationSeconds, nurseryShellCost, quests, species, weeklyExpedition } from './game-state.js?v=11';
+import { collections, createGame, decorations, expeditions, habitats, keepsakes, nightObservation, nurseryDurationSeconds, nurseryShellCost, quests, species, weeklyExpedition } from './game-state.js?v=12';
 import { createScene, drawDecorationPortrait, drawPortrait } from './fish-scene.js?v=11';
 import { createTankPickups } from './tank-pickups.js?v=10';
-import { downloadTankCard, readSnapshot, snapshotLink, tankSnapshot, validateSnapshot } from './tank-share.js?v=11';
+import { downloadTankCard, readSnapshot, snapshotLink, tankSnapshot, validateSnapshot } from './tank-share.js?v=12';
 import { connectFriends, connectedDestination, disconnectFriends, hasSocialSession, publishedTankLink, socialEnabled, socialRequest } from './social-client.js?v=10';
+import { downloadBackup, maxBackupBytes, readRollbackBackup, restoreLocalBackup } from './save-transfer.js?v=13';
 
 const game = createGame();
 const number = new Intl.NumberFormat('zh-TW');
+const backupDate = new Intl.DateTimeFormat('zh-TW', { dateStyle: 'short', timeStyle: 'short', hourCycle: 'h23' });
 const byId = (id) => document.getElementById(id);
 const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#icon-${name}"></use></svg>`;
 const amount = (value) => number.format(Math.floor(value));
@@ -52,6 +54,7 @@ const modalLabels = {
   decorate: ['水下造景', '佈置魚缸'],
   journal: ['航行紀錄', '航海日誌'],
   settings: ['遊戲選項', '設定'],
+  backups: ['', '備份與還原'],
   habitats: ['潮汐海圖', '選擇魚缸'],
   fish: ['生物觀察', '魚種資訊'],
   nursery: ['魚缸日常', '育幼所'],
@@ -92,6 +95,10 @@ let visitRun = 0;
 let friendAccount;
 let friendLoading = false;
 let friendError = '';
+let pendingBackup = null;
+let backupFeedback = null;
+let backupReadId = 0;
+let backupBusy = false;
 
 function playSound(kind) {
   if (!game.state.sound) return;
@@ -748,9 +755,127 @@ function renderSettings(state) {
     ${icon('info')}
   </div>
   <div class="settings-row">
-    <div><h3>遊戲進度</h3><p>魚缸進度會自動保存在目前使用的瀏覽器。</p></div>
-    ${icon('book')}
+    <div><h3>遊戲進度</h3><p>進度保存在目前使用的瀏覽器。換裝置或清除網站資料前，可先下載存檔。</p></div>
+    ${buttonMarkup('備份與還原', 'backups', '', { quiet: true, symbol: 'book' })}
   </div>`;
+}
+
+function renderBackups() {
+  const rollback = readRollbackBackup(game);
+  const preview = pendingBackup?.summary;
+  const date = preview ? backupDate.format(preview.updatedAt) : '';
+  const rollbackDate = rollback ? backupDate.format(rollback.summary.updatedAt) : '';
+  const feedback = backupFeedback ? escape(backupFeedback.message) : '';
+  return `<p class="dialog-intro">遊戲會在這個瀏覽器自動存檔。要換手機、電腦或瀏覽器，可用同一份 JSON 備份帶走進度。</p>
+    <div class="backup-options">
+      <section class="settings-row backup-option">
+        <div><h3>下載備份</h3><p>把存檔放進「檔案」或複製到另一個裝置。建議在清除網站資料前留一份。</p></div>
+        ${buttonMarkup('下載存檔', 'download-backup', '', { disabled: backupBusy, symbol: 'book' })}
+      </section>
+      <section class="settings-row backup-option">
+        <div><h3>從檔案還原</h3><p>選擇先前下載的 JSON 存檔，核對進度後再還原。</p></div>
+        <div class="backup-file-picker">
+          <input id="backup-file" type="file" accept=".json,application/json"${backupBusy ? ' disabled' : ''}>
+          <label class="button button-quiet" for="backup-file">${icon('plus')}選擇存檔</label>
+        </div>
+      </section>
+      ${rollback ? `<section class="settings-row backup-option">
+        <div><h3>上次匯入前的進度</h3><p>${escape(rollbackDate)} · 等級 ${rollback.summary.level} · ${rollback.summary.fishCount} 隻魚</p></div>
+        ${buttonMarkup('復原到匯入前', 'undo-backup', '', { disabled: backupBusy, quiet: true, symbol: 'clock' })}
+      </section>` : ''}
+    </div>
+    <p id="backup-status" class="backup-status" role="status"${backupFeedback?.tone ? ` data-tone="${backupFeedback.tone}"` : ''}>${feedback}</p>
+    ${preview ? `<section class="backup-preview" aria-labelledby="backup-preview-title">
+      <h3 id="backup-preview-title">${pendingBackup.undo ? '匯入前的進度' : '備份預覽'}</h3>
+      ${pendingBackup.name ? `<p class="backup-filename">${escape(pendingBackup.name)}</p>` : ''}
+      <dl class="backup-facts">
+        <div><dt>備份時間</dt><dd>${escape(date)}</dd></div>
+        <div><dt>等級</dt><dd>${preview.level} 級</dd></div>
+        <div><dt>所在棲地</dt><dd>${habitatsById.get(preview.activeHabitat).name}</dd></div>
+        <div><dt>棲地與住民</dt><dd>${preview.habitatCount} 座 · ${preview.fishCount} 隻魚</dd></div>
+        <div><dt>貝幣、彩貝及珍珠</dt><dd>${amount(preview.coins)} · ${amount(preview.shells)} · ${amount(preview.pearls)}</dd></div>
+      </dl>
+      <p>${pendingBackup.undo ? '這會用匯入前的進度取代目前的進度。要保留目前進度，可先下載存檔。' : '還原會以這份備份取代目前進度，並保留一份匯入前的進度供復原。'}</p>
+      <div class="field-actions">
+        ${buttonMarkup(backupBusy ? '正在還原…' : '確認還原', 'restore-backup', '', { disabled: backupBusy, symbol: 'check' })}
+        ${buttonMarkup('取消', 'cancel-backup', '', { disabled: backupBusy, quiet: true })}
+      </div>
+    </section>` : ''}
+    <p class="backup-help"><a href="./guide/#save">查看存檔轉移與復原教學</a></p>`;
+}
+
+async function previewBackupFile(file) {
+  if (!file || backupBusy) return;
+  const id = ++backupReadId;
+  pendingBackup = null;
+  if (file.size > maxBackupBytes) {
+    backupFeedback = { message: '這個檔案超過存檔大小限制，請選擇從遊戲下載的 JSON 檔。', tone: 'notice' };
+    renderDialog(true);
+    byId('backup-status')?.scrollIntoView({ block: 'nearest' });
+    return;
+  }
+  backupFeedback = { message: '正在讀取存檔…' };
+  renderDialog(true);
+  let text;
+  try {
+    text = await file.text();
+  } catch {
+    text = null;
+  }
+  if (id !== backupReadId || view?.type !== 'backups' || !dialog.open) return;
+  const inspection = game.inspectBackup(text);
+  if (inspection.ok) pendingBackup = { text, summary: inspection.summary, name: file.name };
+  backupFeedback = inspection.ok ? null : { message: inspection.message, tone: 'notice' };
+  renderDialog(true);
+  const focus = dialogContent.querySelector('[data-action="restore-backup"]') ?? byId('backup-file');
+  focus?.focus();
+}
+
+async function handleBackupAction(action) {
+  if (backupBusy) return;
+  if (action === 'download-backup') {
+    try {
+      downloadBackup(game);
+      backupFeedback = { message: '已準備下載存檔。請在下載項目或「檔案」中確認 JSON 檔。' };
+    } catch {
+      backupFeedback = { message: '這次未能下載存檔，請再試一次。', tone: 'notice' };
+    }
+  } else if (action === 'undo-backup') {
+    backupReadId += 1;
+    const rollback = readRollbackBackup(game);
+    pendingBackup = rollback ? { ...rollback, undo: true } : null;
+    backupFeedback = rollback ? null : { message: '這個瀏覽器沒有可復原的匯入前進度。', tone: 'notice' };
+  } else if (action === 'cancel-backup') {
+    backupReadId += 1;
+    pendingBackup = null;
+    backupFeedback = { message: '已取消還原，保留目前進度。' };
+  } else if (action === 'restore-backup' && pendingBackup) {
+    const { text, undo } = pendingBackup;
+    backupBusy = true;
+    backupFeedback = null;
+    renderDialog(true);
+    let result;
+    try {
+      result = await restoreLocalBackup(game, text, { undo });
+    } catch {
+      result = { ok: false, message: '瀏覽器無法完成存檔還原，請再試一次。' };
+    }
+    backupBusy = false;
+    if (result.ok) {
+      pendingBackup = null;
+      renderHud();
+    }
+    backupFeedback = result.ok
+      ? { message: undo ? '已復原到匯入前的進度。' : '備份已還原，現在可以接著養魚。' }
+      : { message: result.message, tone: 'notice' };
+  }
+  if (view?.type !== 'backups' || !dialog.open) return;
+  renderDialog(true);
+  if (action === 'undo-backup' && pendingBackup) dialogContent.querySelector('[data-action="restore-backup"]')?.focus();
+  if (action === 'cancel-backup' || action === 'restore-backup') {
+    byId('backup-status')?.scrollIntoView({ block: 'nearest' });
+    byId('backup-file')?.focus({ preventScroll: true });
+  }
 }
 
 function renderDialog(preservePosition = false) {
@@ -773,6 +898,7 @@ function renderDialog(preservePosition = false) {
     decorate: () => renderDecorations(state),
     journal: () => renderJournal(state),
     settings: () => renderSettings(state),
+    backups: renderBackups,
     habitats: () => renderHabitats(state),
     fish: () => renderFish(entry, state, view.uid),
     nursery: () => renderNursery(state),
@@ -805,6 +931,10 @@ function openDialog(type, id, uid) {
   if (type === 'fish' && !speciesById.has(id)) return;
   const alreadyOpen = dialog.open;
   if (!alreadyOpen) dialogTrigger = document.activeElement;
+  if (type === 'backups' && view?.type !== 'backups') {
+    pendingBackup = null;
+    backupFeedback = null;
+  }
   view = { type, id, uid };
   renderDialog();
   if (!alreadyOpen) dialog.showModal();
@@ -1043,9 +1173,14 @@ document.addEventListener('click', (event) => {
   else if (action === 'copy-tank' || action === 'download-tank') shareTank(action);
   else if (action === 'visit-preview-feed') visitingScene?.feed();
   else if (action === 'fish-details') openDialog('fish', id);
+  else if (['download-backup', 'restore-backup', 'cancel-backup', 'undo-backup'].includes(action)) handleBackupAction(action);
   else if (action.startsWith('social-')) runSocial(action, id);
   else if (Object.hasOwn(modalLabels, action)) openDialog(action);
   else applyAction(action, id);
+});
+
+dialogContent.addEventListener('change', (event) => {
+  if (event.target.id === 'backup-file') previewBackupFile(event.target.files?.[0]);
 });
 
 dialogContent.addEventListener('submit', (event) => {
@@ -1071,6 +1206,12 @@ dialog.addEventListener('click', (event) => {
 
 dialog.addEventListener('close', () => {
   if (dialog.open) return;
+  if (view?.type === 'backups') {
+    backupReadId += 1;
+    pendingBackup = null;
+    backupFeedback = null;
+    if (location.hash === '#backup') history.replaceState(null, '', location.pathname + location.search);
+  }
   if (view?.type === 'visit') {
     visitRun += 1;
     visitingScene?.destroy();
@@ -1109,17 +1250,21 @@ function refresh() {
   if (view?.type === 'observations' && lastObservationKey !== observationKey(state)) renderDialog(true);
 }
 
-async function openVisitFromLink() {
+async function openDialogFromHash() {
   const run = ++visitRun;
   const destination = socialEnabled && connectedDestination();
   if (destination) history.replaceState(null, '', destination);
   const hash = location.hash;
+  if (hash === '#backup') {
+    openDialog('backups');
+    return;
+  }
   if (hash === '#friends' && socialEnabled) {
     openDialog('friends');
     return;
   }
   if (!/^#(?:visit|friend)=/.test(hash)) {
-    if (view?.type === 'visit' || view?.type === 'friends') dialog.close();
+    if (['visit', 'friends', 'backups'].includes(view?.type)) dialog.close();
     return;
   }
   visitingProfile = null;
@@ -1153,7 +1298,7 @@ async function openVisitFromLink() {
 
 byId('friends-button').hidden = !socialEnabled;
 renderHud();
-openVisitFromLink();
+openDialogFromHash();
 window.setInterval(refresh, 1000);
-window.addEventListener('hashchange', openVisitFromLink);
+window.addEventListener('hashchange', openDialogFromHash);
 document.addEventListener('visibilitychange', refresh);

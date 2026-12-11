@@ -5,18 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#e1f7f8">
   <title>台灣水族箱新手攻略｜潮汐小境</title>
-  <meta name="description" content="台灣水族箱《潮汐小境》新手攻略。從餵魚、取名和培育幼魚開始，學會收集信物、完成海域觀察、佈置三個裝飾位置並分享魚缸。">
+  <meta name="description" content="台灣水族箱《潮汐小境》新手攻略。包含餵魚、培育幼魚、信物和海域觀察，以及電腦與手機下載 JSON 存檔、跨裝置轉移及還原進度的步驟。">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <link rel="canonical" href="https://aquarium.sectools.tw/guide/">
   <link rel="icon" href="../assets/tidelight.png" type="image/png">
   <link rel="stylesheet" href="../about.css?v=9">
-  <link rel="stylesheet" href="../guide.css?v=10">
+  <link rel="stylesheet" href="../guide.css?v=11">
   <meta property="og:site_name" content="台灣水族箱・潮汐小境">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="zh_TW">
   <meta property="og:url" content="https://aquarium.sectools.tw/guide/">
   <meta property="og:title" content="台灣水族箱新手攻略｜潮汐小境">
-  <meta property="og:description" content="替魚兒取名、收集信物、完成海域觀察，學會照顧、佈置和分享你的台灣水族箱。">
+  <meta property="og:description" content="學會照顧魚兒、完成棲地觀察，並用 JSON 存檔在電腦和手機之間轉移、還原遊戲進度。">
   <meta property="og:image" content="https://aquarium.sectools.tw/assets/share-card.jpg?v=9">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
@@ -24,7 +24,7 @@
   <meta property="og:image:alt" content="台灣水族箱・潮汐小境，小琉球裙礁與三種 Q 版海魚">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="台灣水族箱新手攻略｜潮汐小境">
-  <meta name="twitter:description" content="替魚兒取名、收集信物、完成海域觀察，學會照顧、佈置和分享你的台灣水族箱。">
+  <meta name="twitter:description" content="學會照顧魚兒、完成棲地觀察，並用 JSON 存檔在電腦和手機之間轉移、還原遊戲進度。">
   <meta name="twitter:image" content="https://aquarium.sectools.tw/assets/share-card.jpg?v=9">
   <meta name="twitter:image:alt" content="台灣水族箱・潮汐小境，小琉球裙礁與三種 Q 版海魚">
   <script type="application/ld+json">
@@ -36,7 +36,7 @@
         "@id": "https://aquarium.sectools.tw/guide/#page",
         "url": "https://aquarium.sectools.tw/guide/",
         "name": "台灣水族箱新手攻略｜潮汐小境",
-        "description": "台灣水族箱《潮汐小境》的養魚、信物收藏、海域觀察、造景、分享與存檔攻略。",
+        "description": "台灣水族箱《潮汐小境》的養魚、收藏和海域觀察攻略，附電腦與手機備份 JSON 存檔、轉移與還原進度的教學。",
         "inLanguage": "zh-Hant-TW",
         "isPartOf": { "@id": "https://aquarium.sectools.tw/#website" },
         "about": { "@id": "https://aquarium.sectools.tw/#game" },
@@ -103,7 +103,7 @@
           <li><a href="#observations">每日與每週觀察</a></li>
           <li><a href="#decor">佈置魚缸</a></li>
           <li><a href="#friends">分享魚缸</a></li>
-          <li><a href="#save">存檔與離線收益</a></li>
+          <li><a href="#save">備份、轉移與還原</a></li>
         </ul>
       </nav>
 
@@ -210,8 +210,46 @@
         </section>
 
         <section class="guide-section" id="save" aria-labelledby="save-heading">
-          <h2 id="save-heading">遊戲如何存檔？離線會繼續收益嗎？</h2>
-          <p>進度會自動儲存在目前的瀏覽器。要延續原進度，請用同一裝置和瀏覽器開啟遊戲，並保留這個網站的資料。</p>
+          <h2 id="save-heading">備份、轉移與還原遊戲進度</h2>
+          <p>遊戲進度會自動儲存在目前的瀏覽器。換裝置或瀏覽器時，先從原本的瀏覽器下載 JSON 存檔，再到新的瀏覽器匯入。</p>
+          <p><a class="intro-button secondary-link" href="../#backup">直接開啟備份與還原</a></p>
+          <nav class="guide-save-nav" aria-label="存檔教學目錄">
+            <ul role="list">
+              <li><a href="#backup-desktop">電腦下載存檔</a></li>
+              <li><a href="#backup-mobile">手機下載存檔</a></li>
+              <li><a href="#restore">匯入並還原</a></li>
+              <li><a href="#rollback">復原到匯入前</a></li>
+              <li><a href="#offline-income">離線收益</a></li>
+            </ul>
+          </nav>
+
+          <h3 id="backup-desktop">在電腦下載與轉移存檔</h3>
+          <ol class="guide-steps">
+            <li>用目前有進度的瀏覽器打開<a href="../">遊戲頁</a>。點右上角<strong>「遊戲設定」</strong>，開啟<strong>「備份與還原」</strong>。</li>
+            <li>按<strong>「下載存檔」</strong>，到瀏覽器的下載清單或電腦的下載資料夾找到 <code>.json</code> 檔案。</li>
+            <li>把檔案複製到新裝置。可以用 USB、自己的雲端資料夾或寄給自己的電子郵件傳送。</li>
+          </ol>
+
+          <h3 id="backup-mobile">在手機下載與轉移存檔</h3>
+          <ol class="guide-steps">
+            <li>用目前有進度的手機瀏覽器打開遊戲，依序點<strong>「遊戲設定」</strong>、<strong>「備份與還原」</strong>、<strong>「下載存檔」</strong>。</li>
+            <li>到手機的「檔案」管理程式或瀏覽器下載清單找到 JSON 檔案。如果畫面先開啟預覽，可用瀏覽器的下載或儲存選項存下這份檔案。</li>
+            <li>把這份檔案存到新手機的檔案資料夾，也可以用自己的雲端空間或電子郵件傳送。保留一份獨立備份。</li>
+          </ol>
+
+          <h3 id="restore">在新裝置或瀏覽器匯入存檔</h3>
+          <ol class="guide-steps">
+            <li>用想繼續玩的瀏覽器開啟<a href="../">遊戲頁</a>，進入<strong>「遊戲設定」</strong>的<strong>「備份與還原」</strong>。</li>
+            <li>按<strong>「選擇存檔」</strong>，從電腦的檔案選擇器或手機的「檔案」選取先前下載的 JSON 檔案。</li>
+            <li>核對畫面上的存檔摘要。確認是要使用的進度後，再按<strong>「確認還原」</strong>。</li>
+          </ol>
+
+          <h3 id="rollback">復原到匯入前的進度</h3>
+          <p>若匯入時選錯存檔，在同一瀏覽器的<strong>「備份與還原」</strong>按<strong>「復原到匯入前」</strong>，查看預覽後按<strong>「確認還原」</strong>。瀏覽器保留最近一次匯入前的進度，復原前也可以先下載目前存檔。</p>
+          <p>清除網站資料會一併移除該瀏覽器的本機存檔。無痕或私密瀏覽的資料通常會在該次瀏覽結束後清除。先把 JSON 檔案另存到裝置或雲端，之後可用這份檔案還原。</p>
+          <p><a href="#friends">魚缸參觀連結</a>供朋友觀看分享當下的魚缸，跨裝置繼續玩的進度由 JSON 存檔還原。</p>
+
+          <h3 id="offline-income">離線收益會累積多久？</h3>
           <p>關閉遊戲後，下次開啟時最多會補算 <strong>8 小時</strong>的離線收益。回到魚缸後，可以點擊掉落物，也可以用批次收取按鈕領取資源。</p>
         </section>
       </div>
