@@ -63,3 +63,15 @@ export const weeklyExpedition = {
   id: 'weekly-coasts', name: '台灣礁岸週記', description: '本週領取三座不同棲地的觀察獎勵。',
   target: 3, coins: 640, pearls: 5, xp: 65,
 };
+
+export const nightObservation = {
+  id: 'grotto-night-study', name: '綠島夜觀紀念', habitatId: 'grotto',
+  description: '在綠島岩礁留下夜觀、觀魚與育幼紀錄。可以分幾天完成。',
+  rewardDecorationId: 'night-fan',
+  objectives: [
+    { id: 'daily-grotto', label: '完成一次綠島夜觀的每日目標', target: 1 },
+    { id: 'tang', label: '在綠島岩礁和擬刺尾鯛互動', target: 1 },
+    { id: 'angel', label: '在綠島岩礁和條紋蓋刺魚互動', target: 1 },
+    { id: 'grotto-fry', label: '在綠島岩礁接回一尾幼魚', target: 1 },
+  ],
+};

@@ -1,6 +1,6 @@
-import { collections, expeditions, keepsakes, weeklyExpedition } from './aquarium-activities.js?v=10';
+import { collections, expeditions, keepsakes, nightObservation, weeklyExpedition } from './aquarium-activities.js?v=11';
 
-export { collections, expeditions, keepsakes, weeklyExpedition };
+export { collections, expeditions, keepsakes, nightObservation, weeklyExpedition };
 
 // Keep catalog IDs stable so existing fish and discoveries retain their progress.
 export const species = [
@@ -138,6 +138,10 @@ export const decorations = [
     id: 'shell-mobile', name: '裙礁貝殼風鈴', description: '三枚小巧的礁岸吊飾，圍著珠光風鈴隨水流擺動。',
     level: 1, price: 0, pearlPrice: 0, recipe: [{ id: 'clown', amount: 1 }, { id: 'jelly', amount: 1 }, { id: 'tang', amount: 1 }],
   },
+  {
+    id: nightObservation.rewardDecorationId, name: '夜光海扇', description: '青紫色微光沿著扇形枝條流動，像綠島入夜後的海水。',
+    level: 1, price: 0, pearlPrice: 0, rewardOnly: true,
+  },
 ];
 
 const firstCatalogIds = ['clown', 'jelly', 'tang', 'betta', 'angel', 'seahorse', 'ray', 'lionfish'];
@@ -174,6 +178,7 @@ const keepsakesById = new Map(keepsakes.map(entry => [entry.id, entry]));
 const collectionsById = new Map(collections.map(entry => [entry.id, entry]));
 const expeditionsById = new Map(expeditions.map(entry => [entry.id, entry]));
 const expeditionForHabitat = new Map(expeditions.map(entry => [entry.habitatId, entry]));
+const nightObjectiveIds = new Set(nightObservation.objectives.map(objective => objective.id));
 const xpThresholds = [0, 95, 220, 380, 580, 830, 1130, 1480, 1880, 2340];
 const activities = ['feed', 'buyFish', 'collect', 'coinsCollected', 'clean', 'decorate', 'unlockHabitat'];
 
@@ -273,6 +278,7 @@ function newSave(timestamp) {
     keepsakes: Object.fromEntries(keepsakes.map(({ id }) => [id, 0])),
     discoveredKeepsakeIds: [],
     claimedCollections: [],
+    nightObservationDone: [],
     friendAidIds: [],
     nextFishId: 4,
     progress: {},
@@ -353,6 +359,7 @@ function restoreSave(raw, timestamp) {
     ...restoreIds(data.discoveredKeepsakeIds, keepsakesById), ...keepsakes.filter(({ id }) => model.keepsakes[id] > 0).map(({ id }) => id),
   ])];
   model.claimedCollections = restoreIds(data.claimedCollections, collectionsById);
+  model.nightObservationDone = restoreIds(data.nightObservationDone, nightObjectiveIds);
   if (Array.isArray(data.friendAidIds)) model.friendAidIds = [...new Set(data.friendAidIds.filter(aidId))].slice(-MAX_FRIEND_AID_IDS);
 
   const fishIds = new Set();
@@ -420,6 +427,21 @@ function restoreSave(raw, timestamp) {
   if (data.weekly?.week === model.weekly.week) {
     model.weekly.completed = restoreIds(data.weekly.completed, expeditionsById);
     model.weekly.claimed = data.weekly.claimed === true;
+  }
+  const nightHabitat = model.habitats[nightObservation.habitatId];
+  if (nightHabitat) {
+    // Older v3 saves may still hold the records for these milestones.
+    if (restoreIds(data.daily?.expeditionClaims, expeditionsById).includes('grotto-daily')
+      || restoreIds(data.weekly?.completed, expeditionsById).includes('grotto-daily')) {
+      completeNightObjective(model, 'daily-grotto');
+    }
+    const knownNightFish = data.habitats[nightObservation.habitatId].fish.filter(entry =>
+      nightHabitat.fish.some(fish => fish.uid === entry?.uid && fish.speciesId === entry.speciesId));
+    for (const fish of knownNightFish) {
+      if (number(fish.petUntil) > 0 && nightObjectiveIds.has(fish.speciesId)) completeNightObjective(model, fish.speciesId);
+      if (number(fish.adultAt) > 0) completeNightObjective(model, 'grotto-fry');
+    }
+    trackGrottoDailyCompletion(model);
   }
   return model;
 }
@@ -526,6 +548,28 @@ function getWeeklyExpeditionProgress(model) {
   return progressStatus(model.weekly.completed.length, weeklyExpedition.target, model.weekly.claimed);
 }
 
+function completeNightObjective(model, id) {
+  if (!model.nightObservationDone.includes(id)) model.nightObservationDone.push(id);
+}
+
+function trackGrottoDailyCompletion(model) {
+  if (model.nightObservationDone.includes('daily-grotto')) return;
+  const daily = expeditionsById.get('grotto-daily');
+  if (getExpeditionProgress(model, daily).complete) completeNightObjective(model, 'daily-grotto');
+}
+
+function getNightObservationProgress(model) {
+  const objectives = nightObservation.objectives.map(objective => {
+    const complete = model.nightObservationDone.includes(objective.id);
+    return { ...objective, count: Number(complete), complete };
+  });
+  return {
+    objectives,
+    complete: objectives.every(objective => objective.complete),
+    claimed: model.ownedDecorationIds.includes(nightObservation.rewardDecorationId),
+  };
+}
+
 function snapshot(model) {
   const tanks = Object.entries(model.habitats);
   const timeLeft = until => Math.max(0, Math.ceil((until - model.updatedAt) / 1000));
@@ -578,6 +622,7 @@ function snapshot(model) {
     collectionProgress: Object.fromEntries(collections.map(entry => [entry.id, getCollectionProgress(model, entry)])),
     expeditionProgress: Object.fromEntries(expeditions.map(entry => [entry.id, getExpeditionProgress(model, entry)])),
     weeklyExpeditionProgress: getWeeklyExpeditionProgress(model),
+    nightObservationProgress: getNightObservationProgress(model),
   };
 }
 
@@ -739,7 +784,10 @@ export function createGame({ storage = getStorage(), now = Date.now } = {}) {
   function act(handler) {
     advance();
     const outcome = handler(model.habitats[model.activeHabitat]);
-    if (outcome.ok) save();
+    if (outcome.ok) {
+      if (model.activeHabitat === nightObservation.habitatId) trackGrottoDailyCompletion(model);
+      save();
+    }
     return outcome;
   }
 
@@ -891,6 +939,9 @@ export function createGame({ storage = getStorage(), now = Date.now } = {}) {
         fish.petUntil = timestamp + PET_COOLDOWN;
         const newKeepsake = offerKeepsake(model, fish);
         recordExpedition(model, 'pet');
+        if (model.activeHabitat === nightObservation.habitatId && nightObjectiveIds.has(fish.speciesId)) {
+          completeNightObjective(model, fish.speciesId);
+        }
         const name = fish.nickname || speciesById.get(fish.speciesId).name;
         const message = newKeepsake ? `${name}帶來了一件信物。` : `${name}游過來打招呼了。`;
         return success(message, { friendshipGained, newKeepsake, keepsakeReady: fish.keepsakeReady === true });
@@ -950,6 +1001,7 @@ export function createGame({ storage = getStorage(), now = Date.now } = {}) {
         const uid = `f${model.nextFishId++}`;
         tank.fish.push({ uid, speciesId, adultAt: timestamp + JUVENILE_DURATION });
         tank.nursery = null;
+        if (model.activeHabitat === nightObservation.habitatId) completeNightObjective(model, 'grotto-fry');
         return success(`${speciesById.get(speciesId).name}的小魚加入魚缸了！`, { uid, speciesId, xpGained: earnXp(model, 18) });
       });
     },
@@ -980,6 +1032,7 @@ export function createGame({ storage = getStorage(), now = Date.now } = {}) {
         if (!decoration) return failure('目前找不到這件裝飾。');
         if (model.ownedDecorationIds.includes(id)) return failure('你已經擁有這件裝飾。');
         if (decoration.recipe) return failure('這件造景可用信物製作。');
+        if (decoration.rewardOnly) return failure(`${decoration.name}是${nightObservation.name}的獎勵。`);
         const problem = purchaseProblem(model, decoration);
         if (problem) return failure(problem);
         spend(model, decoration);
@@ -1062,6 +1115,7 @@ export function createGame({ storage = getStorage(), now = Date.now } = {}) {
         if (!progress.complete) return failure('完成這座棲地的觀察目標後即可領取獎勵。');
         model.daily.expeditionClaims.push(id);
         if (!model.weekly.completed.includes(id)) model.weekly.completed.push(id);
+        if (id === 'grotto-daily') completeNightObjective(model, 'daily-grotto');
         return success(`已記錄「${expedition.name}」並領取獎勵。`, { xpGained: grantReward(model, expedition) });
       });
     },
@@ -1072,6 +1126,16 @@ export function createGame({ storage = getStorage(), now = Date.now } = {}) {
         if (!progress.complete) return failure('請先領取三座不同棲地的觀察獎勵。');
         model.weekly.claimed = true;
         return success(`已領取「${weeklyExpedition.name}」的獎勵。`, { xpGained: grantReward(model, weeklyExpedition) });
+      });
+    },
+    claimNightObservation() {
+      return act(() => {
+        const progress = getNightObservationProgress(model);
+        if (progress.claimed) return failure(`已領取${nightObservation.name}的獎勵。`);
+        if (!progress.complete) return failure('完成四項綠島夜觀紀錄後即可領取獎勵。');
+        const decorationId = nightObservation.rewardDecorationId;
+        model.ownedDecorationIds.push(decorationId);
+        return success('已取得「夜光海扇」，可在佈置魚缸時擺放。', { decorationId });
       });
     },
     toggleSound() {

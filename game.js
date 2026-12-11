@@ -1,7 +1,7 @@
-import { collections, createGame, decorations, expeditions, habitats, keepsakes, nurseryDurationSeconds, nurseryShellCost, quests, species, weeklyExpedition } from './game-state.js?v=10';
-import { createScene, drawDecorationPortrait, drawPortrait } from './fish-scene.js?v=10';
+import { collections, createGame, decorations, expeditions, habitats, keepsakes, nightObservation, nurseryDurationSeconds, nurseryShellCost, quests, species, weeklyExpedition } from './game-state.js?v=11';
+import { createScene, drawDecorationPortrait, drawPortrait } from './fish-scene.js?v=11';
 import { createTankPickups } from './tank-pickups.js?v=10';
-import { downloadTankCard, readSnapshot, snapshotLink, tankSnapshot, validateSnapshot } from './tank-share.js?v=10';
+import { downloadTankCard, readSnapshot, snapshotLink, tankSnapshot, validateSnapshot } from './tank-share.js?v=11';
 import { connectFriends, connectedDestination, disconnectFriends, hasSocialSession, publishedTankLink, socialEnabled, socialRequest } from './social-client.js?v=10';
 
 const game = createGame();
@@ -509,6 +509,7 @@ function renderDecorations(state) {
     const equipped = tank.decorations.find(placement => placement.id === entry.id);
     const reason = owned ? '' : blockedPurchase(entry, state);
     const craft = entry.recipe?.length && !owned;
+    const observationReward = entry.rewardOnly && !owned;
     const options = Object.entries(slotLabels).map(([slot, label]) => {
       const occupant = tank.decorations.find(placement => placement.slot === slot);
       const occupied = occupant && occupant.id !== entry.id;
@@ -518,6 +519,7 @@ function renderDecorations(state) {
     const canCraft = !reason && entry.recipe?.every(item => (state.keepsakes[item.id] ?? 0) >= item.amount);
     let control = buttonMarkup(reason || '購入', 'buy-decoration', entry.id, { disabled: Boolean(reason) });
     if (craft) control = buttonMarkup(reason || '製作', 'craft-decoration', entry.id, { disabled: !canCraft, symbol: 'spark' });
+    if (observationReward) control = buttonMarkup('查看綠島夜觀紀念', 'observations', '', { quiet: true, symbol: 'compass' });
     if (owned) control = `<form class="decor-place-form" data-decoration="${entry.id}">
       <label><span class="sr-only">${entry.name}位置</span><select class="fish-input" name="slot">${options}</select></label>
       <button class="button button-primary" type="submit">${equipped ? '移動' : '擺放'}</button>
@@ -525,7 +527,7 @@ function renderDecorations(state) {
     </form>`;
     const supplies = craft
       ? entry.recipe.map(item => `<span>${keepsakesById.get(item.id).name} ${state.keepsakes[item.id] ?? 0}/${item.amount}</span>`).join('')
-      : owned ? '' : costMarkup(entry);
+      : owned || observationReward ? '' : costMarkup(entry);
 
     return `<article class="dialog-card" data-decoration="${entry.id}">
       <div class="dialog-card-art dialog-decoration-art" data-decoration="${entry.id}" aria-hidden="true"><canvas width="256" height="148" data-decoration-portrait="${entry.id}"></canvas></div>
@@ -573,6 +575,7 @@ function renderCollection(state) {
 function renderObservations(state) {
   lastObservationKey = observationKey(state);
   const weekly = state.weeklyExpeditionProgress;
+  const night = state.nightObservationProgress;
   const cards = expeditions.map(entry => {
     const progress = state.expeditionProgress[entry.id];
     const inHabitat = state.activeHabitat === entry.habitatId;
@@ -600,12 +603,24 @@ function renderObservations(state) {
       <strong>${weekly.count} / ${weekly.target}</strong>
       ${buttonMarkup(weekly.claimed ? '本週已領取' : '領取每週獎勵', 'claim-weekly-expedition', '', { disabled: weekly.claimed || !weekly.complete, symbol: 'gift' })}
     </section>
+    <section class="dialog-card night-observation">
+      <div class="dialog-card-body">
+        <div class="dialog-card-heading"><h3>${nightObservation.name}</h3><span class="dialog-badge">可分多天完成</span></div>
+        <p>和綠島的魚兒相處，完成後可把夜光海扇帶回魚缸。</p>
+        <ul class="objectives">
+          ${night.objectives.map(objective => `<li>${icon(objective.complete ? 'check' : 'spark')}<span>${objective.label}</span></li>`).join('')}
+        </ul>
+        <div class="dialog-card-foot">${buttonMarkup(night.claimed ? '已領取夜光海扇' : '領取夜光海扇', 'claim-night-observation', '', {
+          disabled: night.claimed || !night.complete, symbol: 'gift',
+        })}</div>
+      </div>
+    </section>
     <p class="dialog-intro">各海域每天更新，完成指定魚缸的目標就能領取獎勵。</p>
     <div class="dialog-grid">${cards.join('')}</div>`;
 }
 
 function observationKey(state) {
-  return JSON.stringify([state.weeklyExpeditionProgress, state.expeditionProgress, state.availableHabitatIds, state.activeHabitat]);
+  return JSON.stringify([state.weeklyExpeditionProgress, state.expeditionProgress, state.nightObservationProgress, state.availableHabitatIds, state.activeHabitat]);
 }
 
 function renderShareTank(state) {
@@ -987,6 +1002,7 @@ function applyAction(action, id, value) {
     case 'claim-collection': result = game.claimCollectionReward(id); effect = 'reward'; break;
     case 'claim-expedition': result = game.claimExpedition(id); effect = 'reward'; break;
     case 'claim-weekly-expedition': result = game.claimWeeklyExpedition(); effect = 'reward'; break;
+    case 'claim-night-observation': result = game.claimNightObservation(); effect = 'reward'; break;
     case 'toggle-sound': result = game.toggleSound(); effect = 'feed'; break;
     default: return;
   }

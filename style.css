@@ -806,6 +806,7 @@ button:disabled { cursor: default; opacity: .55; }
 .observation-week > div { flex: 1 1 12rem; }
 .observation-week h3 { margin: 0 0 .2rem; }
 .observation-week p { margin: 0; color: var(--muted); font-size: .88rem; }
+.night-observation { margin-bottom: 1rem; background: linear-gradient(135deg, #eff7ff, #f3ebfbbd); }
 .tank-share-preview {
   position: relative;
   isolation: isolate;

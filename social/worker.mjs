@@ -5,7 +5,7 @@ const devOriginPattern = /^http:\/\/(?:localhost|127\.0\.0\.1):\d{1,5}$/;
 const species = new Set(['clown', 'jelly', 'tang', 'betta', 'angel', 'seahorse', 'ray', 'lionfish',
   'knifejaw', 'boxfish', 'puffer', 'idol']);
 const habitats = new Map([['reef', 8], ['grotto', 10], ['moon', 12], ['northeast', 14], ['liuqiu', 16]]);
-const decorationIds = new Set(['driftwood', 'lantern', 'geode', 'garden', 'gate', 'shell-mobile']);
+const decorationIds = new Set(['driftwood', 'lantern', 'geode', 'garden', 'gate', 'shell-mobile', 'night-fan']);
 const slots = new Set(['left', 'center', 'right']);
 const aidKinds = new Set(['shell', 'feed']);
 const encoder = new TextEncoder();
@@ -33,6 +33,7 @@ function corsHeaders(request, env) {
   const headers = new Headers({
     'Cache-Control': 'no-store',
     'X-Content-Type-Options': 'nosniff',
+    'X-Robots-Tag': 'noindex, nofollow',
     Vary: 'Origin',
   });
   const origin = request.headers.get('Origin');
@@ -58,6 +59,7 @@ function html(content, status = 200) {
       'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
       'Referrer-Policy': 'no-referrer',
       'X-Content-Type-Options': 'nosniff',
+      'X-Robots-Tag': 'noindex, nofollow',
     },
   });
 }

@@ -212,6 +212,10 @@ function habitatPage(entry) {
   const image = { path: `/assets/${entry.id}.webp`, alt: notes.alt, width: 1536, height: 1024 };
   const notStarter = entry.price > 0;
   const daily = expeditions.find(observation => observation.habitatId === entry.id);
+  const memorial = entry.id === 'grotto' ? `
+          <h3>綠島夜觀紀念</h3>
+          <p>在綠島岩礁完成一次每日「綠島夜觀」的兩項目標，分別逗<a href="/fish/tang/">擬刺尾鯛</a>及<a href="/fish/angel/">條紋蓋刺魚</a>各一次，並從綠島育幼所接回任一魚種的幼魚。這些條件可以跨日累積，順序不限。</p>
+          <p>完成後在「海域觀察」按「領取夜光海扇」，可取得一次性紀念造景。<a href="/guide/#grotto-keepsake">查看綠島夜觀紀念攻略</a></p>` : '';
   return layout({
     ...entry, image, path: habitatPath(entry.id), category: '海域棲地', index: '/about/#habitats',
     description: `探索${entry.region}的${entry.name}。查看礁岸地景原型，以及《潮汐小境》的解鎖方式、魚缸容量與每日海域觀察。`,
@@ -241,7 +245,7 @@ function habitatPage(entry) {
             ['每日海域觀察', daily.name],
             ['觀察目標', daily.objectives.map(step => `${step.label} ×${step.target}`).join('、')],
           ])}
-          <p>到<a href="/guide/#observations">海域觀察攻略</a>查看每日獎勵，以及每週要走訪幾座棲地。</p>
+          <p>到<a href="/guide/#observations">海域觀察攻略</a>查看每日獎勵，以及每週要走訪幾座棲地。</p>${memorial}
         </section>
       </div>
       <section class="field-related" aria-labelledby="fish-heading">

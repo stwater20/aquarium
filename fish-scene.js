@@ -785,6 +785,44 @@ const decorations = {
       linear(ctx, 1, -46, 5, -37, [0, '#fffce6'], [.55, '#f4ddc7'], [1, '#c5a4a8']));
     disk(ctx, 1.5 + shimmer, -44, 1.48, 1.16, '#fffdf1');
   },
+  'night-fan'(ctx, phase) {
+    glow(ctx, 0, -58, 79, `rgba(123,144,252,${.23 + Math.sin(phase * 1.35) * .04})`);
+    shape(ctx, 'M-41 2Q-38-8-25-12Q-15-18-4-13Q6-19 20-14L34-8Q39-4 42 2Z',
+      linear(ctx, -30, -16, 12, 3, [0, '#53678d'], [.54, '#36466a'], [1, '#252e50']), '#7480a3', 1.3);
+    line(ctx, 'M-30-6Q-21-11-14-10M16-8Q23-10 29-5', '#9ca6c382', 1.25);
+
+    ctx.save();
+    ctx.rotate(Math.sin(phase * .88) * .030);
+    shape(ctx, 'M-4-7Q-15-21-34-29Q-52-40-56-55Q-63-66-49-72Q-48-85-34-86Q-26-98-12-94Q-3-106 11-97Q25-103 35-89Q49-91 51-77Q64-72 59-58Q59-45 44-43Q36-31 21-27Q8-20 5-8Z',
+      linear(ctx, -38, -95, 27, -14, [0, '#7196e252'], [.47, '#5969c367'], [1, '#342a7791']), '#8eaff079', 1.35);
+    const tips = [[-54, -59], [-48, -73], [-36, -85], [-22, -91], [-8, -98],
+      [8, -98], [23, -96], [36, -87], [49, -77], [58, -62], [48, -49]];
+    const pointOnRib = ([x, y], fraction) => {
+      const remainder = 1 - fraction;
+      return [x * (fraction * fraction + .82 * fraction * remainder),
+        -8 * remainder * remainder - 78 * fraction * remainder + y * fraction * fraction];
+    };
+    const veins = linear(ctx, -57, -94, 49, -12, [0, '#93f2f6'], [.31, '#7bbae9'], [.60, '#b09af8'], [1, '#625fae']);
+    for (const fraction of [.48, .64, .79, .92]) {
+      const points = tips.map(tip => pointOnRib(tip, fraction));
+      const lace = points.slice(1).map(([x, y], index) => {
+        const [left, top] = points[index];
+        return `M${left} ${top}Q${(x + left) / 2} ${(y + top) / 2 - 4.5} ${x} ${y}`;
+      }).join('');
+      line(ctx, lace, veins, fraction > .8 ? .95 : 1.30);
+    }
+    const ribs = tips.map(([x, y]) => `M0-8Q${x * .41} -39 ${x} ${y}`).join('');
+    line(ctx, ribs, '#3b437e', 3.5);
+    line(ctx, ribs, veins, 1.9);
+    line(ctx, 'M0-4Q-5-12 1-27Q4-34 5-42', '#7891d6', 2.55);
+    for (const [index, [x, y]] of tips.entries()) {
+      const flicker = (Math.sin(phase * 1.8 + index * .9) + 1) * .44;
+      disk(ctx, x, y, 1.25 + flicker, 1.15 + flicker, index % 3 ? '#a3eaf6' : '#e2cbff');
+    }
+    star(ctx, -37, -76, 2.0 + Math.sin(phase * 1.2) * .6, '#d5faff', 1.3);
+    star(ctx, 29, -76, 2.3 + Math.sin(phase * 1.5 + .8) * .6, '#ead9ff', 1.25);
+    ctx.restore();
+  },
 };
 
 export function drawDecorationPortrait(canvas, id) {
@@ -792,7 +830,7 @@ export function drawDecorationPortrait(canvas, id) {
   const paint = decorations[id];
   if (!ctx || !paint) return;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  const height = { driftwood: 57, lantern: 82, geode: 67, garden: 55, gate: 94, 'shell-mobile': 92 }[id];
+  const height = { driftwood: 57, lantern: 82, geode: 67, garden: 55, gate: 94, 'shell-mobile': 92, 'night-fan': 105 }[id];
   const scale = Math.min(canvas.width / 158, canvas.height / (Math.max(height, 70) + 34));
   ctx.save();
   ctx.translate(canvas.width / 2, canvas.height / 2 + (height - 6) * scale / 2);
