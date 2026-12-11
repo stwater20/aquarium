@@ -1054,6 +1054,7 @@ dialog.addEventListener('click', (event) => {
 });
 
 dialog.addEventListener('close', () => {
+  if (dialog.open) return;
   if (view?.type === 'visit') {
     visitRun += 1;
     visitingScene?.destroy();
@@ -1101,7 +1102,10 @@ async function openVisitFromLink() {
     openDialog('friends');
     return;
   }
-  if (!/^#(?:visit|friend)=/.test(hash)) return;
+  if (!/^#(?:visit|friend)=/.test(hash)) {
+    if (view?.type === 'visit' || view?.type === 'friends') dialog.close();
+    return;
+  }
   visitingProfile = null;
   visitingTank = null;
   visitError = '';
