@@ -823,7 +823,7 @@ function renderFriends() {
         <p>發佈當下的魚缸、魚兒名字和造景。知道連結的人就能參觀，你可以更新魚缸或停止分享。</p>
         <form class="social-profile-form" id="social-profile-form">
           <label for="social-name">魚友顯示名稱</label>
-          <div class="fish-form-controls"><input class="fish-input" id="social-name" name="name" value="${escape(profile?.name ?? '')}" maxlength="24" placeholder="海邊的魚友" autocomplete="off" required>
+          <div class="fish-form-controls"><input class="fish-input" id="social-name" name="name" value="${escape(profile?.name ?? '')}" maxlength="24" placeholder="海邊的魚友" autocomplete="off" required${friendLoading ? ' disabled' : ''}>
           <button class="button button-primary" type="submit"${friendLoading ? ' disabled' : ''}>${profile ? '更新魚缸' : '發佈魚缸'}</button></div>
         </form>
         ${profile ? `<div class="field-copy">
