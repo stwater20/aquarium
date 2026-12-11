@@ -1,7 +1,7 @@
-import { collections, createGame, decorations, expeditions, habitats, keepsakes, nightObservation, nurseryDurationSeconds, nurseryShellCost, quests, species, weeklyExpedition } from './game-state.js?v=12';
+import { collections, createGame, decorations, expeditions, habitats, holdingCapacity, keepsakes, nightObservation, nurseryDurationSeconds, nurseryShellCost, quests, species, weeklyExpedition } from './game-state.js?v=13';
 import { createScene, drawDecorationPortrait, drawPortrait } from './fish-scene.js?v=11';
 import { createTankPickups } from './tank-pickups.js?v=10';
-import { downloadTankCard, readSnapshot, snapshotLink, tankSnapshot, validateSnapshot } from './tank-share.js?v=12';
+import { downloadTankCard, readSnapshot, snapshotLink, tankSnapshot, validateSnapshot } from './tank-share.js?v=13';
 import { connectFriends, connectedDestination, disconnectFriends, hasSocialSession, publishedTankLink, socialEnabled, socialRequest } from './social-client.js?v=10';
 import { downloadBackup, maxBackupBytes, readRollbackBackup, restoreLocalBackup } from './save-transfer.js?v=13';
 
@@ -23,7 +23,11 @@ const rarityTypes = { 常見: 'common', 稀有: 'rare', 珍奇: 'epic' };
 const stage = byId('tank-stage');
 const emptyTank = document.createElement('div');
 emptyTank.className = 'tank-empty';
-emptyTank.innerHTML = `<p>這座魚缸還沒有住民</p><button type="button" class="button button-primary" data-action="shop">${icon('fish')}魚種商店</button>`;
+emptyTank.innerHTML = `<p>這座魚缸還沒有住民</p><div class="empty-tank-actions">
+  <button type="button" class="button button-primary" data-action="shop">${icon('fish')}魚種商店</button>
+  <button type="button" class="button button-quiet" data-action="holding" hidden>${icon('shell')}暫養池</button>
+</div>`;
+const emptyHolding = emptyTank.querySelector('[data-action="holding"]');
 const dialog = byId('game-dialog');
 const dialogContent = byId('dialog-content');
 const toastRegion = byId('toast-region');
@@ -32,6 +36,7 @@ const nurseryButton = document.querySelector('[data-action="nursery"]');
 const nurseryStatus = byId('nursery-status');
 const inspectFish = byId('tank-inspect');
 const tankHint = byId('tank-hint');
+const residentsButton = document.querySelector('.tank-residents');
 const dialogToastRegion = document.createElement('div');
 dialogToastRegion.className = 'toast-region dialog-toast-region';
 dialogToastRegion.setAttribute('role', 'status');
@@ -59,6 +64,9 @@ const modalLabels = {
   fish: ['生物觀察', '魚種資訊'],
   nursery: ['魚缸日常', '育幼所'],
   residents: ['魚缸日常', '魚缸住民'],
+  'manage-fish': ['住民管理', '管理這尾魚'],
+  holding: ['住民管理', '暫養池'],
+  rehome: ['住民管理', '確認送養'],
   collection: ['魚種寶物', '收藏'],
   observations: ['台灣海域', '海域觀察'],
   'share-tank': ['魚缸相簿', '分享魚缸'],
@@ -180,8 +188,9 @@ function costMarkup(entry) {
 }
 
 function buttonMarkup(label, action, id = '', options = {}) {
-  const { disabled = false, quiet = false, pressed, symbol, accessibleLabel } = options;
-  return `<button type="button" class="button ${quiet ? 'button-quiet' : 'button-primary'}" data-action="${action}"${id ? ` data-id="${escape(id)}"` : ''}${disabled ? ' disabled' : ''}${typeof pressed === 'boolean' ? ` aria-pressed="${pressed}"` : ''}${accessibleLabel ? ` aria-label="${escape(accessibleLabel)}"` : ''}>${symbol ? icon(symbol) : ''}${escape(label)}</button>`;
+  const { disabled = false, quiet = false, danger = false, pressed, symbol, accessibleLabel } = options;
+  const variant = danger ? 'button-danger' : quiet ? 'button-quiet' : 'button-primary';
+  return `<button type="button" class="button ${variant}" data-action="${action}"${id ? ` data-id="${escape(id)}"` : ''}${disabled ? ' disabled' : ''}${typeof pressed === 'boolean' ? ` aria-pressed="${pressed}"` : ''}${accessibleLabel ? ` aria-label="${escape(accessibleLabel)}"` : ''}>${symbol ? icon(symbol) : ''}${escape(label)}</button>`;
 }
 
 function rarityBadge(entry) {
@@ -248,6 +257,11 @@ function renderHud(state = game.state) {
   setProgress('xp-fill', maxLevel ? 1 : state.xpInLevel, maxLevel ? 1 : state.xpToNext);
   setText('habitat-name', habitat.name);
   setText('tank-count', `${tank.fish.length} / ${habitat.capacity}`);
+  const full = !availableSlots(state, state.activeHabitat);
+  residentsButton.classList.toggle('is-full', full);
+  residentsButton.title = full ? `${slotStatus(tank, habitat)}，點此管理住民` : '查看魚缸住民';
+  setText('tank-hint-copy', full ? `${slotStatus(tank, habitat)}，點「住民」管理` : '點魚互動，點寶物收取');
+  emptyHolding.hidden = !state.holding.length;
   setText('freshness-value', `${freshness}%`);
   setText('happiness-value', tank.fish.length ? `${happiness}%` : '—');
   setProgress('freshness-fill', freshness);
@@ -305,13 +319,32 @@ function blockedPurchase(entry, state) {
   return '';
 }
 
+function availableSlots(state, id) {
+  const tank = state.habitats[id];
+  return Math.max(0, habitatsById.get(id).capacity - tank.fish.length - Number(Boolean(tank.nursery)));
+}
+
+function slotStatus(tank, habitat) {
+  return tank.nursery && tank.fish.length < habitat.capacity ? '已預留幼魚空位' : '魚缸已滿';
+}
+
+function capacityNotice(state) {
+  const habitat = habitatsById.get(state.activeHabitat);
+  const tank = state.habitats[habitat.id];
+  return `<section class="capacity-notice">
+      <div><h3>${slotStatus(tank, habitat)}</h3><p>可把魚移到另一座魚缸，或先放入暫養池。${tank.nursery ? '育幼中的空位會留給小魚。' : ''}</p><a class="species-source" href="./guide/#tank-capacity">查看滿缸處理教學</a></div>
+      <div class="resident-actions">
+        ${buttonMarkup('管理住民', 'residents', '', { symbol: 'fish' })}
+        ${buttonMarkup('暫養池', 'holding', '', { quiet: true, symbol: 'shell' })}
+      </div>
+    </section>`;
+}
+
 function fishCard(entry, state, shop) {
   const tank = state.habitats[state.activeHabitat];
   const habitat = habitatsById.get(state.activeHabitat);
   const discovered = state.discoveredSpeciesIds.includes(entry.id);
-  const full = tank.fish.length + Number(Boolean(tank.nursery)) >= habitat.capacity;
-  const roomLabel = tank.nursery && tank.fish.length < habitat.capacity ? '已預留幼魚空位' : '魚缸已滿';
-  const disabledLabel = blockedPurchase(entry, state) || (full ? roomLabel : '');
+  const disabledLabel = availableSlots(state, habitat.id) ? blockedPurchase(entry, state) : slotStatus(tank, habitat);
   const label = shop ? entry.name : discovered ? entry.name : '未發現的魚種';
   const description = shop || discovered ? entry.description : `於 Lv. ${entry.level} 解鎖。將牠迎進魚缸後，即可登錄圖鑑。`;
 
@@ -337,7 +370,9 @@ function renderFishList(state, shop) {
     ? `${habitat.name} · 魚群 ${tank.fish.length} / ${habitat.capacity}`
     : `已登錄 ${state.discoveredSpeciesIds.length} / ${species.length} 種台灣海魚`;
 
-  return `<p class="dialog-intro">${caption}</p><div class="dialog-grid">${species.map((entry) => fishCard(entry, state, shop)).join('')}</div>`;
+  return `<p class="dialog-intro">${caption}</p>
+    ${shop && !availableSlots(state, habitat.id) ? capacityNotice(state) : ''}
+    <div class="dialog-grid">${species.map((entry) => fishCard(entry, state, shop)).join('')}</div>`;
 }
 
 function renderFish(entry, state, uid) {
@@ -382,23 +417,123 @@ function renderFish(entry, state, uid) {
           <a class="species-source" href="${entry.sourceUrl}" target="_blank" rel="noopener">臺灣魚類資料庫</a>
         </div>
         ${buttonMarkup('魚類圖鑑', 'compendium', '', { quiet: true, symbol: 'book' })}
+        ${selected ? buttonMarkup('管理這尾魚', 'manage-fish', selected.uid, { quiet: true, symbol: 'fish' }) : ''}
       </div>
     </div>
   </article>`;
 }
 
+function residentName(fish) {
+  return fish.nickname || speciesById.get(fish.speciesId).name;
+}
+
+function residentInfo(fish) {
+  const entry = speciesById.get(fish.speciesId);
+  return `<img src="./assets/fish/${entry.id}.webp?v=9" alt="" width="84" height="49">
+    <div class="resident-info">
+      <strong>${escape(residentName(fish))}</strong>
+      <small>${entry.name}${fish.juvenile ? ' · 幼魚' : ''} · 親密度 ${fish.friendship}${fish.keepsakeReady ? ' · 有信物待收' : ''}</small>
+    </div>`;
+}
+
 function renderResidents(state) {
-  const { fish } = state.habitats[state.activeHabitat];
-  if (!fish.length) return `<p class="dialog-empty">這座魚缸還沒有住民。</p>${buttonMarkup('魚種商店', 'shop', '', { symbol: 'fish' })}`;
-  const rows = fish.map((resident, index) => {
-    const entry = speciesById.get(resident.speciesId);
-    return `<li class="resident-row">
-      <img src="./assets/fish/${entry.id}.webp?v=9" alt="" width="84" height="49">
-      <div><strong>${escape(resident.nickname || entry.name)}</strong><small>${entry.name}${resident.juvenile ? ' · 幼魚' : ''} · 親密度 ${resident.friendship}</small></div>
-      ${buttonMarkup('魚兒資料', 'resident-details', resident.uid, { quiet: true, accessibleLabel: `查看${resident.nickname || entry.name}（住民 ${index + 1}）的資料` })}
+  const habitat = habitatsById.get(state.activeHabitat);
+  const tank = state.habitats[habitat.id];
+  const rows = tank.fish.map((fish, index) => `<li class="resident-row">
+    ${residentInfo(fish)}
+    <div class="resident-actions">
+      ${buttonMarkup('魚兒資料', 'resident-details', fish.uid, { quiet: true, accessibleLabel: `查看${residentName(fish)}（住民 ${index + 1}）的資料` })}
+      ${buttonMarkup('管理這尾魚', 'manage-fish', fish.uid, { quiet: true, accessibleLabel: `管理${residentName(fish)}（住民 ${index + 1}）` })}
+    </div>
+  </li>`);
+  return `<div class="resident-toolbar">
+    <p>${habitat.name} · ${tank.fish.length} / ${habitat.capacity} 隻${tank.nursery ? ' · 幼魚預留 1 位' : ''}</p>
+    ${buttonMarkup(`暫養池 ${state.holding.length} / ${holdingCapacity}`, 'holding', '', { quiet: true, symbol: 'shell' })}
+  </div>
+    ${rows.length ? `<ul class="resident-list">${rows.join('')}</ul>`
+      : `<p class="dialog-empty">這座魚缸還沒有住民。</p>${buttonMarkup('魚種商店', 'shop', '', { symbol: 'fish' })}`}`;
+}
+
+function nurseryNeedsFish(tank, fish) {
+  return !fish.juvenile && tank.nursery?.speciesId === fish.speciesId
+    && tank.fish.filter(item => item.speciesId === fish.speciesId && !item.juvenile).length <= 2;
+}
+
+function canRehomeFish(state) {
+  return state.holding.length + Object.values(state.habitats).reduce((sum, tank) => sum + tank.fish.length, 0) > 1;
+}
+
+function rehomeStatus(state, protectedParent = false) {
+  if (protectedParent) return '育幼所需要保留兩隻同種成魚。';
+  return canRehomeFish(state) ? '' : '水族箱會保留最後一尾住民。';
+}
+
+function renderFishManagement(state, uid) {
+  const tank = state.habitats[state.activeHabitat];
+  const fish = tank.fish.find(item => item.uid === uid);
+  if (!fish) return `<p class="dialog-empty">這尾魚目前不在這座魚缸。</p>${buttonMarkup('返回住民', 'residents', '', { quiet: true })}`;
+  const protectedParent = nurseryNeedsFish(tank, fish);
+  const rehomeReason = rehomeStatus(state, protectedParent);
+  const targets = state.availableHabitatIds.filter(id => id !== state.activeHabitat).map(id => {
+    const habitat = habitatsById.get(id);
+    const room = availableSlots(state, id);
+    return `<li class="transfer-destination">
+      <div><strong>${habitat.name}</strong><small>${room ? `可入住 ${room} 隻` : slotStatus(state.habitats[id], habitat)}</small></div>
+      ${buttonMarkup('移到這裡', 'move-fish', id, { disabled: protectedParent || !room, accessibleLabel: `移到${habitat.name}` })}
     </li>`;
   });
-  return `<ul class="resident-list">${rows.join('')}</ul>`;
+  return `<div class="resident-row managed-resident">${residentInfo(fish)}</div>
+    ${protectedParent ? '<p class="capacity-alert">這座育幼所需要保留兩隻同種成魚，接回幼魚後就可移動這尾魚。</p>' : ''}
+    <section class="dialog-section fish-transfer-section">
+      <h3>移到其他魚缸</h3>
+      ${targets.length ? `<ul class="resident-list">${targets.join('')}</ul>`
+        : `<div class="transfer-destination"><p>目前只有一座已解鎖的魚缸。</p>${buttonMarkup('查看棲地', 'habitats', '', { quiet: true, symbol: 'compass' })}</div>`}
+    </section>
+    <section class="dialog-section fish-transfer-section">
+      <h3>暫養池 <span class="dialog-badge">${state.holding.length} / ${holdingCapacity}</span></h3>
+      <p>會保留魚名和親密度，暫養期間暫停產出資源。</p>
+      ${buttonMarkup('移至暫養池', 'hold-fish', fish.uid, { disabled: protectedParent || state.holding.length >= holdingCapacity, symbol: 'shell' })}
+    </section>
+    <div class="field-actions">
+      ${buttonMarkup('返回住民', 'residents', '', { quiet: true })}
+      ${buttonMarkup('送養', 'rehome-fish', fish.uid, { disabled: Boolean(rehomeReason), quiet: true })}
+    </div>
+    ${rehomeReason && !protectedParent ? `<p class="capacity-alert">${rehomeReason}</p>` : ''}`;
+}
+
+function renderHolding(state) {
+  const habitat = habitatsById.get(state.activeHabitat);
+  const room = availableSlots(state, habitat.id);
+  const canRehome = canRehomeFish(state);
+  const rows = state.holding.map((fish, index) => `<li class="resident-row">
+    ${residentInfo(fish)}
+    <div class="resident-actions">
+      ${buttonMarkup('放回目前魚缸', 'return-fish', fish.uid, { disabled: !room, accessibleLabel: `把${residentName(fish)}（暫養 ${index + 1}）放回目前魚缸` })}
+      ${buttonMarkup('送養', 'rehome-fish', fish.uid, { disabled: !canRehome, quiet: true, accessibleLabel: `送養${residentName(fish)}（暫養 ${index + 1}）` })}
+    </div>
+  </li>`);
+  return `<div class="resident-toolbar">
+    <p>已暫養 ${state.holding.length} / ${holdingCapacity} 隻</p>
+    ${buttonMarkup('管理住民', 'residents', '', { quiet: true, symbol: 'fish' })}
+  </div>
+    <p class="dialog-intro">暫養池會保留魚名、成長進度和親密度。暫養期間，魚兒暫停產出資源。</p>
+    <p class="capacity-alert">${habitat.name} · ${room ? `可入住 ${room} 隻` : slotStatus(state.habitats[habitat.id], habitat)}</p>
+    ${rows.length ? `<ul class="resident-list">${rows.join('')}</ul>` : '<p class="dialog-empty">暫養池目前沒有住民。</p>'}
+    ${!canRehome && rows.length ? '<p class="capacity-alert">水族箱會保留最後一尾住民。</p>' : ''}`;
+}
+
+function renderRehome(state, uid, fromHolding) {
+  const tank = state.habitats[state.activeHabitat];
+  const fish = (fromHolding ? state.holding : tank.fish).find(item => item.uid === uid);
+  if (!fish) return `<p class="dialog-empty">找不到這尾魚。</p>${buttonMarkup('返回', 'cancel-rehome', '', { quiet: true })}`;
+  const reason = rehomeStatus(state, !fromHolding && nurseryNeedsFish(tank, fish));
+  return `<div class="resident-row managed-resident">${residentInfo(fish)}</div>
+    <p class="capacity-alert">確認後會從目前存檔移除${escape(residentName(fish))}。如果只是要空出位置，可以使用暫養池。</p>
+    ${reason ? `<p class="capacity-alert">${reason}</p>` : ''}
+    <div class="field-actions">
+      ${buttonMarkup('取消', 'cancel-rehome', '', { quiet: true })}
+      ${buttonMarkup('確認送養', 'confirm-rehome', fish.uid, { disabled: Boolean(reason), danger: true })}
+    </div>`;
 }
 
 function nurseryKey(state) {
@@ -448,6 +583,7 @@ function renderNursery(state) {
     if (!fish.juvenile) adultCounts.set(fish.speciesId, adultCounts.get(fish.speciesId) + 1);
   }
   const spaceAvailable = tank.fish.length < habitat.capacity;
+  const spaceNotice = spaceAvailable ? '' : capacityNotice(state);
   const cards = species.filter(entry => adultCounts.has(entry.id)).map(entry => {
     const adults = adultCounts.get(entry.id);
     const reason = adults < 2 ? '需要兩隻成魚'
@@ -468,6 +604,7 @@ function renderNursery(state) {
     ? '' : buttonMarkup('前往魚種商店', 'shop', '', { quiet: true, symbol: 'fish' });
 
   return `${summary}<p class="dialog-intro">每座魚缸一次培育一隻幼魚。準備兩隻同種成魚、${nurseryShellCost} 枚彩貝和一個空位，等 ${nurseryTime(nurseryDurationSeconds)} 就能接小魚回家。</p>
+    ${spaceNotice}
     ${cards.length ? `<div class="dialog-grid">${cards.join('')}</div>` : '<p class="dialog-empty">先迎接兩隻同種魚兒入住。</p>'}
     ${shopLink ? `<p class="nursery-shop-link">${shopLink}</p>` : ''}`;
 }
@@ -792,7 +929,7 @@ function renderBackups() {
         <div><dt>備份時間</dt><dd>${escape(date)}</dd></div>
         <div><dt>等級</dt><dd>${preview.level} 級</dd></div>
         <div><dt>所在棲地</dt><dd>${habitatsById.get(preview.activeHabitat).name}</dd></div>
-        <div><dt>棲地與住民</dt><dd>${preview.habitatCount} 座 · ${preview.fishCount} 隻魚</dd></div>
+        <div><dt>棲地與住民</dt><dd>${preview.habitatCount} 座 · ${preview.fishCount} 隻魚${preview.holdingCount ? `（暫養 ${preview.holdingCount} 隻）` : ''}</dd></div>
         <div><dt>貝幣、彩貝及珍珠</dt><dd>${amount(preview.coins)} · ${amount(preview.shells)} · ${amount(preview.pearls)}</dd></div>
       </dl>
       <p>${pendingBackup.undo ? '這會用匯入前的進度取代目前的進度。要保留目前進度，可先下載存檔。' : '還原會以這份備份取代目前進度，並保留一份匯入前的進度供復原。'}</p>
@@ -889,7 +1026,7 @@ function renderDialog(preservePosition = false) {
   const entry = view.type === 'fish' ? speciesById.get(view.id) : null;
   const resident = game.state.habitats[state.activeHabitat].fish.find(fish => view.uid === fish.uid);
   byId('dialog-kicker').textContent = kicker;
-  byId('dialog-title').textContent = resident?.nickname || entry?.name || title;
+  byId('dialog-title').textContent = view.type === 'fish' ? resident?.nickname || entry?.name || title : title;
   dialog.dataset.view = view.type;
 
   const renderers = {
@@ -903,6 +1040,9 @@ function renderDialog(preservePosition = false) {
     fish: () => renderFish(entry, state, view.uid),
     nursery: () => renderNursery(state),
     residents: () => renderResidents(state),
+    'manage-fish': () => renderFishManagement(state, view.uid),
+    holding: () => renderHolding(state),
+    rehome: () => renderRehome(state, view.uid, view.id === 'holding'),
     collection: () => renderCollection(state),
     observations: () => renderObservations(state),
     'share-tank': () => renderShareTank(state),
@@ -1111,6 +1251,7 @@ function applyAction(action, id, value) {
   const previousLevel = game.state.level;
   let result;
   let effect;
+  let afterMove;
 
   switch (action) {
     case 'feed': result = game.feed(); effect = 'feed'; break;
@@ -1120,6 +1261,15 @@ function applyAction(action, id, value) {
     case 'start-nursery': result = game.startNursery(id); effect = 'equip'; break;
     case 'claim-fry': result = game.claimFry(); effect = 'fry'; break;
     case 'buy-fish': result = game.buyFish(id); effect = 'fish'; break;
+    case 'move-fish': result = game.moveFish(view?.uid, id); afterMove = 'residents'; break;
+    case 'hold-fish': result = game.holdFish(id); afterMove = 'residents'; break;
+    case 'return-fish': result = game.returnFish(id); afterMove = 'holding'; break;
+    case 'confirm-rehome': {
+      const fromHolding = view?.id === 'holding';
+      result = game.rehomeFish(id, fromHolding);
+      afterMove = fromHolding ? 'holding' : 'residents';
+      break;
+    }
     case 'claim': result = game.claimQuest(id); effect = 'reward'; break;
     case 'unlock-habitat': result = game.unlockHabitat(id); effect = 'unlock'; break;
     case 'switch-habitat': result = game.switchHabitat(id); break;
@@ -1138,6 +1288,10 @@ function applyAction(action, id, value) {
   }
 
   if (result.ok && action === 'unlock-habitat' && game.state.activeHabitat !== id) game.switchHabitat(id);
+  if (result.ok && afterMove) {
+    selectedFishId = null;
+    if (action !== 'confirm-rehome') effect = 'fish';
+  }
   const state = game.state;
   renderHud(state);
 
@@ -1147,7 +1301,9 @@ function applyAction(action, id, value) {
     return;
   }
 
-  if (['switch-habitat', 'unlock-habitat', 'buy-decoration', 'equip-decoration', 'claim-fry'].includes(action)) {
+  if (afterMove && dialog.open) {
+    openDialog(afterMove);
+  } else if (['switch-habitat', 'unlock-habitat', 'buy-decoration', 'equip-decoration', 'claim-fry'].includes(action)) {
     if (dialog.open) dialog.close();
   } else if (dialog.open) {
     renderDialog(true);
@@ -1169,6 +1325,12 @@ document.addEventListener('click', (event) => {
   if (action === 'close-dialog') dialog.close();
   else if (action === 'inspect-fish') showResident(selectedFishId);
   else if (action === 'resident-details') showResident(id);
+  else if (action === 'manage-fish') openDialog('manage-fish', '', id);
+  else if (action === 'rehome-fish') openDialog('rehome', view?.type === 'holding' ? 'holding' : '', id);
+  else if (action === 'cancel-rehome') {
+    if (view?.id === 'holding') openDialog('holding');
+    else openDialog('manage-fish', '', view?.uid);
+  }
   else if (action === 'pet-fish') petResident(id);
   else if (action === 'copy-tank' || action === 'download-tank') shareTank(action);
   else if (action === 'visit-preview-feed') visitingScene?.feed();

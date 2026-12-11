@@ -373,6 +373,8 @@ button:disabled { cursor: default; opacity: .55; }
 }
 .tank-pill { min-height: 38px; white-space: nowrap; }
 .tank-residents, .tank-inspect { pointer-events: auto; }
+.tank-residents.is-full { background: linear-gradient(150deg, #fff9e8f2, #f9dcb8e8); color: #764924; }
+.tank-residents.is-full strong { color: inherit; }
 .tank-residents:not(:disabled):hover, .tank-inspect:not(:disabled):hover { background: #effdff; }
 .tank-inspect[hidden], .tank-hint[hidden], .utility-badge[hidden] { display: none; }
 .tank-pill .icon, .tank-hint .icon { color: var(--lagoon); }
@@ -786,6 +788,43 @@ button:disabled { cursor: default; opacity: .55; }
 .resident-row strong, .keepsake-entry strong { display: block; }
 .resident-row small, .keepsake-entry small { display: block; margin-top: .18rem; color: var(--muted); line-height: 1.4; }
 .resident-row img { flex: none; object-fit: contain; border-radius: .7rem; background: #dcf5f4; }
+.resident-row > .resident-actions { flex: 0 1 auto; margin-inline-start: auto; }
+.resident-actions, .resident-toolbar, .empty-tank-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .42rem .58rem;
+}
+.resident-toolbar { justify-content: space-between; margin-bottom: .8rem; }
+.resident-toolbar p, .fish-transfer-section p { margin: 0; color: var(--muted); }
+.resident-actions .button, .resident-toolbar .button { min-height: 42px; font-size: .85rem; }
+.empty-tank-actions { justify-content: center; }
+.empty-tank-actions > [hidden] { display: none; }
+.capacity-notice, .transfer-destination, .fish-transfer-section, .capacity-alert {
+  padding: .76rem;
+  border: 1px solid #faffff;
+  border-radius: 14px;
+  background: #f0fbf8db;
+}
+.capacity-notice, .transfer-destination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .52rem .86rem;
+  min-width: 0;
+}
+.capacity-notice { margin-bottom: .82rem; background: linear-gradient(146deg, #fff9ed, #f4efe6); }
+.capacity-notice h3, .fish-transfer-section h3 { margin: 0 0 .34rem; font-size: 1rem; }
+.capacity-notice p, .transfer-destination p { margin: 0; color: var(--muted); font-size: .88rem; line-height: 1.55; }
+.managed-resident { margin-bottom: .76rem; }
+.transfer-destination small { display: block; margin-top: .18rem; color: var(--muted); font-size: .82rem; }
+.fish-transfer-section { margin-bottom: .76rem; }
+.fish-transfer-section p { margin-bottom: .65rem; line-height: 1.55; }
+.fish-transfer-section .transfer-destination { background: #fbffffe8; }
+.capacity-alert { margin: .65rem 0; color: #6d4726; background: #fff6e5d9; font-size: .87rem; line-height: 1.55; }
+.button-danger { border-color: #fff0e8; background: linear-gradient(#fff5f2, #f7d9d5); color: #823929; }
+.button-danger:not(:disabled):hover { border-color: #dfa298; background: linear-gradient(#fff8f4, #f5ceca); }
 .keepsake-mark {
   display: grid;
   place-items: center;
@@ -1018,6 +1057,7 @@ button:disabled { cursor: default; opacity: .55; }
 }
 
 @media (max-width: 520px) {
+  .resident-row > .resident-actions { flex: 1 1 100%; margin-inline-start: 0; }
   .backup-option { align-items: start; flex-direction: column; }
   .masthead-inner, .game-shell { padding-inline: 12px; }
   .masthead-inner { min-height: 62px; gap: 6px; }

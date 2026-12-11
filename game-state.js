@@ -168,6 +168,7 @@ export const quests = [
 
 export const nurseryShellCost = 4;
 export const nurseryDurationSeconds = 75;
+export const holdingCapacity = 24;
 export const decorationSlots = ['left', 'center', 'right'];
 
 const speciesById = new Map(species.map(entry => [entry.id, entry]));
@@ -204,6 +205,7 @@ const MAX_PENDING_SHELLS = 1000;
 const MAX_PENDING_PEARLS = 60;
 const STARTER_HARVEST = { pendingShells: 6, pendingPearls: 1 };
 const MAX_BALANCE = 99999999;
+const MAX_FISH_ID = 999999999;
 const MAX_SAVE_LENGTH = 180000;
 const MAX_SAVE_TIMESTAMP = 8640000000000000;
 const MAX_XP = xpThresholds[xpThresholds.length - 1];
@@ -269,6 +271,7 @@ function newSave(timestamp) {
     pendingCoins: 120,
     coinXpRemainder: 0,
     activeHabitat: 'reef',
+    holding: [],
     habitats: {
       reef: {
         ...newTank(starterSpecies.map((speciesId, i) => ({ uid: `f${i + 1}`, speciesId }))),
@@ -340,6 +343,18 @@ function countAdults(fish, speciesId, timestamp) {
   return fish.filter(entry => entry.speciesId === speciesId && !isJuvenile(entry, timestamp)).length;
 }
 
+function needsNurseryParent(tank, fish, timestamp) {
+  return tank.nursery?.speciesId === fish.speciesId && !isJuvenile(fish, timestamp)
+    && countAdults(tank.fish, fish.speciesId, timestamp) <= 2;
+}
+
+function tankSpaceProblem(tank, habitatId) {
+  const capacity = habitatsById.get(habitatId).capacity;
+  if (tank.fish.length >= capacity) return '這座魚缸已經住滿了。';
+  if (tank.nursery && tank.fish.length === capacity - 1) return '魚缸的最後一個空位已留給育成中的小魚。';
+  return '';
+}
+
 function decodeSave(raw) {
   let data;
   try {
@@ -370,16 +385,15 @@ function restoreSaveData(data, timestamp) {
   ])];
   model.claimedCollections = restoreIds(data.claimedCollections, collectionsById);
   model.nightObservationDone = restoreIds(data.nightObservationDone, nightObjectiveIds);
+  if (Number.isSafeInteger(data.nextFishId)) model.nextFishId = within(data.nextFishId, model.nextFishId, MAX_FISH_ID + 1);
   if (Array.isArray(data.friendAidIds)) model.friendAidIds = [...new Set(data.friendAidIds.filter(aidId))].slice(-MAX_FRIEND_AID_IDS);
 
   const fishIds = new Set();
-  for (const habitat of habitats) {
-    const saved = data.habitats[habitat.id];
-    if (!Array.isArray(saved?.fish)) continue;
-
+  function restoreFishList(input, capacity) {
     const fish = [];
-    for (const entry of saved.fish) {
-      if (fish.length >= habitat.capacity) break;
+    if (!Array.isArray(input)) return fish;
+    for (const entry of input) {
+      if (fish.length >= capacity) break;
       if (typeof entry?.uid !== 'string' || !/^f[1-9]\d{0,8}$/.test(entry.uid) || fishIds.has(entry.uid) || !speciesById.has(entry.speciesId)) continue;
       fishIds.add(entry.uid);
       const restoredFish = {
@@ -395,6 +409,14 @@ function restoreSaveData(data, timestamp) {
       if (!model.discoveredSpeciesIds.includes(entry.speciesId)) model.discoveredSpeciesIds.push(entry.speciesId);
       model.nextFishId = Math.max(model.nextFishId, Number(entry.uid.slice(1)) + 1);
     }
+    return fish;
+  }
+
+  for (const habitat of habitats) {
+    const saved = data.habitats[habitat.id];
+    if (!Array.isArray(saved?.fish)) continue;
+
+    const fish = restoreFishList(saved.fish, habitat.capacity);
     const starterHarvest = habitat.id === 'reef' && fish.length ? STARTER_HARVEST : {};
     const tank = {
       fish,
@@ -414,6 +436,7 @@ function restoreSaveData(data, timestamp) {
     }
     model.habitats[habitat.id] = tank;
   }
+  if (data.version === 3) model.holding = restoreFishList(data.holding, holdingCapacity);
 
   if (habitatsById.has(data.activeHabitat) && Object.hasOwn(model.habitats, data.activeHabitat)) {
     model.activeHabitat = data.activeHabitat;
@@ -445,11 +468,13 @@ function restoreSaveData(data, timestamp) {
       || restoreIds(data.weekly?.completed, expeditionsById).includes('grotto-daily')) {
       completeNightObjective(model, 'daily-grotto');
     }
-    const knownNightFish = data.habitats[nightObservation.habitatId].fish.filter(entry =>
-      nightHabitat.fish.some(fish => fish.uid === entry?.uid && fish.speciesId === entry.speciesId));
-    for (const fish of knownNightFish) {
-      if (number(fish.petUntil) > 0 && nightObjectiveIds.has(fish.speciesId)) completeNightObjective(model, fish.speciesId);
-      if (number(fish.adultAt) > 0) completeNightObjective(model, 'grotto-fry');
+    if (!Array.isArray(data.nightObservationDone) && data.holding === undefined) {
+      const knownNightFish = data.habitats[nightObservation.habitatId].fish.filter(entry =>
+        nightHabitat.fish.some(fish => fish.uid === entry?.uid && fish.speciesId === entry.speciesId));
+      for (const fish of knownNightFish) {
+        if (number(fish.petUntil) > 0 && nightObjectiveIds.has(fish.speciesId)) completeNightObjective(model, fish.speciesId);
+        if (number(fish.adultAt) > 0) completeNightObjective(model, 'grotto-fry');
+      }
     }
     trackGrottoDailyCompletion(model);
   }
@@ -536,11 +561,11 @@ function readBackup(raw, timestamp) {
   // Import is stricter than autosave recovery. Partial files must never replace a game.
   if (!data || !isSaveTimestamp(data.updatedAt) || !isCount(data.coins) || !isCount(data.pearls)
     || !isCount(data.xp, MAX_XP) || !inRange(data.pendingCoins, MAX_PENDING_COINS)
-    || !isCount(data.nextFishId, 1000000000) || data.nextFishId === 0 || typeof data.sound !== 'boolean'
+    || !isCount(data.nextFishId, MAX_FISH_ID + 1) || data.nextFishId === 0 || typeof data.sound !== 'boolean'
     || !validIdList(data.ownedDecorationIds, id => decorationsById.has(id))
     || !validIdList(data.discoveredSpeciesIds, id => speciesById.has(id))
     || !isRecord(data.habitats) || !habitatsById.has(data.activeHabitat) || !Object.hasOwn(data.habitats, data.activeHabitat)
-    || !data.habitats.reef.fish.length || !validBackupProgress(data)) return null;
+    || !validBackupProgress(data)) return null;
   if ((data.version > 1 || data.shells !== undefined) && !isCount(data.shells)) return null;
   if (data.coinXpRemainder !== undefined && !isCount(data.coinXpRemainder, COINS_PER_XP - 1)) return null;
 
@@ -550,10 +575,14 @@ function readBackup(raw, timestamp) {
     const habitat = habitatsById.get(id);
     if (!habitat || !validBackupTank(tank, habitat, data, uids)) return null;
   }
+  const residentFishCount = uids.size;
+  if (data.holding !== undefined && (data.version !== 3 || !Array.isArray(data.holding)
+    || data.holding.length > holdingCapacity || !data.holding.every(fish => validBackupFish(fish, uids)))) return null;
+  if (uids.size === 0 || [...uids].some(uid => Number(uid.slice(1)) >= data.nextFishId)) return null;
   const model = restoreSaveData(data, timestamp);
   const summary = {
     version: data.version, updatedAt: data.updatedAt, activeHabitat: model.activeHabitat,
-    habitatCount: tanks.length, fishCount: uids.size,
+    habitatCount: tanks.length, fishCount: uids.size, holdingCount: uids.size - residentFishCount,
     coins: model.coins, pearls: model.pearls, shells: model.shells, xp: model.xp,
     level: levelStats(model.xp).level,
   };
@@ -684,9 +713,22 @@ function getNightObservationProgress(model) {
   };
 }
 
+function fishSnapshot(fish, timestamp, timeLeft) {
+  return {
+    uid: fish.uid,
+    speciesId: fish.speciesId,
+    juvenile: isJuvenile(fish, timestamp),
+    nickname: fish.nickname ?? '',
+    friendship: fish.friendship ?? 0,
+    petCooldownSeconds: timeLeft(fish.petUntil ?? 0),
+    keepsakeReady: fish.keepsakeReady === true,
+  };
+}
+
 function snapshot(model) {
   const tanks = Object.entries(model.habitats);
   const timeLeft = until => Math.max(0, Math.ceil((until - model.updatedAt) / 1000));
+  const describeFish = fish => fishSnapshot(fish, model.updatedAt, timeLeft);
   const coinsPerHour = tanks.reduce((sum, [id, tank]) => sum + tankBaseIncome(id, tank) * incomeMultiplier(tank.happiness, tank.freshness), 0);
   return {
     coins: model.coins,
@@ -696,18 +738,12 @@ function snapshot(model) {
     ...levelStats(model.xp),
     maxLevel: xpThresholds.length,
     activeHabitat: model.activeHabitat,
+    holding: model.holding.map(describeFish),
+    holdingCapacity,
     habitats: Object.fromEntries(tanks.map(([id, tank]) => {
       const nursery = tank.nursery;
       return [id, {
-        fish: tank.fish.map(fish => ({
-          uid: fish.uid,
-          speciesId: fish.speciesId,
-          juvenile: isJuvenile(fish, model.updatedAt),
-          nickname: fish.nickname ?? '',
-          friendship: fish.friendship ?? 0,
-          petCooldownSeconds: timeLeft(fish.petUntil ?? 0),
-          keepsakeReady: fish.keepsakeReady === true,
-        })),
+        fish: tank.fish.map(describeFish),
         happiness: Math.round(tank.happiness),
         freshness: Math.round(tank.freshness),
         decorationId: tank.decorations.find(item => item.slot === 'center')?.id ?? tank.decorations[0]?.id ?? null,
@@ -772,12 +808,17 @@ function buildFriendship(fish, amount) {
   return fish.friendship - previous;
 }
 
+function fishName(fish) {
+  return fish.nickname || speciesById.get(fish.speciesId).name;
+}
+
 function offerKeepsake(model, fish) {
   if (fish.keepsakeReady || fish.lastKeepsakeDay >= model.daily.date) return false;
   const collected = model.discoveredKeepsakeIds.includes(fish.speciesId);
   if (collected && fish.friendship < KEEPSAKE_FRIENDSHIP) return false;
-  if (!collected && Object.values(model.habitats).some(tank =>
-    tank.fish.some(other => other.speciesId === fish.speciesId && other.keepsakeReady))) return false;
+  const samePendingGift = other => other.speciesId === fish.speciesId && other.keepsakeReady;
+  if (!collected && (model.holding.some(samePendingGift)
+    || Object.values(model.habitats).some(tank => tank.fish.some(samePendingGift)))) return false;
   fish.keepsakeReady = true;
   fish.lastKeepsakeDay = model.daily.date;
   return true;
@@ -912,14 +953,15 @@ export function createGame({ storage = getStorage(), now = Date.now } = {}) {
     if (timestamp < model.updatedAt) {
       const difference = model.updatedAt - timestamp;
       const shiftDeadline = value => Math.max(0, value - difference);
-      for (const tank of Object.values(model.habitats)) {
+      const tanks = Object.values(model.habitats);
+      for (const tank of tanks) {
         tank.feedUntil = shiftDeadline(tank.feedUntil);
         tank.cleanUntil = shiftDeadline(tank.cleanUntil);
         if (tank.nursery) tank.nursery.readyAt = shiftDeadline(tank.nursery.readyAt);
-        for (const fish of tank.fish) {
-          if (fish.adultAt) fish.adultAt = shiftDeadline(fish.adultAt);
-          if (fish.petUntil) fish.petUntil = shiftDeadline(fish.petUntil);
-        }
+      }
+      for (const fish of [...model.holding, ...tanks.flatMap(tank => tank.fish)]) {
+        if (fish.adultAt) fish.adultAt = shiftDeadline(fish.adultAt);
+        if (fish.petUntil) fish.petUntil = shiftDeadline(fish.petUntil);
       }
       model.updatedAt = timestamp;
       lastSavedAt = timestamp;
@@ -1100,7 +1142,7 @@ export function createGame({ storage = getStorage(), now = Date.now } = {}) {
         if (model.activeHabitat === nightObservation.habitatId && nightObjectiveIds.has(fish.speciesId)) {
           completeNightObjective(model, fish.speciesId);
         }
-        const name = fish.nickname || speciesById.get(fish.speciesId).name;
+        const name = fishName(fish);
         const message = newKeepsake ? `${name}帶來了一件信物。` : `${name}游過來打招呼了。`;
         return success(message, { friendshipGained, newKeepsake, keepsakeReady: fish.keepsakeReady === true });
       });
@@ -1123,9 +1165,9 @@ export function createGame({ storage = getStorage(), now = Date.now } = {}) {
       return act(tank => {
         const fish = speciesById.get(id);
         if (!fish) return failure('目前找不到這個魚種。');
-        const capacity = habitatsById.get(model.activeHabitat).capacity;
-        if (tank.fish.length >= capacity) return failure('這座魚缸已經住滿了。');
-        if (tank.nursery && tank.fish.length === capacity - 1) return failure('魚缸的最後一個空位已留給育成中的小魚。');
+        const spaceProblem = tankSpaceProblem(tank, model.activeHabitat);
+        if (spaceProblem) return failure(spaceProblem);
+        if (model.nextFishId > MAX_FISH_ID) return failure('目前無法加入更多魚兒。');
         const problem = purchaseProblem(model, fish);
         if (problem) return failure(problem);
         spend(model, fish);
@@ -1136,12 +1178,72 @@ export function createGame({ storage = getStorage(), now = Date.now } = {}) {
         return success(`${fish.name}加入了${habitatsById.get(model.activeHabitat).name}。`, { xpGained: earnXp(model, isNew ? 25 : 13) });
       });
     },
+    moveFish(uid, destinationHabitatId) {
+      return act(tank => {
+        const index = tank.fish.findIndex(fish => fish.uid === uid);
+        if (index < 0) return failure('這座魚缸裡找不到這尾魚。');
+        if (destinationHabitatId === model.activeHabitat) return failure('請選一座其他的魚缸。');
+        if (!habitatsById.has(destinationHabitatId) || !Object.hasOwn(model.habitats, destinationHabitatId)) {
+          return failure('請先解鎖要移入的魚缸。');
+        }
+        const destination = model.habitats[destinationHabitatId];
+        const spaceProblem = tankSpaceProblem(destination, destinationHabitatId);
+        if (spaceProblem) return failure(spaceProblem);
+        const fish = tank.fish[index];
+        if (needsNurseryParent(tank, fish, timestamp)) return failure('牠正在育幼所照顧小魚，接回幼魚後就能移動。');
+        destination.fish.push(...tank.fish.splice(index, 1));
+        return success(`${fishName(fish)}搬到了${habitatsById.get(destinationHabitatId).name}。`, {
+          uid, speciesId: fish.speciesId, habitatId: destinationHabitatId,
+        });
+      });
+    },
+    holdFish(uid) {
+      return act(tank => {
+        const index = tank.fish.findIndex(fish => fish.uid === uid);
+        if (index < 0) return failure('這座魚缸裡找不到這尾魚。');
+        if (model.holding.length >= holdingCapacity) return failure('暫養池已滿，請先接回一尾魚。');
+        const fish = tank.fish[index];
+        if (needsNurseryParent(tank, fish, timestamp)) return failure('牠正在育幼所照顧小魚，接回幼魚後就能移動。');
+        model.holding.push(...tank.fish.splice(index, 1));
+        return success(`${fishName(fish)}已搬到暫養池。`, { uid, speciesId: fish.speciesId });
+      });
+    },
+    returnFish(uid) {
+      return act(tank => {
+        const index = model.holding.findIndex(fish => fish.uid === uid);
+        if (index < 0) return failure('暫養池裡找不到這尾魚。');
+        const spaceProblem = tankSpaceProblem(tank, model.activeHabitat);
+        if (spaceProblem) return failure(spaceProblem);
+        const fish = model.holding[index];
+        tank.fish.push(...model.holding.splice(index, 1));
+        return success(`${fishName(fish)}回到了${habitatsById.get(model.activeHabitat).name}。`, {
+          uid, speciesId: fish.speciesId, habitatId: model.activeHabitat,
+        });
+      });
+    },
+    rehomeFish(uid, fromHolding = false) {
+      if (typeof fromHolding !== 'boolean') return failure('請選擇要送養的魚。');
+      return act(tank => {
+        const stock = fromHolding ? model.holding : tank.fish;
+        const index = stock.findIndex(fish => fish.uid === uid);
+        if (index < 0) return failure('找不到這尾要送養的魚。');
+        const total = Object.values(model.habitats).reduce((count, habitat) => count + habitat.fish.length, model.holding.length);
+        if (total <= 1) return failure('這是你唯一的一尾魚，請先迎接另一尾魚再送養。');
+        const fish = stock[index];
+        if (!fromHolding && needsNurseryParent(tank, fish, timestamp)) {
+          return failure('牠正在育幼所照顧小魚，接回幼魚後就能送養。');
+        }
+        stock.splice(index, 1);
+        return success(`已為${fishName(fish)}安排新家。`, { uid, speciesId: fish.speciesId });
+      });
+    },
     startNursery(speciesId) {
       return act(tank => {
         const fish = speciesById.get(speciesId);
         if (!fish) return failure('目前找不到這個魚種。');
         if (tank.nursery) return failure('這座魚缸已有一尾小魚在育成區。');
         if (tank.fish.length >= habitatsById.get(model.activeHabitat).capacity) return failure('這座魚缸已經住滿了。');
+        if (model.nextFishId > MAX_FISH_ID) return failure('目前無法加入更多魚兒。');
         if (countAdults(tank.fish, speciesId, timestamp) < 2) return failure(`魚缸內需要至少兩尾成年的${fish.name}。`);
         if (model.shells < nurseryShellCost) return failure(`還需要 ${nurseryShellCost - model.shells} 枚彩貝。`);
         model.shells -= nurseryShellCost;
@@ -1155,6 +1257,7 @@ export function createGame({ storage = getStorage(), now = Date.now } = {}) {
         if (!nursery) return failure('這座魚缸目前沒有小魚在育成。');
         if (nursery.readyAt > timestamp) return failure('小魚還在育成中，請再等一會。');
         if (tank.fish.length >= habitatsById.get(model.activeHabitat).capacity) return failure('這座魚缸已經住滿了。');
+        if (model.nextFishId > MAX_FISH_ID) return failure('目前無法加入更多魚兒。');
         const { speciesId } = nursery;
         const uid = `f${model.nextFishId++}`;
         tank.fish.push({ uid, speciesId, adultAt: timestamp + JUVENILE_DURATION });
