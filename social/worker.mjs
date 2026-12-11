@@ -10,7 +10,8 @@ const slots = new Set(['left', 'center', 'right']);
 const aidKinds = new Set(['shell', 'feed']);
 const encoder = new TextEncoder();
 const dailyAidLimit = 10;
-const saveRequestLimit = 128 * 1024;
+const aidBatchLimit = 100;
+const accountRoutes = new Set(['/api/me', '/api/profile', '/api/session', '/api/aid/claim', '/api/aid/ack']);
 
 class HttpError extends Error {
   constructor(status, code, message) {
@@ -40,7 +41,7 @@ function corsHeaders(request, env) {
   if (origin && (origin === gameOrigin || origin === configuredDevOrigin(env))) {
     headers.set('Access-Control-Allow-Origin', origin);
     headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-    headers.set('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+    headers.set('Access-Control-Allow-Headers', 'Authorization, Content-Type, X-Tidelight-Device');
   }
   return headers;
 }
@@ -50,14 +51,15 @@ function json(data, status, headers) {
   return new Response(JSON.stringify(data), { status, headers });
 }
 
-function html(content, status = 200) {
+function html(content, status = 200, formReturnOrigin = '') {
+  const formAction = formReturnOrigin ? `'self' ${formReturnOrigin}` : "'self'";
   return new Response(content, {
     status,
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'no-store',
-      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
-      'Referrer-Policy': 'no-referrer',
+      'Content-Security-Policy': `default-src 'none'; style-src 'unsafe-inline'; form-action ${formAction}; base-uri 'none'; frame-ancestors 'none'`,
+      'Referrer-Policy': 'same-origin',
       'X-Content-Type-Options': 'nosniff',
       'X-Robots-Tag': 'noindex, nofollow',
     },
@@ -130,9 +132,10 @@ async function connect(request, env, url) {
     }
     if (!userId) {
       const returnTo = encodeURIComponent(`/connect?challenge=${challenge}`);
-      return html(connectionPage('登入潮汐小境', `<p>登入後就能連結這個瀏覽器，與魚友互助並使用雲端存檔。</p><a target="_top" href="/signin-with-chatgpt?return_to=${returnTo}">使用 ChatGPT 帳號登入</a>`));
+      return html(connectionPage('登入潮汐小境', `<p>登入後即可連結這個瀏覽器，分享魚缸、拜訪魚友和互相餵魚送禮。</p><a target="_top" href="/signin-with-chatgpt?return_to=${returnTo}">使用 ChatGPT 帳號登入</a>`));
     }
-    return html(connectionPage('連結這個瀏覽器', `<p>確認後，這個瀏覽器可以使用你的魚友功能與雲端存檔。</p><form method="post" action="/connect"><input type="hidden" name="challenge" value="${challenge}"><button type="submit">連結水族箱</button></form>`));
+    const consent = connectionPage('連結這個瀏覽器', `<p>確認後，這個瀏覽器可以使用你的魚友互助功能。養魚進度保留在原本使用的瀏覽器。</p><form method="post" action="/connect"><input type="hidden" name="challenge" value="${challenge}"><button type="submit">連結水族箱</button></form>`);
+    return html(consent, 200, configuredDevOrigin(env) ?? gameOrigin);
   }
 
   if (request.method !== 'POST') throw problem(405, 'method_not_allowed', '無法用這個方式連結。');
@@ -197,31 +200,40 @@ function publishedProfile(body) {
     if (nickname === null) throw problem(400, 'invalid_fish', '分享魚缸的魚兒名字格式不符。');
     return { speciesId: entry.speciesId, nickname, juvenile: entry.juvenile };
   });
-  const installed = new Set();
+  const installedSlots = new Set();
+  const installedDecorations = new Set();
   const decorations = snapshot.decorations.map((entry) => {
-    if (!isRecord(entry) || !slots.has(entry.slot) || installed.has(entry.slot) || !decorationIds.has(entry.id)) {
+    if (!isRecord(entry) || !slots.has(entry.slot) || installedSlots.has(entry.slot)
+      || !decorationIds.has(entry.id) || installedDecorations.has(entry.id)) {
       throw problem(400, 'invalid_decoration', '分享魚缸包含無法顯示的造景。');
     }
-    installed.add(entry.slot);
+    installedSlots.add(entry.slot);
+    installedDecorations.add(entry.id);
     return { id: entry.id, slot: entry.slot };
   });
   return { name, snapshot: { habitatId: snapshot.habitatId, fish, decorations } };
 }
 
-async function readMe(db, userId) {
-  const account = await db.prepare('SELECT profile_id, public_name, public_snapshot, revision, save_blob IS NOT NULL AS has_save FROM social_users WHERE user_id = ?')
+function readDevice(request) {
+  const device = request.headers.get('X-Tidelight-Device');
+  if (!publicIdPattern.test(device ?? '')) {
+    throw problem(400, 'invalid_device', '請用原本連結的瀏覽器開啟魚友功能。');
+  }
+  return device;
+}
+
+async function readMe(db, userId, device) {
+  const account = await db.prepare('SELECT profile_id, public_name, public_snapshot FROM social_users WHERE user_id = ?')
     .bind(userId).first();
   const deliveries = await db.prepare(`
     SELECT aid.id, aid.kind, aid.habitat_id AS habitatId, COALESCE(sender.public_name, '魚友') AS fromName
     FROM social_deliveries AS aid
     JOIN social_users AS sender ON sender.user_id = aid.sender_id
-    WHERE aid.receiver_id = ? AND aid.acknowledged_at IS NULL
-    ORDER BY aid.created_at, aid.id LIMIT 100`).bind(userId).all();
+    WHERE aid.receiver_id = ? AND aid.acknowledged_at IS NULL AND (aid.claimant IS NULL OR aid.claimant = ?)
+    ORDER BY aid.created_at, aid.id LIMIT ?`).bind(userId, device, aidBatchLimit).all();
   return {
     id: account.profile_id,
     profile: account.public_snapshot ? { name: account.public_name, snapshot: JSON.parse(account.public_snapshot) } : null,
-    revision: Number(account.revision),
-    hasSave: Boolean(account.has_save),
     deliveries: deliveries.results,
   };
 }
@@ -239,10 +251,14 @@ async function readVisit(db, id) {
 async function leaveAid(db, id, senderId, body) {
   const { kind } = body;
   if (!aidKinds.has(kind)) throw problem(400, 'invalid_aid', '請選擇送彩貝或幫忙餵食。');
-  const target = await db.prepare('SELECT user_id FROM social_users WHERE profile_id = ? AND public_snapshot IS NOT NULL')
-    .bind(id).first();
+  const publishedTank = () => db.prepare(`
+    SELECT user_id, json_array_length(public_snapshot, '$.fish') AS resident_count
+    FROM social_users WHERE profile_id = ? AND public_snapshot IS NOT NULL`).bind(id).first();
+  const target = await publishedTank();
   if (!target) throw missingVisit();
   if (target.user_id === senderId) throw problem(400, 'self_aid', '只能幫其他魚友的魚缸。');
+  const emptyTank = () => problem(409, 'empty_tank', '這座魚缸目前沒有可餵食的住民。');
+  if (kind === 'feed' && !target.resident_count) throw emptyTank();
 
   const now = Date.now();
   const day = taipeiDay(now);
@@ -251,6 +267,7 @@ async function leaveAid(db, id, senderId, body) {
     SELECT ?1, ?2, owner.user_id, ?3, json_extract(owner.public_snapshot, '$.habitatId'), ?4, ?5
     FROM social_users AS owner
     WHERE owner.user_id = ?6 AND owner.public_snapshot IS NOT NULL
+      AND (?3 = 'shell' OR json_array_length(owner.public_snapshot, '$.fish') > 0)
       AND (SELECT count(*) FROM social_deliveries WHERE sender_id = ?2 AND aid_day = ?4) < ?7
     ON CONFLICT(sender_id, receiver_id, kind, aid_day) DO NOTHING`)
     .bind(randomId(), senderId, kind, day, now, target.user_id, dailyAidLimit).run();
@@ -260,49 +277,39 @@ async function leaveAid(db, id, senderId, body) {
     'SELECT 1 AS delivered FROM social_deliveries WHERE sender_id = ? AND receiver_id = ? AND kind = ? AND aid_day = ?',
   ).bind(senderId, target.user_id, kind, day).first();
   if (previous) throw problem(409, 'already_aided', '今天已經送過這項互助，明天再來吧。');
-  const published = await db.prepare('SELECT 1 FROM social_users WHERE user_id = ? AND public_snapshot IS NOT NULL')
-    .bind(target.user_id).first();
-  if (!published) throw missingVisit();
+  const latest = await publishedTank();
+  if (!latest) throw missingVisit();
+  if (kind === 'feed' && !latest.resident_count) throw emptyTank();
   throw problem(429, 'daily_limit', '今天可以送的 10 次互助已用完。');
 }
 
-function validateSave(body) {
-  const revision = body.revision;
-  const ackIds = body.ackIds ?? [];
-  if (!Number.isSafeInteger(revision) || revision < 0 || revision >= Number.MAX_SAFE_INTEGER || !Array.isArray(ackIds)
-    || ackIds.length > 100 || ackIds.some(id => typeof id !== 'string' || !publicIdPattern.test(id))) {
-    throw problem(400, 'invalid_save', '無法讀取雲端存檔的版本或互助紀錄。');
+function readAidIds({ ids }) {
+  if (!Array.isArray(ids) || ids.length > aidBatchLimit || ids.some(id => typeof id !== 'string' || !publicIdPattern.test(id))) {
+    throw problem(400, 'invalid_aid_ids', '無法讀取這批互助紀錄，請重新整理魚友資料。');
   }
-  let data;
-  try {
-    data = typeof body.save === 'string' ? JSON.parse(body.save) : body.save;
-  } catch {
-    throw problem(400, 'invalid_save', '無法讀取這個水族箱存檔。');
-  }
-  if (!isRecord(data) || ![1, 2, 3].includes(data.version) || !Array.isArray(data.habitats?.reef?.fish)) {
-    throw problem(400, 'invalid_save', '這個水族箱存檔的格式不受支援。');
-  }
-  return { revision, content: JSON.stringify(data), ackIds: [...new Set(ackIds)] };
+  return JSON.stringify([...new Set(ids)]);
 }
 
-async function writeSave(db, userId, body) {
-  const { revision, content, ackIds } = validateSave(body);
-  const writeId = randomId();
-  const update = db.prepare('UPDATE social_users SET revision = revision + 1, save_blob = ?, last_write_id = ? WHERE user_id = ? AND revision = ?')
-    .bind(content, writeId, userId, revision);
-  const statements = [update];
-  if (ackIds.length) {
-    // The unique write ID ties acknowledgement to the successful compare-and-swap in this batch.
-    statements.push(db.prepare(`
-      UPDATE social_deliveries SET acknowledged_at = ?1
-      WHERE receiver_id = ?2 AND acknowledged_at IS NULL
-        AND id IN (SELECT value FROM json_each(?3))
-        AND EXISTS (SELECT 1 FROM social_users WHERE user_id = ?2 AND last_write_id = ?4)`)
-      .bind(Date.now(), userId, JSON.stringify(ackIds), writeId));
-  }
-  const [saved] = await db.batch(statements);
-  if (!saved.meta.changes) throw problem(409, 'revision_conflict', '另一台裝置已更新雲端存檔，請先載入最新進度。');
-  return { revision: revision + 1 };
+async function claimAid(db, userId, device, ids) {
+  // Reserving and reading in one transaction gives a delivery to just one browser.
+  const [, claimed] = await db.batch([
+    db.prepare(`UPDATE social_deliveries SET claimant = ?
+      WHERE receiver_id = ? AND claimant IS NULL AND acknowledged_at IS NULL
+        AND id IN (SELECT value FROM json_each(?))`).bind(device, userId, ids),
+    db.prepare(`SELECT aid.id, aid.kind, aid.habitat_id AS habitatId, COALESCE(sender.public_name, '魚友') AS fromName
+      FROM social_deliveries AS aid JOIN social_users AS sender ON sender.user_id = aid.sender_id
+      WHERE aid.receiver_id = ? AND aid.claimant = ? AND aid.acknowledged_at IS NULL
+        AND aid.id IN (SELECT value FROM json_each(?))
+      ORDER BY aid.created_at, aid.id`).bind(userId, device, ids),
+  ]);
+  return { deliveries: claimed.results };
+}
+
+async function acknowledgeAid(db, userId, device, ids) {
+  await db.prepare(`UPDATE social_deliveries SET acknowledged_at = ?
+    WHERE receiver_id = ? AND claimant = ? AND acknowledged_at IS NULL
+      AND id IN (SELECT value FROM json_each(?))`).bind(Date.now(), userId, device, ids).run();
+  return { ok: true };
 }
 
 async function api(request, env, url, headers) {
@@ -310,38 +317,36 @@ async function api(request, env, url, headers) {
   if (origin && !headers.has('Access-Control-Allow-Origin')) {
     throw problem(403, 'origin_not_allowed', '請從《台灣水族箱》使用這個服務。');
   }
-  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
   const { pathname } = url;
   const visit = pathname.match(/^\/api\/visit\/([0-9a-f]{32})(\/aid)?$/u);
+  if (!accountRoutes.has(pathname) && !visit) throw problem(404, 'not_found', '找不到這項魚友功能。');
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
   const db = env.DB;
   if (request.method === 'GET' && visit && !visit[2]) {
     return json(await readVisit(db, visit[1]), 200, headers);
   }
 
-  const routes = ['/api/me', '/api/profile', '/api/save', '/api/session'];
-  if (!routes.includes(pathname) && !visit) throw problem(404, 'not_found', '找不到這項魚友功能。');
   const { userId, challenge } = await readSession(db, request);
   if (pathname === '/api/me' && request.method === 'GET') {
-    return json(await readMe(db, userId), 200, headers);
+    return json(await readMe(db, userId, readDevice(request)), 200, headers);
   }
   if (pathname === '/api/profile' && request.method === 'PUT') {
     const profile = publishedProfile(await readJson(request, 16 * 1024));
     await db.prepare('UPDATE social_users SET public_name = ?, public_snapshot = ? WHERE user_id = ?')
       .bind(profile.name, JSON.stringify(profile.snapshot), userId).run();
-    return json(await readMe(db, userId), 200, headers);
+    const account = await db.prepare('SELECT profile_id FROM social_users WHERE user_id = ?').bind(userId).first();
+    return json({ id: account.profile_id, profile }, 200, headers);
   }
   if (pathname === '/api/profile' && request.method === 'DELETE') {
     await db.prepare('UPDATE social_users SET public_name = NULL, public_snapshot = NULL WHERE user_id = ?')
       .bind(userId).run();
     return new Response(null, { status: 204, headers });
   }
-  if (pathname === '/api/save' && request.method === 'GET') {
-    const row = await db.prepare('SELECT revision, save_blob FROM social_users WHERE user_id = ?')
-      .bind(userId).first();
-    return json({ revision: Number(row.revision), save: row.save_blob }, 200, headers);
-  }
-  if (pathname === '/api/save' && request.method === 'PUT') {
-    return json(await writeSave(db, userId, await readJson(request, saveRequestLimit)), 200, headers);
+  if (request.method === 'POST' && (pathname === '/api/aid/claim' || pathname === '/api/aid/ack')) {
+    const device = readDevice(request);
+    const ids = readAidIds(await readJson(request));
+    const changeAid = pathname === '/api/aid/claim' ? claimAid : acknowledgeAid;
+    return json(await changeAid(db, userId, device, ids), 200, headers);
   }
   if (pathname === '/api/session' && request.method === 'DELETE') {
     await db.prepare('UPDATE social_sessions SET revoked_at = ? WHERE challenge = ? AND revoked_at IS NULL')
@@ -362,9 +367,10 @@ export default {
       if (url.pathname === '/connect') return await connect(request, env, url);
       if (url.pathname.startsWith('/api/')) return await api(request, env, url, headers);
       if (url.pathname === '/health' && request.method === 'GET') {
-        const initialized = await env.DB?.prepare(
-          "SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'social_users'",
-        ).first();
+        const initialized = await env.DB?.prepare(`SELECT 1
+          WHERE (SELECT count(*) FROM sqlite_schema WHERE type = 'table'
+            AND name IN ('social_users', 'social_sessions', 'social_deliveries')) = 3
+          AND EXISTS (SELECT 1 FROM pragma_table_info('social_deliveries') WHERE name = 'claimant')`).first();
         return json({ ok: Boolean(initialized) }, initialized ? 200 : 503, headers);
       }
       throw problem(404, 'not_found', '找不到這項魚友功能。');

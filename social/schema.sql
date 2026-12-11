@@ -3,9 +3,6 @@ CREATE TABLE IF NOT EXISTS social_users (
   profile_id TEXT NOT NULL UNIQUE CHECK (length(profile_id) = 32),
   public_name TEXT,
   public_snapshot TEXT,
-  revision INTEGER NOT NULL DEFAULT 0 CHECK (revision >= 0),
-  save_blob TEXT,
-  last_write_id TEXT,
   CHECK ((public_name IS NULL) = (public_snapshot IS NULL))
 );
 
@@ -25,6 +22,7 @@ CREATE TABLE IF NOT EXISTS social_deliveries (
   aid_day TEXT NOT NULL,
   created_at INTEGER NOT NULL,
   acknowledged_at INTEGER,
+  claimant TEXT CHECK (claimant IS NULL OR (length(claimant) = 32 AND claimant NOT GLOB '*[^0-9a-f]*')),
   CHECK (sender_id <> receiver_id),
   UNIQUE (sender_id, receiver_id, kind, aid_day)
 );

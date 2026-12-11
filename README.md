@@ -26,7 +26,7 @@ python3 -m http.server 8080
 
 ## 魚友服務
 
-`social/worker.mjs` 為獨立的 Sites Worker，`social/schema.sql` 為 D1 資料庫結構。正式環境依賴 Sites 管理的登入身分與 `DB` 綁定。公開魚缸透過參觀連結查閱，遊戲進度則放在帳號的私人備份中。代餵、送禮與雲端備份由同一服務處理，備份以版本條件更新。遊戲前端在 `social-client.js` 設定正式服務網址，未設定時可使用本機養魚和分享快照功能。
+`social/worker.mjs` 為獨立的 Sites Worker，`social/schema.sql` 為 D1 資料庫結構。正式環境依賴 Sites 管理的登入身分與 `DB` 綁定。服務只記錄玩家主動發佈的魚缸快照、登入連線和互助。領取互助後先寫入目前瀏覽器的存檔，再向服務確認，讓同一瀏覽器在斷線時能重試。養魚進度的搬移及還原使用本機 JSON 備份。遊戲前端在 `social-client.js` 設定正式服務網址。
 
 <details>
 <summary>目前使用的寫實棲地素材與生成提示</summary>

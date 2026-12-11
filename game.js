@@ -1,8 +1,8 @@
-import { collections, createGame, decorations, expeditions, habitats, holdingCapacity, keepsakes, nightObservation, nurseryDurationSeconds, nurseryShellCost, quests, species, weeklyExpedition } from './game-state.js?v=13';
+import { collections, createGame, decorations, expeditions, habitats, holdingCapacity, keepsakes, nightObservation, nurseryDurationSeconds, nurseryShellCost, quests, species, weeklyExpedition } from './game-state.js?v=14';
 import { createScene, drawDecorationPortrait, drawPortrait } from './fish-scene.js?v=11';
 import { createTankPickups } from './tank-pickups.js?v=10';
-import { downloadTankCard, readSnapshot, snapshotLink, tankSnapshot, validateSnapshot } from './tank-share.js?v=13';
-import { connectFriends, connectedDestination, disconnectFriends, hasSocialSession, publishedTankLink, socialEnabled, socialRequest } from './social-client.js?v=10';
+import { downloadTankCard, readSnapshot, snapshotLink, tankSnapshot, validateSnapshot } from './tank-share.js?v=14';
+import { connectFriends, connectedDestination, disconnectFriends, hasSocialSession, publishedTankLink, socialEnabled, socialRequest } from './social-client.js?v=11';
 import { downloadBackup, maxBackupBytes, readRollbackBackup, restoreLocalBackup } from './save-transfer.js?v=13';
 
 const game = createGame();
@@ -808,19 +808,19 @@ function renderVisit() {
 function renderFriends() {
   const status = friendError ? `<p class="dialog-empty" role="status">${escape(friendError)}</p>` : '';
   if (!hasSocialSession()) return `${status}
-    <p class="dialog-intro">連線後可以發佈參觀連結、拜訪魚友、幫忙餵魚與贈送彩貝，也能在不同裝置還原雲端進度。</p>
+    <p class="dialog-intro">連線後可以發佈魚缸、拜訪魚友、幫忙餵魚和送彩貝。遊戲進度仍保存在這個瀏覽器。</p>
     ${buttonMarkup('使用 ChatGPT 連線', 'social-connect', '', { disabled: friendLoading, symbol: 'heart' })}`;
   if (!friendAccount) return `${status}${friendLoading
     ? '<p class="dialog-empty" role="status">正在開啟魚友資料…</p>'
     : buttonMarkup('重試連線', 'social-refresh', '', { symbol: 'heart' })}`;
-  const { profile, id, deliveries, hasSave } = friendAccount;
+  const { profile, id, deliveries } = friendAccount;
   const feed = deliveries.filter(item => item.kind === 'feed').length;
   const shells = deliveries.filter(item => item.kind === 'shell').length;
   return `${status}<div class="friends-grid">
     <section class="dialog-card">
       <div class="dialog-card-body">
         <h3>我的拜訪連結</h3>
-        <p>發佈目前魚缸的配置和魚兒名字。知道連結的人就能參觀，可以隨時停止分享。</p>
+        <p>發佈當下的魚缸、魚兒名字和造景。知道連結的人就能參觀，你可以更新魚缸或停止分享。</p>
         <form class="social-profile-form" id="social-profile-form">
           <label for="social-name">魚友顯示名稱</label>
           <div class="fish-form-controls"><input class="fish-input" id="social-name" name="name" value="${escape(profile?.name ?? '')}" maxlength="24" placeholder="海邊的魚友" autocomplete="off" required>
@@ -839,21 +839,12 @@ function renderFriends() {
     <section class="dialog-card">
       <div class="dialog-card-body">
         <h3>魚友來訪</h3>
-        <p>待領 ${feed} 次代餵、${shells * 2} 枚彩貝。代餵會提升發佈魚缸的住民心情。</p>
-        <div class="dialog-card-foot">${buttonMarkup('領取並備份', 'social-claim', '', { disabled: friendLoading || !deliveries.length, symbol: 'gift' })}</div>
-      </div>
-    </section>
-    <section class="dialog-card">
-      <div class="dialog-card-body">
-        <h3>雲端存檔</h3>
-        <p>由你選擇何時備份。還原會取代此裝置的遊戲進度。${hasSave ? '已有雲端備份。' : '目前沒有雲端備份。'}</p>
-        <div class="dialog-card-foot">
-          ${buttonMarkup('備份目前進度', 'social-backup', '', { disabled: friendLoading, symbol: 'book' })}
-          ${buttonMarkup('還原雲端進度', 'social-restore', '', { disabled: friendLoading || !hasSave, quiet: true })}
-        </div>
+        <p>待領 ${feed} 次代餵、${shells * 2} 枚彩貝。代餵會提升對應魚缸的住民心情。</p>
+        <div class="dialog-card-foot">${buttonMarkup('領取互助', 'social-claim', '', { disabled: friendLoading || !deliveries.length, symbol: 'gift' })}</div>
       </div>
     </section>
   </div>
+  <p class="backup-help">互助會加入目前瀏覽器的進度。換裝置可使用<a href="./guide/#save">JSON 存檔轉移教學</a>。</p>
   <div class="field-actions">
     ${buttonMarkup('重新整理魚友資料', 'social-refresh', '', { disabled: friendLoading, quiet: true })}
     ${buttonMarkup('中斷此裝置連線', 'social-disconnect', '', { disabled: friendLoading, quiet: true })}
@@ -892,7 +883,7 @@ function renderSettings(state) {
     ${icon('info')}
   </div>
   <div class="settings-row">
-    <div><h3>遊戲進度</h3><p>進度保存在目前使用的瀏覽器。換裝置或清除網站資料前，可先下載存檔。</p></div>
+    <div><h3>遊戲進度</h3><p>進度只保存在目前使用的瀏覽器。換裝置或清除網站資料前，可先下載 JSON 存檔。</p></div>
     ${buttonMarkup('備份與還原', 'backups', '', { quiet: true, symbol: 'book' })}
   </div>`;
 }
@@ -1095,7 +1086,6 @@ async function runSocial(action, value) {
     }
     return;
   }
-  if (action === 'social-restore' && !window.confirm('要用雲端備份取代這個裝置的遊戲進度嗎？')) return;
   friendLoading = true;
   friendError = '';
   let showFeeding = false;
@@ -1124,34 +1114,10 @@ async function runSocial(action, value) {
       await socialRequest('/profile', { method: 'DELETE' });
       toast('已停止分享魚缸。');
       updateAccount = true;
-    } else if (action === 'social-restore') {
-      const { save } = await socialRequest('/save');
-      const result = game.restoreCloudSave(save);
-      if (!result.ok) throw new Error(result.message);
-      renderHud();
-      toast('已從雲端還原魚缸進度。');
-      updateAccount = true;
-    } else if (action === 'social-backup' || action === 'social-claim') {
-      const deliveries = action === 'social-claim' ? friendAccount.deliveries : [];
-      let save = game.exportSave();
-      let ackIds = [];
-      if (deliveries.length) {
-        // Prepare the gift on an isolated save. The live aquarium changes only after the server accepts the revision.
-        const candidate = createGame({ storage: null });
-        candidate.restoreCloudSave(save);
-        const result = candidate.claimFriendAid(deliveries);
-        if (!result.ok) throw new Error(result.message);
-        ackIds = result.appliedIds;
-        save = candidate.exportSave();
-      }
-      await socialRequest('/save', { method: 'PUT', body: { revision: friendAccount.revision, save, ackIds } });
-      if (deliveries.length) {
-        const delivery = game.claimFriendAid(deliveries);
-        renderHud();
-        toast(delivery.message);
-      } else {
-        toast('已備份目前的魚缸進度。');
-      }
+    } else if (action === 'social-claim') {
+      const receive = () => receiveFriendAid(friendAccount.deliveries);
+      if (navigator.locks?.request) await navigator.locks.request('tidelight-aquarium-friend-aid', receive);
+      else await receive();
       updateAccount = true;
     }
     if (updateAccount) friendAccount = await socialRequest('/me');
@@ -1164,6 +1130,25 @@ async function runSocial(action, value) {
     if (dialog.open && ['friends', 'visit'].includes(view.type)) renderDialog(true);
     if (showFeeding && view?.type === 'visit') visitingScene?.feed();
   }
+}
+
+async function receiveFriendAid(deliveries) {
+  const preview = game.previewFriendAid(deliveries);
+  if (!preview.ok) throw new Error(preview.message);
+  const claim = await socialRequest('/aid/claim', { method: 'POST', body: { ids: preview.appliedIds } });
+  if (!claim.deliveries?.length) {
+    toast('這批互助的領取狀態已更新。', 'notice');
+    return;
+  }
+  const result = game.claimFriendAid(claim.deliveries, { durable: true });
+  if (!result.ok) throw new Error(result.message);
+  renderHud();
+  try {
+    await socialRequest('/aid/ack', { method: 'POST', body: { ids: result.appliedIds } });
+  } catch {
+    throw new Error('互助已存到這個瀏覽器，回覆魚友服務時斷線。可用同一個瀏覽器重試確認。');
+  }
+  toast(result.message);
 }
 
 function announceLevel(previous, current) {

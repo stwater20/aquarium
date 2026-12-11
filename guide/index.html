@@ -103,7 +103,7 @@
           <li><a href="#tank-capacity">魚缸住滿怎麼辦？</a></li>
           <li><a href="#observations">每日與每週觀察</a></li>
           <li><a href="#decor">佈置魚缸</a></li>
-          <li><a href="#friends">分享魚缸</a></li>
+          <li><a href="#friends">分享魚缸與魚友互助</a></li>
           <li><a href="#save">備份、轉移與還原</a></li>
         </ul>
       </nav>
@@ -218,8 +218,19 @@
         </section>
 
         <section class="guide-section" id="friends" aria-labelledby="friends-heading">
-          <h2 id="friends-heading">下載照片與分享魚缸參觀連結</h2>
-          <p>打開<strong>「分享魚缸」</strong>，選<strong>「下載魚缸照片」</strong>，即可把目前魚缸的畫面存到裝置。要請朋友看魚缸時，按<strong>「複製參觀連結」</strong>。連結會開啟分享當下的魚缸快照。</p>
+          <h2 id="friends-heading">分享魚缸與魚友互助</h2>
+          <h3>下載照片或分享快照</h3>
+          <p>打開<strong>「分享魚缸」</strong>，按<strong>「下載魚缸照片」</strong>把畫面存到裝置。按<strong>「複製參觀連結」</strong>則會產生一個可瀏覽的快照，保存分享當下的魚兒與造景。</p>
+
+          <h3 id="live-friends">線上拜訪、代餵與送彩貝</h3>
+          <p>線上魚友目前在測試中。遊戲顯示<strong>「魚友」</strong>時，可使用 ChatGPT 連線開啟線上互助。照顧自己的魚兒、備份和還原進度都可直接在瀏覽器操作。</p>
+          <ol class="guide-steps">
+            <li>切到要發佈的魚缸，按<strong>「魚友」</strong>和<strong>「使用 ChatGPT 連線」</strong>。填寫<strong>「魚友顯示名稱」</strong>，按<strong>「發佈魚缸」</strong>，再用<strong>「複製拜訪連結」</strong>分享。</li>
+            <li>知道拜訪連結的人可參觀這次發佈的魚缸，看到顯示名稱、魚兒、名字和造景。要改成目前的魚缸配置，按<strong>「更新魚缸」</strong>。想結束公開參觀，按<strong>「停止分享」</strong>。</li>
+            <li>開啟魚友的拜訪連結後，可用<strong>「連線後幫餵與送禮」</strong>連線。接著選<strong>「幫忙餵魚」</strong>或<strong>「送 2 枚彩貝」</strong>。</li>
+            <li>魚缸主人在<strong>「魚友」</strong>的<strong>「魚友來訪」</strong>按<strong>「領取互助」</strong>。代餵會提升發佈的魚缸住民心情，彩貝會加入持有量。領取結果儲存在目前的瀏覽器。</li>
+          </ol>
+          <p>要把可繼續玩的進度轉到另一個瀏覽器，請使用<a href="#save">JSON 存檔備份與還原</a>。</p>
         </section>
 
         <section class="guide-section" id="save" aria-labelledby="save-heading">
@@ -240,14 +251,14 @@
           <ol class="guide-steps">
             <li>用目前有進度的瀏覽器打開<a href="../">遊戲頁</a>。點右上角<strong>「遊戲設定」</strong>，開啟<strong>「備份與還原」</strong>。</li>
             <li>按<strong>「下載存檔」</strong>，到瀏覽器的下載清單或電腦的下載資料夾找到 <code>.json</code> 檔案。</li>
-            <li>把檔案複製到新裝置。可以用 USB、自己的雲端資料夾或寄給自己的電子郵件傳送。</li>
+            <li>把檔案複製到新裝置，可以用 USB 或裝置的檔案分享功能。</li>
           </ol>
 
           <h3 id="backup-mobile">在手機下載與轉移存檔</h3>
           <ol class="guide-steps">
             <li>用目前有進度的手機瀏覽器打開遊戲，依序點<strong>「遊戲設定」</strong>、<strong>「備份與還原」</strong>、<strong>「下載存檔」</strong>。</li>
             <li>到手機的「檔案」管理程式或瀏覽器下載清單找到 JSON 檔案。如果畫面先開啟預覽，可用瀏覽器的下載或儲存選項存下這份檔案。</li>
-            <li>把這份檔案存到新手機的檔案資料夾，也可以用自己的雲端空間或電子郵件傳送。保留一份獨立備份。</li>
+            <li>用手機的檔案分享功能傳到新手機，再把 JSON 檔案存進新手機的「檔案」。另外留一份備份。</li>
           </ol>
 
           <h3 id="restore">在新裝置或瀏覽器匯入存檔</h3>
@@ -259,7 +270,7 @@
 
           <h3 id="rollback">復原到匯入前的進度</h3>
           <p>若匯入時選錯存檔，在同一瀏覽器的<strong>「備份與還原」</strong>按<strong>「復原到匯入前」</strong>，查看預覽後按<strong>「確認還原」</strong>。瀏覽器保留最近一次匯入前的進度，復原前也可以先下載目前存檔。</p>
-          <p>清除網站資料會一併移除該瀏覽器的本機存檔。無痕或私密瀏覽的資料通常會在該次瀏覽結束後清除。先把 JSON 檔案另存到裝置或雲端，之後可用這份檔案還原。</p>
+          <p>清除網站資料會一併移除該瀏覽器的本機存檔。無痕或私密瀏覽的資料通常會在該次瀏覽結束後清除。先把 JSON 檔案另存一份，之後可用這份檔案還原。</p>
           <p><a href="#friends">魚缸參觀連結</a>供朋友觀看分享當下的魚缸，跨裝置繼續玩的進度由 JSON 存檔還原。</p>
 
           <h3 id="offline-income">離線收益會累積多久？</h3>

@@ -653,6 +653,27 @@ function updateTime(model, timestamp) {
   model.updatedAt = timestamp;
 }
 
+function advanceModelTime(model, timestamp) {
+  const rolledBack = timestamp < model.updatedAt;
+  if (rolledBack) {
+    const difference = model.updatedAt - timestamp;
+    const shiftDeadline = value => Math.max(0, value - difference);
+    const tanks = Object.values(model.habitats);
+    for (const tank of tanks) {
+      tank.feedUntil = shiftDeadline(tank.feedUntil);
+      tank.cleanUntil = shiftDeadline(tank.cleanUntil);
+      if (tank.nursery) tank.nursery.readyAt = shiftDeadline(tank.nursery.readyAt);
+    }
+    for (const fish of [...model.holding, ...tanks.flatMap(tank => tank.fish)]) {
+      if (fish.adultAt) fish.adultAt = shiftDeadline(fish.adultAt);
+      if (fish.petUntil) fish.petUntil = shiftDeadline(fish.petUntil);
+    }
+    model.updatedAt = timestamp;
+  }
+  updateTime(model, timestamp);
+  return rolledBack;
+}
+
 function getQuestProgress(model, quest) {
   const tracker = quest.daily ? model.daily : model;
   let total = tracker.progress[quest.activity] ?? 0;
@@ -876,6 +897,44 @@ function spend(model, entry) {
   model.pearls -= entry.pearlPrice;
 }
 
+function canReadFriendAid(deliveries) {
+  return Array.isArray(deliveries) && deliveries.length <= MAX_FRIEND_AID_BATCH;
+}
+
+function friendAidFailure(message) {
+  return failure(message, { appliedIds: [], shells: 0, feeds: 0 });
+}
+
+function grantFriendAid(model, deliveries) {
+  const processed = new Set(model.friendAidIds);
+  const applied = new Set();
+  let shells = 0;
+  let feeds = 0;
+  for (const delivery of deliveries) {
+    if (!aidId(delivery?.id) || !['shell', 'feed'].includes(delivery.kind)) continue;
+    if (!processed.has(delivery.id)) {
+      if (delivery.kind === 'shell') {
+        if (model.shells > MAX_BALANCE - 2) continue;
+        model.shells += 2;
+        shells += 2;
+      } else {
+        const habitatId = delivery.habitatId ?? model.activeHabitat;
+        if (!habitatsById.has(habitatId) || !model.habitats[habitatId]?.fish.length) continue;
+        const target = model.habitats[habitatId];
+        target.happiness = Math.min(100, target.happiness + 4);
+        feeds += 1;
+      }
+      processed.add(delivery.id);
+    }
+    applied.add(delivery.id);
+  }
+  if (!applied.size) return friendAidFailure('目前沒有可接收的互助。');
+  model.friendAidIds = [...processed].slice(-MAX_FRIEND_AID_IDS);
+  return success(shells || feeds ? '已接收魚友的互助。' : '這批互助已接收。', {
+    appliedIds: [...applied], shells, feeds,
+  });
+}
+
 /**
  * Create a local aquarium. Read a detached UI snapshot from state after every
  * action and call tick periodically to accrue idle income and update timers.
@@ -950,23 +1009,17 @@ export function createGame({ storage = getStorage(), now = Date.now } = {}) {
       model = restoreSave(stored, timestamp) ?? model;
       knownSave = stored;
     }
-    if (timestamp < model.updatedAt) {
-      const difference = model.updatedAt - timestamp;
-      const shiftDeadline = value => Math.max(0, value - difference);
-      const tanks = Object.values(model.habitats);
-      for (const tank of tanks) {
-        tank.feedUntil = shiftDeadline(tank.feedUntil);
-        tank.cleanUntil = shiftDeadline(tank.cleanUntil);
-        if (tank.nursery) tank.nursery.readyAt = shiftDeadline(tank.nursery.readyAt);
-      }
-      for (const fish of [...model.holding, ...tanks.flatMap(tank => tank.fish)]) {
-        if (fish.adultAt) fish.adultAt = shiftDeadline(fish.adultAt);
-        if (fish.petUntil) fish.petUntil = shiftDeadline(fish.petUntil);
-      }
-      model.updatedAt = timestamp;
+    if (advanceModelTime(model, timestamp)) {
       lastSavedAt = timestamp;
     }
-    updateTime(model, timestamp);
+  }
+
+  function isolatedCurrentModel(at) {
+    const stored = read();
+    const latest = stored && stored !== knownSave ? restoreSave(stored, at) : null;
+    const candidate = latest ?? structuredClone(model);
+    advanceModelTime(candidate, at);
+    return candidate;
   }
 
   function act(handler) {
@@ -1007,49 +1060,19 @@ export function createGame({ storage = getStorage(), now = Date.now } = {}) {
       if (!applyBackup(backup.model, restoredAt)) return failure('無法寫入瀏覽器存檔，目前的水族箱沒有變更。');
       return success('已從備份還原水族箱。', { summary: backup.summary });
     },
-    restoreCloudSave(serialized) {
-      if (typeof serialized !== 'string' || serialized.length > MAX_SAVE_LENGTH) return failure('這個養魚存檔無法讀取。');
-      const restoredAt = now();
-      const restored = restoreSave(serialized, restoredAt);
-      if (!restored) return failure('這個養魚存檔無法讀取。');
-      model = restored;
-      timestamp = restoredAt;
-      updateTime(model, timestamp);
-      save();
-      return success('已載入雲端水族箱。');
+    previewFriendAid(deliveries) {
+      if (!canReadFriendAid(deliveries)) return friendAidFailure('互助紀錄無法讀取。');
+      return grantFriendAid(isolatedCurrentModel(now()), deliveries);
     },
-    claimFriendAid(deliveries) {
-      if (!Array.isArray(deliveries) || deliveries.length > MAX_FRIEND_AID_BATCH) {
-        return failure('互助紀錄無法讀取。', { appliedIds: [], shells: 0, feeds: 0 });
-      }
-      return act(() => {
-        const processed = new Set(model.friendAidIds);
-        const applied = new Set();
-        let shells = 0;
-        let feeds = 0;
-        for (const delivery of deliveries) {
-          if (!aidId(delivery?.id) || !['shell', 'feed'].includes(delivery.kind)) continue;
-          if (!processed.has(delivery.id)) {
-            if (delivery.kind === 'shell') {
-              if (model.shells > MAX_BALANCE - 2) continue;
-              model.shells += 2;
-              shells += 2;
-            } else {
-              const habitatId = delivery.habitatId ?? model.activeHabitat;
-              if (!habitatsById.has(habitatId) || !model.habitats[habitatId]?.fish.length) continue;
-              const target = model.habitats[habitatId];
-              target.happiness = Math.min(100, target.happiness + 4);
-              feeds += 1;
-            }
-            processed.add(delivery.id);
-          }
-          applied.add(delivery.id);
-        }
-        model.friendAidIds = [...processed].slice(-MAX_FRIEND_AID_IDS);
-        const details = { appliedIds: [...applied], shells, feeds };
-        if (!applied.size) return failure('目前沒有可接收的互助。', details);
-        return success(shells || feeds ? '已接收好友的互助。' : '這批互助已接收。', details);
-      });
+    claimFriendAid(deliveries, options) {
+      if (!canReadFriendAid(deliveries)) return friendAidFailure('互助紀錄無法讀取。');
+      if (options?.durable !== true) return act(() => grantFriendAid(model, deliveries));
+      const at = now();
+      const candidate = isolatedCurrentModel(at);
+      const result = grantFriendAid(candidate, deliveries);
+      if (!result.ok) return result;
+      if (!applyBackup(candidate, at)) return friendAidFailure('這個瀏覽器無法儲存互助，請稍後再領取。');
+      return result;
     },
     feed() {
       return act(tank => {
