@@ -21,6 +21,9 @@ const slotLabels = { left: '左側', center: '中央', right: '右側' };
 const dailyQuests = quests.filter((quest) => quest.daily).slice(0, 3);
 const rarityTypes = { 常見: 'common', 稀有: 'rare', 珍奇: 'epic' };
 const stage = byId('tank-stage');
+const starterPath = byId('starter-path');
+const starterNext = byId('starter-next');
+const starterPreference = 'tidelight-starter-guide-dismissed';
 const emptyTank = document.createElement('div');
 emptyTank.className = 'tank-empty';
 emptyTank.innerHTML = `<p>這座魚缸還沒有住民</p><div class="empty-tank-actions">
@@ -107,6 +110,18 @@ let pendingBackup = null;
 let backupFeedback = null;
 let backupReadId = 0;
 let backupBusy = false;
+let starterDismissed = false;
+try {
+  starterDismissed = localStorage.getItem(starterPreference) === 'yes';
+} catch {
+  // A storage restriction should not prevent the aquarium from starting.
+}
+
+const starterSteps = {
+  feed: ['餵魚一口點心', '撒下飼料，看看魚兒游過來用餐。', '餵食'],
+  pet: ['和魚兒打聲招呼', '點魚就能和牠玩，第一次互動會留下魚種信物。', '逗一尾魚'],
+  pickup: ['撿起第一件信物', '點一下魚缸裡的信物，就能收入收藏。', '找出信物'],
+};
 
 function playSound(kind) {
   if (!game.state.sound) return;
@@ -310,6 +325,48 @@ function renderHud(state = game.state) {
   tankHint.hidden = Boolean(selected);
   if (selected) inspectFish.setAttribute('aria-label', `查看${selected.nickname || speciesById.get(selected.speciesId).name}的魚兒資料`);
   tankPickups.sync(state);
+  renderStarterPath(state, tank);
+}
+
+function renderStarterPath(state, tank) {
+  const show = !starterDismissed && state.activeHabitat === 'reef'
+    && state.level <= 2 && tank.fish.length > 0 && state.discoveredKeepsakeIds.length === 0;
+  starterPath.hidden = !show;
+  if (!show) return;
+  const step = tank.fish.some(fish => fish.keepsakeReady) ? 'pickup'
+    : state.questProgress['first-feed'].complete ? 'pet' : 'feed';
+  if (starterPath.dataset.step === step) return;
+  starterPath.dataset.step = step;
+  const [title, detail, button] = starterSteps[step];
+  setText('starter-title', title);
+  setText('starter-detail', detail);
+  setText('starter-next', button);
+}
+
+function useStarterStep() {
+  const step = starterPath.dataset.step;
+  if (step === 'feed') applyAction('feed');
+  else if (step === 'pet') {
+    const state = game.state;
+    const fish = state.habitats[state.activeHabitat].fish.find(resident => resident.petCooldownSeconds === 0);
+    if (fish) petResident(fish.uid);
+    else toast('魚兒還在玩，稍等一下再逗魚。', 'notice');
+  } else if (step === 'pickup') {
+    const pickup = byId('tank-pickups').querySelector('[data-kind="keepsake"]');
+    if (pickup) pickup.focus();
+    else toast('魚兒的信物正在掉進缸裡。', 'notice');
+  }
+}
+
+function dismissStarterPath() {
+  starterDismissed = true;
+  try {
+    localStorage.setItem(starterPreference, 'yes');
+  } catch {
+    // Leave this visit's dismissal in memory.
+  }
+  renderHud();
+  byId('feed-button').focus({ preventScroll: true });
 }
 
 function blockedPurchase(entry, state) {
@@ -1308,6 +1365,8 @@ document.addEventListener('click', (event) => {
   const { action, id } = button.dataset;
 
   if (action === 'close-dialog') dialog.close();
+  else if (action === 'starter-next' && !starterPath.hidden) useStarterStep();
+  else if (action === 'starter-skip') dismissStarterPath();
   else if (action === 'inspect-fish') showResident(selectedFishId);
   else if (action === 'resident-details') showResident(id);
   else if (action === 'manage-fish') openDialog('manage-fish', '', id);

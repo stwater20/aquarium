@@ -26,7 +26,7 @@
   <meta name="twitter:image:alt" content="台灣水族箱・潮汐小境，小琉球裙礁與三種 Q 版海魚">
   <link rel="icon" href="./assets/tidelight.png" type="image/png">
   <link rel="preload" href="./assets/reef.webp" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="./style.css?v=13">
+  <link rel="stylesheet" href="./style.css?v=14">
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -57,7 +57,7 @@
       ]
     }
   </script>
-  <script type="module" src="./game.js?v=16"></script>
+  <script type="module" src="./game.js?v=17"></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -135,6 +135,17 @@
 
     <div class="game-layout">
       <div class="tank-column">
+        <section class="starter-path" id="starter-path" aria-labelledby="starter-title" hidden>
+          <span class="starter-symbol" aria-hidden="true"><svg class="icon"><use href="#icon-shell"/></svg></span>
+          <div class="starter-copy" aria-live="polite">
+            <h3 id="starter-title"></h3>
+            <p id="starter-detail"></p>
+          </div>
+          <div class="starter-controls">
+            <button type="button" class="button button-primary" id="starter-next" data-action="starter-next"></button>
+            <button type="button" class="button button-quiet starter-skip" data-action="starter-skip" aria-label="略過新手引導">略過</button>
+          </div>
+        </section>
         <section class="tank-stage" id="tank-stage" data-habitat="reef" aria-label="水族箱">
           <div class="tank-backdrop" aria-hidden="true"></div>
           <canvas id="tank-canvas" aria-label="游動的魚群，點魚就能逗魚。也可透過住民按鈕選擇魚兒。"></canvas>
