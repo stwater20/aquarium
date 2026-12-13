@@ -743,6 +743,15 @@ button:disabled { cursor: default; opacity: .55; }
 .habitat-group .dialog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .habitat-group .dialog-card-heading h4 { margin: 0; font-size: 1.03rem; }
 .habitat-thumbnail img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; }
+.fish-list-tools { display: grid; gap: .45rem; margin-bottom: 1rem; }
+.fish-list-tools label { font-size: .9rem; font-weight: 750; }
+.fish-list-tools .fish-input { display: block; width: 100%; min-height: 44px; }
+.fish-list-filter, .fish-list-filter [role="group"] { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.fish-list-filter { justify-content: space-between; }
+.fish-list-filter .button { min-height: 44px; padding-inline: .66rem; font-size: .82rem; }
+.fish-list-filter p { margin: 0; color: var(--muted); font-size: .82rem; }
+.fish-catalog-grid { grid-template-columns: repeat(auto-fill, minmax(min(212px, 100%), 1fr)); }
+.fish-alias { color: var(--muted); font-size: .76rem; }
 
 @media (max-width: 525px) {
   .habitat-group .dialog-grid { grid-template-columns: minmax(0, 1fr); }

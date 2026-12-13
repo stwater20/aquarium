@@ -27,6 +27,14 @@ const habitatFilters = [
   ['open', '已解鎖'],
   ['locked', '待探索'],
 ];
+const fishFilters = {
+  shop: [['all', '全部魚種'], ['buyable', '可購入']],
+  compendium: [['all', '全部魚種'], ['logged', '已登錄'], ['missing', '待發現']],
+};
+const normalizeFishQuery = value => value.normalize('NFKC').trim().toLowerCase().replace(/\s+/g, ' ');
+const fishSearchNames = new Map(species.map(entry => [
+  entry.id, [entry.name, entry.alias, entry.scientificName].filter(Boolean).map(normalizeFishQuery),
+]));
 const keepsakesById = new Map(keepsakes.map((entry) => [entry.id, entry]));
 const slotLabels = { left: '左側', center: '中央', right: '右側' };
 const dailyQuests = quests.filter((quest) => quest.daily).slice(0, 3);
@@ -227,11 +235,11 @@ function portraitMarkup(id, discovered = true) {
   return `<div class="dialog-card-art${discovered ? '' : ' is-undiscovered'}" data-species="${id}"><canvas width="256" height="148" data-portrait="${id}" aria-hidden="true"></canvas></div>`;
 }
 
-function drawPortraits() {
-  for (const canvas of dialogContent.querySelectorAll('[data-portrait]')) {
+function drawPortraits(container = dialogContent) {
+  for (const canvas of container.querySelectorAll('[data-portrait]')) {
     drawPortrait(canvas, canvas.dataset.portrait);
   }
-  for (const canvas of dialogContent.querySelectorAll('[data-decoration-portrait]')) {
+  for (const canvas of container.querySelectorAll('[data-decoration-portrait]')) {
     drawDecorationPortrait(canvas, canvas.dataset.decorationPortrait);
   }
 }
@@ -419,7 +427,7 @@ function fishCard(entry, state, shop) {
   return `<article class="dialog-card" data-species="${entry.id}">
     ${portraitMarkup(entry.id, shop || discovered)}
     <div class="dialog-card-body">
-      <div class="dialog-card-heading"><h3>${label}</h3>${rarityBadge(entry)}</div>
+      <div class="dialog-card-heading"><div><h3>${label}</h3>${(shop || discovered) && entry.alias ? `<small class="fish-alias">${entry.alias}</small>` : ''}</div>${rarityBadge(entry)}</div>
       <p>${description}</p>
       ${shop || discovered ? `<div class="dialog-card-meta">${icon('coin')} ${amount(entry.rate)} 貝幣 / 小時</div>` : ''}
       <div class="dialog-card-foot">
@@ -431,6 +439,44 @@ function fishCard(entry, state, shop) {
   </article>`;
 }
 
+function matchingFish(state, shop) {
+  const query = normalizeFishQuery(view.fishQuery ?? '');
+  const discovered = new Set(state.discoveredSpeciesIds);
+  const available = availableSlots(state, state.activeHabitat) > 0;
+  return species.filter(entry => {
+    const logged = discovered.has(entry.id);
+    if (view.fishFilter === 'buyable' && (!available || blockedPurchase(entry, state))) return false;
+    if (view.fishFilter === 'logged' && !logged) return false;
+    if (view.fishFilter === 'missing' && logged) return false;
+    return !query || ((shop || logged) && fishSearchNames.get(entry.id).some(name => name.includes(query)));
+  });
+}
+
+function fishListCards(entries, state, shop) {
+  if (!entries.length) {
+    let message = '這個分類目前沒有魚種。';
+    if (view.fishQuery?.trim()) {
+      message = view.fishFilter === 'missing' ? '魚種登錄後，即可依名稱搜尋。' : '找不到相符的魚種。';
+    } else if (view.fishFilter === 'buyable') {
+      message = '目前沒有符合購買條件的魚種。';
+    }
+    return `<p class="dialog-empty">${message}</p>`;
+  }
+  return `<div class="dialog-grid fish-catalog-grid">${entries.map(entry => fishCard(entry, state, shop)).join('')}</div>`;
+}
+
+function updateFishResults() {
+  const state = game.state;
+  const shop = view.type === 'shop';
+  const entries = matchingFish(state, shop);
+  const results = byId('fish-results');
+  const count = byId('fish-results-count');
+  const label = `顯示 ${entries.length} 種`;
+  if (count.textContent !== label) count.textContent = label;
+  results.innerHTML = fishListCards(entries, state, shop);
+  drawPortraits(results);
+}
+
 function renderFishList(state, shop) {
   const tank = state.habitats[state.activeHabitat];
   const habitat = habitatsById.get(state.activeHabitat);
@@ -438,9 +484,21 @@ function renderFishList(state, shop) {
     ? `${habitat.name} · 魚群 ${tank.fish.length} / ${habitat.capacity}`
     : `已登錄 ${state.discoveredSpeciesIds.length} / ${species.length} 種台灣海魚`;
 
+  const filter = view.fishFilter ?? 'all';
+  const entries = matchingFish(state, shop);
   return `<p class="dialog-intro">${caption}</p>
     ${shop && !availableSlots(state, habitat.id) ? capacityNotice(state) : ''}
-    <div class="dialog-grid">${species.map((entry) => fishCard(entry, state, shop)).join('')}</div>`;
+    <div class="fish-list-tools">
+      <label for="fish-search">搜尋${shop ? '魚種' : '已登錄魚種'}</label>
+      <input class="fish-input" id="fish-search" type="search" value="${escape(view.fishQuery ?? '')}" placeholder="魚名、俗名或學名" maxlength="64" autocomplete="off">
+      <div class="fish-list-filter">
+        <div role="group" aria-label="魚種篩選">
+          ${fishFilters[view.type].map(([id, label]) => buttonMarkup(label, 'filter-fish', id, { pressed: id === filter, quiet: id !== filter })).join('')}
+        </div>
+        <p id="fish-results-count" role="status">顯示 ${entries.length} 種</p>
+      </div>
+    </div>
+    <div id="fish-results">${fishListCards(entries, state, shop)}</div>`;
 }
 
 function renderFish(entry, state, uid) {
@@ -465,7 +523,8 @@ function renderFish(entry, state, uid) {
     </form>
   </section>` : '';
 
-  return `<article class="dialog-card dialog-fish-detail" data-species="${entry.id}">
+  return `${view.returnView ? `<p class="dialog-intro">${buttonMarkup('返回圖鑑', 'back-to-fish-list', '', { quiet: true, symbol: 'book' })}</p>` : ''}
+  <article class="dialog-card dialog-fish-detail" data-species="${entry.id}">
     ${portraitMarkup(entry.id)}
     <div class="dialog-card-body">
       <div class="dialog-card-heading"><i class="species-latin" lang="la">${entry.scientificName}</i>${selected?.juvenile ? '<span class="dialog-badge">幼魚</span>' : rarityBadge(entry)}</div>
@@ -484,7 +543,7 @@ function renderFish(entry, state, uid) {
           <a class="species-source" href="./fish/${entry.id}/">${entry.name}介紹</a>
           <a class="species-source" href="${entry.sourceUrl}" target="_blank" rel="noopener">臺灣魚類資料庫</a>
         </div>
-        ${buttonMarkup('魚類圖鑑', 'compendium', '', { quiet: true, symbol: 'book' })}
+        ${view.returnView ? '' : buttonMarkup('魚類圖鑑', 'compendium', '', { quiet: true, symbol: 'book' })}
         ${selected ? buttonMarkup('管理這尾魚', 'manage-fish', selected.uid, { quiet: true, symbol: 'fish' }) : ''}
       </div>
     </div>
@@ -1137,13 +1196,15 @@ function renderDialog(preservePosition = false) {
   }
   dialogContent.scrollTop = scroll;
 
-  if (active && preservePosition) {
+  if (preservePosition && active?.id === 'fish-search') {
+    byId('fish-search')?.focus({ preventScroll: true });
+  } else if (active && preservePosition) {
     const matching = [...dialogContent.querySelectorAll('[data-action]:enabled')].find((button) => button.dataset.action === savedAction && button.dataset.id === savedId);
     (matching || dialog.querySelector('[data-action="close-dialog"]'))?.focus({ preventScroll: true });
   }
 }
 
-function openDialog(type, id, uid) {
+function openDialog(type, id, uid, returnView) {
   if (type === 'fish' && !speciesById.has(id)) return;
   const alreadyOpen = dialog.open;
   if (!alreadyOpen) dialogTrigger = document.activeElement;
@@ -1151,7 +1212,7 @@ function openDialog(type, id, uid) {
     pendingBackup = null;
     backupFeedback = null;
   }
-  view = { type, id, uid };
+  view = { type, id, uid, returnView };
   renderDialog();
   if (!alreadyOpen) dialog.showModal();
   dialog.querySelector('[data-action="close-dialog"]')?.focus({ preventScroll: true });
@@ -1397,6 +1458,16 @@ document.addEventListener('click', (event) => {
     view.habitatFilter = id;
     renderDialog(true);
   }
+  else if (action === 'filter-fish' && view && fishFilters[view.type]?.some(([filter]) => filter === id)) {
+    view.fishFilter = id;
+    for (const filter of dialogContent.querySelectorAll('[data-action="filter-fish"]')) {
+      const selected = filter === button;
+      filter.setAttribute('aria-pressed', String(selected));
+      filter.classList.toggle('button-primary', selected);
+      filter.classList.toggle('button-quiet', !selected);
+    }
+    updateFishResults();
+  }
   else if (action === 'starter-next' && !starterPath.hidden) useStarterStep();
   else if (action === 'starter-skip') dismissStarterPath();
   else if (action === 'inspect-fish') showResident(selectedFishId);
@@ -1410,12 +1481,27 @@ document.addEventListener('click', (event) => {
   else if (action === 'pet-fish') petResident(id);
   else if (action === 'copy-tank' || action === 'download-tank') shareTank(action);
   else if (action === 'visit-preview-feed') visitingScene?.feed();
-  else if (action === 'fish-details') openDialog('fish', id);
+  else if (action === 'fish-details') openDialog('fish', id, undefined, view?.type === 'compendium' ? view : undefined);
+  else if (action === 'back-to-fish-list' && view?.returnView) {
+    const id = view.id;
+    view = view.returnView;
+    renderDialog();
+    dialogContent.querySelector(`[data-action="fish-details"][data-id="${id}"]`)?.focus();
+  }
   else if (['download-backup', 'restore-backup', 'cancel-backup', 'undo-backup'].includes(action)) handleBackupAction(action);
   else if (action.startsWith('social-')) runSocial(action, id);
   else if (Object.hasOwn(modalLabels, action)) openDialog(action);
   else applyAction(action, id);
 });
+
+function searchFish(event) {
+  if (event.target.id !== 'fish-search' || event.isComposing || view.fishQuery === event.target.value) return;
+  view.fishQuery = event.target.value;
+  updateFishResults();
+}
+
+dialogContent.addEventListener('input', searchFish);
+dialogContent.addEventListener('compositionend', searchFish);
 
 dialogContent.addEventListener('change', (event) => {
   if (event.target.id === 'backup-file') previewBackupFile(event.target.files?.[0]);

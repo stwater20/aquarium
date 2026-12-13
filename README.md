@@ -24,6 +24,8 @@ python3 -m http.server 8080
 
 魚種與棲地的獨立介紹頁直接使用 `game-state.js` 的名稱、數值與分布資料。編輯內容後以 Node.js 22 以上執行 `node scripts/build-field-guide.mjs`，更新靜態頁面與 `sitemap.xml`。
 
+執行 `node --test` 可驗證棲地解鎖、魚兒收藏、備份還原與圖鑑連結。
+
 ## 魚友服務
 
 `social/worker.mjs` 為獨立的 Sites Worker，`social/schema.sql` 為 D1 資料庫結構。正式環境依賴 Sites 管理的登入身分與 `DB` 綁定。服務只記錄玩家主動發佈的魚缸快照、登入連線和互助。領取互助後先寫入目前瀏覽器的存檔，再向服務確認，讓同一瀏覽器在斷線時能重試。養魚進度的搬移及還原使用本機 JSON 備份。遊戲前端在 `social-client.js` 設定正式服務網址。
