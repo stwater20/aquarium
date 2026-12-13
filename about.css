@@ -317,36 +317,33 @@ h2 {
 
 .habitat-gallery {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(.65rem, 1.35vw, 1rem);
 }
 
 .habitat-feature {
-  position: relative;
-  display: grid;
-  min-height: clamp(12.7rem, 15.3vw, 16rem);
-  align-items: end;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
-  isolation: isolate;
   border: 1px solid var(--glass-edge);
   border-radius: 1.45rem;
-  background: #438ba6;
+  background: var(--glass-fill);
   box-shadow: var(--raised);
 }
 
 .habitat-feature img {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
   display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
+  aspect-ratio: 5 / 3;
   object-fit: cover;
-  object-position: center 46%;
+  object-position: center 68%;
 }
 
 .habitat-feature-copy {
-  margin: .44rem;
+  position: relative;
+  flex: 1;
+  margin: -.72rem .44rem .44rem;
   padding: .72rem .8rem;
   border: 1px solid var(--glass-edge);
   border-radius: 1.05rem;
@@ -358,6 +355,7 @@ h2 {
 
 .habitat-feature h3 { margin: 0; color: var(--ink); font-size: clamp(1.1rem, 1.7vw, 1.45rem); font-weight: 830; line-height: 1.26; }
 .habitat-feature p { margin: .24rem 0 0; color: var(--muted); font-size: .875rem; line-height: 1.45; }
+.habitat-feature .habitat-region { margin-top: .42rem; font-weight: 650; }
 .habitat-feature h3 a, .species-entry h3 a { color: var(--ink); text-decoration-line: underline; text-decoration-color: #3979868a; text-underline-offset: .2em; }
 .habitat-feature h3 a:hover, .species-entry h3 a:hover { color: #155d63; text-decoration-color: currentColor; }
 .section-note { margin: .9rem 0 0; color: var(--muted); font-size: .875rem; }
@@ -430,9 +428,7 @@ h2 {
 .intro-footer-inner { min-height: 6.3rem; color: var(--muted); }
 
 @media (max-width: 64rem) {
-  .habitat-gallery { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .habitat-feature { grid-column: span 2; }
-  .habitat-feature:nth-last-child(-n+2) { grid-column: span 3; }
+  .habitat-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 49rem) {
@@ -463,18 +459,17 @@ h2 {
   .hero-description { max-width: 23rem; margin-block: 1rem; }
   .play-section, .faq-section { grid-template-columns: 1fr; }
   .habitat-gallery { grid-template-columns: 1fr; }
-  .habitat-feature, .habitat-feature:nth-last-child(-n+2) { grid-column: auto; min-height: clamp(12rem, 53vw, 17rem); }
   .habitat-feature h3 { font-size: 1.35rem; }
   .species-entry { grid-template-columns: minmax(5.1rem, 30%) minmax(0, 1fr); }
   .intro-footer-inner { min-height: 5.5rem; font-size: .875rem; }
 }
 
 @media (max-width: 22rem) {
-  .intro-nav > a[href="#play"] { display: none; }
   .intro-brand img { width: 1.75rem; height: 1.75rem; }
   .intro-nav { gap: .35rem; }
   .intro-nav > a { font-size: .78rem; }
   .nav-play { padding-inline: .39rem; }
+  .catalog-nav { min-width: 0; flex-wrap: wrap; justify-content: flex-end; gap: .1rem .42rem; padding-block: .3rem; }
   .hero-copy { padding: .98rem; }
   .hero-actions { gap: .6rem; }
   .hero-actions .intro-button { min-height: 2.75rem; padding-inline: .88rem; }

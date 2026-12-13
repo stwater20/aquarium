@@ -1,7 +1,7 @@
-import { collections, createGame, decorations, expeditions, habitats, holdingCapacity, keepsakes, nightObservation, nurseryDurationSeconds, nurseryShellCost, quests, species, weeklyExpedition } from './game-state.js?v=14';
-import { createScene, drawDecorationPortrait, drawPortrait } from './fish-scene.js?v=11';
-import { createTankPickups } from './tank-pickups.js?v=10';
-import { downloadTankCard, readSnapshot, snapshotLink, tankSnapshot, validateSnapshot } from './tank-share.js?v=14';
+import { collections, createGame, decorations, expeditions, habitats, holdingCapacity, keepsakes, nightObservation, nurseryDurationSeconds, nurseryShellCost, quests, species, weeklyExpedition } from './game-state.js?v=15';
+import { createScene, drawDecorationPortrait, drawPortrait } from './fish-scene.js?v=12';
+import { createTankPickups } from './tank-pickups.js?v=11';
+import { downloadTankCard, readSnapshot, snapshotLink, tankSnapshot, validateSnapshot } from './tank-share.js?v=15';
 import { connectFriends, connectedDestination, disconnectFriends, hasSocialSession, publishedTankLink, socialEnabled, socialRequest } from './social-client.js?v=11';
 import { downloadBackup, maxBackupBytes, readRollbackBackup, restoreLocalBackup } from './save-transfer.js?v=13';
 
@@ -16,6 +16,17 @@ const escape = (value) => String(value).replace(/[&<>"']/g, char => ({
 })[char]);
 const speciesById = new Map(species.map((entry) => [entry.id, entry]));
 const habitatsById = new Map(habitats.map((entry) => [entry.id, entry]));
+const habitatGroups = [
+  ['南部與近海離島', ['reef', 'liuqiu']],
+  ['東部太平洋', ['shitiping', 'grotto']],
+  ['西部與台灣海峽', ['taijiang', 'moon']],
+  ['東北海岸與馬祖', ['northeast', 'matsu']],
+];
+const habitatFilters = [
+  ['all', '全部棲地'],
+  ['open', '已解鎖'],
+  ['locked', '待探索'],
+];
 const keepsakesById = new Map(keepsakes.map((entry) => [entry.id, entry]));
 const slotLabels = { left: '左側', center: '中央', right: '右側' };
 const dailyQuests = quests.filter((quest) => quest.daily).slice(0, 3);
@@ -679,28 +690,45 @@ function refreshNursery(state) {
   }
 }
 
-function renderHabitats(state) {
-  const cards = habitats.map((habitat) => {
-    const unlocked = state.availableHabitatIds.includes(habitat.id);
-    const active = state.activeHabitat === habitat.id;
-    const reason = unlocked ? '' : blockedPurchase(habitat, state);
-    let control = buttonMarkup(reason || '解鎖', 'unlock-habitat', habitat.id, { disabled: Boolean(reason) });
-    if (active) control = buttonMarkup('目前魚缸', 'switch-habitat', habitat.id, { quiet: true, disabled: true });
-    else if (unlocked) control = buttonMarkup('前往', 'switch-habitat', habitat.id);
+function habitatThumbnail(id) {
+  return `<div class="dialog-card-art habitat-thumbnail">
+    <img alt="" src="./assets/${id}.webp" width="1536" height="1024" loading="lazy" decoding="async">
+  </div>`;
+}
 
-    return `<article class="dialog-card" data-habitat="${habitat.id}">
-      <div class="dialog-card-art dialog-habitat-art" data-habitat="${habitat.id}" aria-hidden="true">${icon('compass')}</div>
+function habitatCard(habitat, state, unlocked) {
+  const active = state.activeHabitat === habitat.id;
+  const reason = unlocked ? '' : blockedPurchase(habitat, state);
+  let control = buttonMarkup(reason || '解鎖', 'unlock-habitat', habitat.id, { disabled: Boolean(reason) });
+  if (active) control = buttonMarkup('目前魚缸', 'switch-habitat', habitat.id, { quiet: true, disabled: true });
+  else if (unlocked) control = buttonMarkup('前往', 'switch-habitat', habitat.id);
+  return `<article class="dialog-card" data-habitat="${habitat.id}">
+      ${habitatThumbnail(habitat.id)}
       <div class="dialog-card-body">
-        <div class="dialog-card-heading"><h3>${habitat.name}</h3>${active ? '<span class="dialog-badge">所在位置</span>' : ''}</div>
+        <div class="dialog-card-heading"><h4>${habitat.name}</h4>${active ? '<span class="dialog-badge">所在位置</span>' : ''}</div>
         <p>${habitat.description}</p>
         <div class="dialog-card-meta">${icon('fish')} 可容納 ${habitat.capacity} 隻</div>
         <a class="species-source habitat-detail-link" href="./habitats/${habitat.id}/" aria-label="${habitat.name}棲地介紹">棲地介紹</a>
         <div class="dialog-card-foot"><div class="dialog-cost">${unlocked ? '' : costMarkup(habitat)}</div>${control}</div>
       </div>
     </article>`;
-  });
+}
 
-  return `<div class="dialog-grid">${cards.join('')}</div>`;
+function renderHabitats(state) {
+  const unlocked = new Set(state.availableHabitatIds);
+  const filter = view.habitatFilter ?? 'all';
+  const visible = id => filter === 'all' || unlocked.has(id) === (filter === 'open');
+  const sections = habitatGroups.map(([title, ids]) => {
+    const cards = ids.filter(visible).map(id => habitatCard(habitatsById.get(id), state, unlocked.has(id)));
+    return cards.length ? `<section class="dialog-section habitat-group"><h3>${title}</h3><div class="dialog-grid">${cards.join('')}</div></section>` : '';
+  }).join('');
+  return `<div class="habitat-filter-bar">
+      <p>已解鎖 <strong>${unlocked.size} / ${habitats.length}</strong> 座棲地</p>
+      <nav aria-label="棲地篩選">
+        ${habitatFilters.map(([id, label]) => buttonMarkup(label, 'filter-habitats', id, { pressed: id === filter, quiet: id !== filter })).join('')}
+      </nav>
+    </div>
+    ${sections || '<p class="dialog-empty">八座棲地都已解鎖。</p>'}`;
 }
 
 function renderDecorations(state) {
@@ -791,7 +819,7 @@ function renderObservations(state) {
     if (!unlocked) action = buttonMarkup('查看棲地', 'habitats', '', { quiet: true, symbol: 'compass' });
     else if (!inHabitat && !progress.complete) action = buttonMarkup('前往魚缸', 'switch-habitat', entry.habitatId, { quiet: true, symbol: 'compass' });
     return `<article class="dialog-card">
-      <div class="dialog-card-art dialog-habitat-art" data-habitat="${habitat.id}" aria-hidden="true"></div>
+      ${habitatThumbnail(habitat.id)}
       <div class="dialog-card-body">
         <div class="dialog-card-heading"><h3>${entry.name}</h3>${unlocked ? '' : '<span class="dialog-badge">尚未解鎖</span>'}</div>
         <p>${habitat.name}</p><ul class="objectives">${objectives}</ul>
@@ -1365,6 +1393,10 @@ document.addEventListener('click', (event) => {
   const { action, id } = button.dataset;
 
   if (action === 'close-dialog') dialog.close();
+  else if (action === 'filter-habitats' && view?.type === 'habitats' && habitatFilters.some(([filter]) => filter === id)) {
+    view.habitatFilter = id;
+    renderDialog(true);
+  }
   else if (action === 'starter-next' && !starterPath.hidden) useStarterStep();
   else if (action === 'starter-skip') dismissStarterPath();
   else if (action === 'inspect-fish') showResident(selectedFishId);

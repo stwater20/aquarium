@@ -1,4 +1,4 @@
-import { collections, expeditions, keepsakes, nightObservation, weeklyExpedition } from './aquarium-activities.js?v=11';
+import { collections, expeditions, keepsakes, nightObservation, weeklyExpedition } from './aquarium-activities.js?v=15';
 
 export { collections, expeditions, keepsakes, nightObservation, weeklyExpedition };
 
@@ -88,6 +88,48 @@ export const species = [
     sourceUrl: 'https://fishdb.sinica.edu.tw/chi/species.php?id=382693',
     rarity: '珍奇', price: 2100, pearlPrice: 8, level: 7, rate: 980,
   },
+  {
+    id: 'milkfish', name: '虱目魚', alias: '安平魚', scientificName: 'Chanos chanos',
+    description: '細長的魚身泛著銀光，深叉尾鰭推動魚群穿過淺水。幼魚也會利用河口和潟湖。',
+    distribution: '臺灣沿岸，南部較常見，台江一帶亦有紀錄',
+    sourceUrl: 'https://fishdb.sinica.edu.tw/taxon/381130-fishdb',
+    rarity: '常見', price: 1500, pearlPrice: 0, level: 7, rate: 930,
+  },
+  {
+    id: 'mullet', name: '鯔', alias: '烏魚', scientificName: 'Mugil cephalus',
+    description: '銀灰色的身體有幾道細縱紋，背部有兩枚分開的背鰭。常在沿岸淺水成群活動。',
+    distribution: '臺灣各地近海、河口和潟湖，包括臺南七股潟湖',
+    sourceUrl: 'https://fishdb.sinica.edu.tw/taxon/381182-fishdb',
+    rarity: '常見', price: 1780, pearlPrice: 3, level: 8, rate: 1000,
+  },
+  {
+    id: 'sergeant', name: '條紋豆娘魚', alias: '五線雀鯛', scientificName: 'Abudefduf vaigiensis',
+    description: '五道深色橫帶由魚背延伸到體側，成魚背部常帶著一抹黃色。',
+    distribution: '臺灣各地沿岸礁區，包括花蓮石梯坪',
+    sourceUrl: 'https://fishdb.sinica.edu.tw/chi/species.php?id=382312',
+    rarity: '稀有', price: 1950, pearlPrice: 3, level: 8, rate: 1080,
+  },
+  {
+    id: 'butterfly', name: '鏡斑蝴蝶魚', alias: '黃一點', scientificName: 'Chaetodon speculum',
+    description: '明黃魚身上有一大片黑色鏡斑，另有一道黑帶經過眼睛。',
+    distribution: '臺灣本島與離島的礁區，包括花蓮石梯坪',
+    sourceUrl: 'https://fishdb.sinica.edu.tw/chi/species.php?gen=Chaetodon&spe=speculum',
+    rarity: '珍奇', price: 2400, pearlPrice: 7, level: 9, rate: 1250,
+  },
+  {
+    id: 'blackporgy', name: '黑棘鯛', alias: '黑鯛', scientificName: 'Acanthopagrus schlegelii',
+    description: '灰黑的背部漸變成銀白腹面，魚身有時可見幾道深色窄帶，常在淺水覓食。',
+    distribution: '臺灣沿岸、金門、澎湖及馬祖等地的河口和近岸海域',
+    sourceUrl: 'https://fishdb.sinica.edu.tw/taxon/382635-fishdb',
+    rarity: '稀有', price: 2350, pearlPrice: 5, level: 9, rate: 1200,
+  },
+  {
+    id: 'seabass', name: '日本花鱸', alias: '七星鱸', scientificName: 'Lateolabrax japonicus',
+    description: '銀灰魚身狹長、嘴大，幼魚的背部及體側可見深色小斑點。',
+    distribution: '臺灣北部、西部與馬祖周邊近海及河口',
+    sourceUrl: 'https://fishdb.sinica.edu.tw/taxon/382233-fishdb',
+    rarity: '珍奇', price: 2850, pearlPrice: 9, level: 10, rate: 1400,
+  },
 ];
 
 export const habitats = [
@@ -126,6 +168,27 @@ export const habitats = [
     sourceUrl: 'https://landscape.forest.gov.tw/Front/land_search/Landscape.aspx?Sn=35&id=kVsq7hIIvoI%3D',
     level: 7, capacity: 16, price: 4600, pearlPrice: 18, incomeBonus: 1.8,
   },
+  {
+    id: 'taijiang', name: '台江潟湖', region: '臺南市七股潟湖與溪口',
+    description: '沙洲護住平緩的淺水，潮汐沿著水道進出，岸邊的紅樹林倒映在水面。',
+    featuredSpeciesIds: ['milkfish', 'mullet'],
+    sourceUrl: 'https://www.tjnp.gov.tw/ch/sglarticle/lagoon',
+    level: 8, capacity: 18, price: 5400, pearlPrice: 16, incomeBonus: 2,
+  },
+  {
+    id: 'shitiping', name: '花蓮石梯坪', region: '花蓮縣豐濱鄉石梯灣南側',
+    description: '海浪沖刷過的岩台一路向海延伸，退潮時，大小不一的石臼裡仍留著海水。',
+    featuredSpeciesIds: ['sergeant', 'butterfly'],
+    sourceUrl: 'https://www.eastcoast-nsa.gov.tw/zh-tw/attractions/detail/12/',
+    level: 9, capacity: 20, price: 6600, pearlPrice: 18, incomeBonus: 2.2,
+  },
+  {
+    id: 'matsu', name: '馬祖礁灣', region: '連江縣南竿與莒光沿岸',
+    description: '岩礁與小片砂岸沿著島嶼交錯，潮水漲落時，礁灣的輪廓跟著改變。',
+    featuredSpeciesIds: ['blackporgy', 'seabass'],
+    sourceUrl: 'https://www.matsu-nsa.gov.tw/geology-travel/beautiful_matsu_ecology3.html',
+    level: 10, capacity: 22, price: 7800, pearlPrice: 22, incomeBonus: 2.4,
+  },
 ];
 
 export const decorations = [
@@ -146,6 +209,7 @@ export const decorations = [
 
 const firstCatalogIds = ['clown', 'jelly', 'tang', 'betta', 'angel', 'seahorse', 'ray', 'lionfish'];
 const expeditionCatalogIds = ['knifejaw', 'puffer', 'boxfish', 'idol'];
+const coastalCatalogIds = ['milkfish', 'mullet', 'sergeant', 'butterfly', 'blackporgy', 'seabass'];
 
 export const quests = [
   { id: 'first-feed', name: '第一口點心', description: '餵食魚群 1 次。', activity: 'feed', target: 1, coins: 160, pearls: 0, xp: 45, daily: false },
@@ -160,7 +224,11 @@ export const quests = [
   { id: 'expedition-north', name: '東北角踏查', description: '解鎖東北角岩礁。', activity: 'unlockHabitat', habitatIds: ['northeast'], target: 1, coins: 850, pearls: 6, xp: 105, daily: false },
   { id: 'expedition-coasts', name: '沿礁向南', description: '解鎖東北角岩礁及小琉球裙礁。', activity: 'unlockHabitat', habitatIds: ['northeast', 'liuqiu'], target: 2, coins: 1450, pearls: 8, xp: 150, daily: false },
   { id: 'expedition-fish', name: '北岸與南島', description: '在圖鑑登錄條石鯛、六斑二齒魨、粒突箱魨及角蝶魚。', activity: 'discovered', speciesIds: expeditionCatalogIds, target: 4, coins: 1450, pearls: 12, xp: 130, daily: false },
-  { id: 'discover-twelve', name: '島嶼水族誌', description: '在圖鑑登錄 12 種臺灣海魚。', activity: 'discovered', speciesIds: [...firstCatalogIds, ...expeditionCatalogIds], target: 12, coins: 2400, pearls: 18, xp: 260, daily: false },
+  { id: 'discover-twelve', name: '島嶼水族誌', description: '在圖鑑登錄首批 12 種臺灣海魚。', activity: 'discovered', speciesIds: [...firstCatalogIds, ...expeditionCatalogIds], target: 12, coins: 2400, pearls: 18, xp: 260, daily: false },
+  { id: 'new-shores-west', name: '台江潮口', description: '解鎖台江潟湖。', activity: 'unlockHabitat', habitatIds: ['taijiang'], target: 1, coins: 1400, pearls: 6, xp: 140, daily: false },
+  { id: 'new-shores-east', name: '石梯坪潮路', description: '解鎖花蓮石梯坪。', activity: 'unlockHabitat', habitatIds: ['shitiping'], target: 1, coins: 1900, pearls: 8, xp: 170, daily: false },
+  { id: 'new-shores-finish', name: '海岸巡遊', description: '解鎖台江潟湖、花蓮石梯坪及馬祖礁灣。', activity: 'unlockHabitat', habitatIds: ['taijiang', 'shitiping', 'matsu'], target: 3, coins: 3000, pearls: 12, xp: 235, daily: false },
+  { id: 'discover-eighteen', name: '臺灣海岸圖鑑', description: '在圖鑑登錄共 18 種臺灣海魚。', activity: 'discovered', speciesIds: [...firstCatalogIds, ...expeditionCatalogIds, ...coastalCatalogIds], target: 18, coins: 3500, pearls: 18, xp: 300, daily: false },
   { id: 'daily-feed', name: '今日用餐時間', description: '今天餵食魚群 3 次。', activity: 'feed', target: 3, coins: 180, pearls: 1, xp: 35, daily: true },
   { id: 'daily-collect', name: '今日的潮汐收成', description: '今天從魚群收取 120 枚貝幣。', activity: 'coinsCollected', target: 120, coins: 200, pearls: 1, xp: 40, daily: true },
   { id: 'daily-clean', name: '今日水質保養', description: '今天清潔魚缸 1 次。', activity: 'clean', target: 1, coins: 130, pearls: 1, xp: 30, daily: true },

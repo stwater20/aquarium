@@ -17,6 +17,12 @@ const keepsakeDesigns = {
   boxfish: ['#fff6bc', '#f4ce70', '#946547', 'M19 21h.2M28 20h.2M24 25h.2M20 29h.2M30 27h.2'],
   puffer: ['#fff7d3', '#e7c5a3', '#996178', 'M23 17q5-1 8 3l2 4-2 4-4 2-4 2-5-3-3-5 2-4Z'],
   idol: ['#fff4cf', '#f0d48e', '#655d96', 'M16 28Q17 20 27 18Q31 17 33 19Q25 21 25 27Q24 31 16 28Z'],
+  milkfish: ['#edffdd', '#a2d3b0', '#43817f', 'M15 17Q24 19 27 25Q25 28 15 31L21 24ZM27 25h6'],
+  mullet: ['#f1f7e2', '#b4c7c3', '#647382', 'M15 20h17M16 24h13M18 28h12'],
+  sergeant: ['#fff4b6', '#dccf84', '#5b6987', 'M16 19v8m4-9v11m4-11v12m4-12v11m4-10v8'],
+  butterfly: ['#fff3a7', '#f4c273', '#78506c', 'M18 20q3-4 6 0q3 4 0 7q-3 4-6 0q-3-4 0-7ZM31 19v10'],
+  blackporgy: ['#e6f2ee', '#a5b7cf', '#58688d', 'M15 28l4-7 3 4 3-7 3 6 4-4v8Z'],
+  seabass: ['#eef9e3', '#a4c5cc', '#577b90', 'M14 25q4-8 10-6q6-1 10 4q-5 1-8 4q-8 3-12-2Zm2 0h8'],
 };
 
 const kinds = Object.keys(resources);

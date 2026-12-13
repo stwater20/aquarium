@@ -48,6 +48,36 @@ const habitatNotes = {
     source: 'https://www.dbnsa.gov.tw/attraction/AttractionPage?a=238',
     sourceLabel: '大鵬灣國家風景區的厚石裙礁介紹',
   },
+  taijiang: {
+    landscape: '七股潟湖曾是台江內海的一部分。外側的沙洲削弱海浪，海水仍經由潮口進出潟湖。',
+    artwork: '魚缸以橄欖綠的半鹹水呈現潟湖，中央沙地兩側可見紅樹林的水下根系。',
+    alt: '遊戲中的台江潟湖，橄欖綠水色下有紅樹林根系和中央沙道',
+    sourceLabel: '台江國家公園的潟湖介紹',
+  },
+  shitiping: {
+    landscape: '花蓮石梯坪位在石梯灣南側。沿著階梯狀的海岸，可見長年受浪侵蝕的平台、海蝕溝與圓形壺穴。',
+    artwork: '魚缸把白灰色的岩階和圓形壺穴畫到清澈水面下，礁石上點綴少量海藻。',
+    alt: '遊戲中的花蓮石梯坪，清澈海水映照灰白岩階與圓形壺穴',
+    sourceLabel: '東部海岸國家風景區的石梯坪介紹',
+  },
+  matsu: {
+    landscape: '南竿以花崗岩類為主，莒光沿岸也可見火山岩。波浪長期侵蝕海岸，留下礁岩、海蝕溝和海蝕洞。',
+    artwork: '魚缸以清晨藍灰色的海水、帶粉褐色礦物紋理的圓礫和疏落的褐藻，呈現馬祖礁灣的想像風景。',
+    alt: '遊戲中的馬祖礁灣，清晨藍灰色海水下有粉褐色圓礫與褐藻',
+    source: 'https://www.forest.gov.tw/0010007',
+    sourceLabel: '林業及自然保育署的馬祖地質公園介紹',
+  },
+};
+
+const taijiangFishSource = ['台江國家公園的魚類紀錄', 'https://www.tjnp.gov.tw/ch/sglarticle/cetaceans-and-fish'];
+const matsuFishSource = ['海洋保育署的馬祖魚類紀錄', 'https://www.oca.gov.tw/filedownload?dsid=ebook&file=ebook%2F202206300836211.pdf&filedisplay=海洋漫波12.pdf&flag=ebook#page=25'];
+const localFishSources = {
+  milkfish: taijiangFishSource,
+  mullet: taijiangFishSource,
+  sergeant: ['海洋保育署的海域調查，石梯坪樣點', 'https://mpa.oca.gov.tw/Files/Knowledge/cc77a63f78844267acfbe5c0bc784328.pdf#page=103'],
+  butterfly: ['海洋保育署的東部海域魚類調查', 'https://www.oca.gov.tw/filedownload?file=research%2F202101151128210.pdf&filedisplay=report.pdf&flag=doc#page=144'],
+  blackporgy: matsuFishSource,
+  seabass: matsuFishSource,
 };
 
 function details(rows) {
@@ -105,7 +135,7 @@ function layout({ name, category, index, path, description, image, content }) {
   <meta name="robots" content="index,follow,max-image-preview:large">
   <link rel="canonical" href="${url}">
   <link rel="icon" href="/assets/tidelight.png" type="image/png">
-  <link rel="stylesheet" href="/about.css?v=9">
+  <link rel="stylesheet" href="/about.css?v=12">
   <link rel="stylesheet" href="/field-guide.css?v=9">
   <meta property="og:site_name" content="${siteName}">
   <meta property="og:type" content="website">
@@ -163,8 +193,9 @@ function fishPage(entry) {
   const starter = starterSpecies.includes(entry.id);
   const keepsake = keepsakes.find(item => item.id === entry.id);
   const collectionNames = collections.filter(group => group.speciesIds.includes(entry.id)).map(group => group.name);
+  const localSource = localFishSources[entry.id];
   const image = {
-    path: `/assets/fish/${entry.id}.webp?v=9`,
+    path: `/assets/fish/${entry.id}.webp?v=${localSource ? 12 : 9}`,
     alt: `${entry.name}的 Q 版側面立繪`, width: 384, height: 222,
   };
   const relatedHabitats = habitats.filter(habitat => habitat.featuredSpeciesIds.includes(entry.id));
@@ -187,7 +218,8 @@ function fishPage(entry) {
         <section class="field-card" aria-labelledby="wild-heading">
           <h2 id="wild-heading">在台灣哪裡看得到</h2>
           ${details([['俗名', entry.alias], ['分布紀錄', entry.distribution]])}
-          <p><a href="${escape(entry.sourceUrl)}">中央研究院臺灣魚類資料庫</a></p>
+          <p><a href="${escape(entry.sourceUrl)}">中央研究院臺灣魚類資料庫</a></p>${localSource ? `
+          <p><a href="${escape(localSource[1])}">${escape(localSource[0])}</a></p>` : ''}
         </section>
         <section class="field-card" aria-labelledby="game-heading">
           <h2 id="game-heading">怎麼讓牠住進魚缸</h2>
@@ -218,7 +250,7 @@ function habitatPage(entry) {
           <p>完成後在「海域觀察」按「領取夜光海扇」，可取得一次性紀念造景。<a href="/guide/#grotto-keepsake">查看綠島夜觀紀念攻略</a></p>` : '';
   return layout({
     ...entry, image, path: habitatPath(entry.id), category: '海域棲地', index: '/about/#habitats',
-    description: `探索${entry.region}的${entry.name}。查看礁岸地景原型，以及《潮汐小境》的解鎖方式、魚缸容量與每日海域觀察。`,
+    description: `${entry.name}取材自${entry.region}。查看海岸地景，以及《潮汐小境》的解鎖方式、魚缸容量與每日海域觀察。`,
     content: `    <article aria-labelledby="field-title">
       <header class="field-hero field-hero-habitat">
         <div class="field-title">
@@ -230,7 +262,7 @@ function habitatPage(entry) {
       </header>
       <div class="field-grid">
         <section class="field-card" aria-labelledby="landscape-heading">
-          <h2 id="landscape-heading">海域地景</h2>
+          <h2 id="landscape-heading">海岸地景與魚缸場景</h2>
           <p>${escape(notes.landscape)}</p>
           <p>${escape(notes.artwork)}</p>
           <p><a href="${escape(notes.source || entry.sourceUrl)}">${escape(notes.sourceLabel)}</a></p>
@@ -244,12 +276,13 @@ function habitatPage(entry) {
             ['魚缸容量', `${entry.capacity} 隻`], ['貝幣收益倍率', `×${entry.incomeBonus}`],
             ['每日海域觀察', daily.name],
             ['觀察目標', daily.objectives.map(step => `${step.label} ×${step.target}`).join('、')],
+            ['觀察獎勵', `${format(daily.coins)} 枚貝幣、${format(daily.pearls)} 顆珍珠、${format(daily.xp)} XP`],
           ])}
-          <p>到<a href="/guide/#observations">海域觀察攻略</a>查看每日獎勵，以及每週要走訪幾座棲地。</p>${memorial}
+          <p>查看<a href="/guide/#observations">一起完成每日觀察與週記的方式</a>。</p>${memorial}
         </section>
       </div>
       <section class="field-related" aria-labelledby="fish-heading">
-        <h2 id="fish-heading">認識這一帶的魚種</h2>
+        <h2 id="fish-heading">這座魚缸的參考魚種</h2>
         <ul>
           ${links(entry.featuredSpeciesIds.map(id => [fishById.get(id).name, fishPath(id)]))}
         </ul>

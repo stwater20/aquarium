@@ -11,6 +11,12 @@ export const keepsakes = [
   { id: 'puffer', name: '刺規圓石', description: '一枚畫著棕色斑點的圓石。', color: '#d3ba97' },
   { id: 'boxfish', name: '方盒點紋', description: '一塊黃色小方牌，黑點像幼年的箱魨。', color: '#f2c86c' },
   { id: 'idol', name: '角蝶絲帶', description: '細長的亮色飄帶取自角蝶魚的背鰭輪廓。', color: '#eddb8b' },
+  { id: 'milkfish', name: '潟湖銀弧', description: '銀白小飾片像虱目魚穿過潟湖時的一道尾光。', color: '#a7d1c0' },
+  { id: 'mullet', name: '烏波鱗紋', description: '灰銀薄片上的細刻紋，沿著烏魚的鱗片一路排開。', color: '#a4b5c5' },
+  { id: 'sergeant', name: '五線礁紋', description: '淺色小石上的五筆深墨像潮池裡轉身的雀鯛。', color: '#d7c684' },
+  { id: 'butterfly', name: '金潮鏡片', description: '金黃拋光片上留著一處深色鏡斑。', color: '#f0bd64' },
+  { id: 'blackporgy', name: '礁灣墨影', description: '墨灰礁石上疊著銀線，像黑鯛巡過礁灣的背影。', color: '#a3aabd' },
+  { id: 'seabass', name: '七星潮標', description: '銀白的小潮標上點了幾枚深色星斑。', color: '#b2c8cf' },
 ];
 
 export const collections = [
@@ -25,6 +31,18 @@ export const collections = [
   {
     id: 'northern-southern', name: '北岸與南島', description: '收齊條石鯛、六斑二齒魨、粒突箱魨與角蝶魚的信物。',
     speciesIds: ['knifejaw', 'puffer', 'boxfish', 'idol'], coins: 1100, pearls: 8, xp: 75,
+  },
+  {
+    id: 'lagoon-memories', name: '台江潮間', description: '收齊虱目魚和鯔的信物，記錄潟湖的兩位訪客。',
+    speciesIds: ['milkfish', 'mullet'], coins: 900, pearls: 4, xp: 65,
+  },
+  {
+    id: 'tidepool-memories', name: '石梯坪礁紋', description: '收齊條紋豆娘魚和鏡斑蝴蝶魚的信物。',
+    speciesIds: ['sergeant', 'butterfly'], coins: 1100, pearls: 5, xp: 80,
+  },
+  {
+    id: 'matsu-tide', name: '馬祖潮信', description: '收齊黑棘鯛和日本花鱸的信物。',
+    speciesIds: ['blackporgy', 'seabass'], coins: 1350, pearls: 6, xp: 90,
   },
 ];
 
@@ -56,6 +74,27 @@ export const expeditions = [
       { activity: 'pearlsCollected', label: '採集珍珠', target: 1 },
     ],
     coins: 270, pearls: 2, xp: 45,
+  },
+  {
+    id: 'taijiang-daily', habitatId: 'taijiang', name: '台江潮口紀錄',
+    objectives: [{ activity: 'feed', label: '餵食魚群', target: 2 }, { activity: 'shellsCollected', label: '採集彩貝', target: 3 }],
+    coins: 300, pearls: 2, xp: 48,
+  },
+  {
+    id: 'shitiping-daily', habitatId: 'shitiping', name: '石梯坪潮池觀察',
+    objectives: [
+      { activity: 'pet', label: '和魚兒互動', target: 3 }, { activity: 'shellsCollected', label: '採集彩貝', target: 2 },
+      { activity: 'decorations', label: '魚缸內有造景', target: 1 },
+    ],
+    coins: 340, pearls: 2, xp: 55,
+  },
+  {
+    id: 'matsu-daily', habitatId: 'matsu', name: '馬祖礁灣巡記',
+    objectives: [
+      { activity: 'clean', label: '清潔魚缸', target: 1 }, { activity: 'coinsCollected', label: '收取貝幣', target: 180 },
+      { activity: 'pearlsCollected', label: '採集珍珠', target: 1 },
+    ],
+    coins: 380, pearls: 3, xp: 60,
   },
 ];
 

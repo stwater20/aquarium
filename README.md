@@ -1,6 +1,6 @@
 # 台灣水族箱・潮汐小境
 
-繁體中文的水族箱經營遊戲。從墾丁珊瑚礁的三位住民開始，為魚兒取名、拾取信物、培育幼魚，再解鎖綠島岩礁、澎湖礁岸、東北角岩礁和小琉球裙礁。共 12 種台灣海魚、五座海域觀察任務和三個造景位置。
+繁體中文的水族箱經營遊戲。從墾丁珊瑚礁的三位住民開始，為魚兒取名、拾取信物並培育幼魚。八座棲地從小琉球裙礁、台江潟湖和澎湖礁岸，延伸到花蓮石梯坪、綠島岩礁、東北角岩礁和馬祖礁灣。共 18 種台灣魚、八座棲地的觀察任務和三個造景位置。
 
 [立即遊玩](https://aquarium.sectools.tw/) · [遊戲介紹與魚類來源](https://aquarium.sectools.tw/about/)
 
@@ -31,7 +31,7 @@ python3 -m http.server 8080
 <details>
 <summary>目前使用的寫實棲地素材與生成提示</summary>
 
-五張場景底圖以內建 ImageGen 生成並轉為 WebP，用於詮釋台灣海域的遊戲場景。魚群、造景和粒子動畫由遊戲的 Canvas 繪製。
+八張場景底圖以內建 ImageGen 生成並轉為 WebP，用於詮釋台灣海域的遊戲場景。魚群、造景和粒子動畫由遊戲的 Canvas 繪製。
 
 ### 墾丁珊瑚礁 · assets/reef.webp
 
@@ -52,6 +52,18 @@ python3 -m http.server 8080
 ### 小琉球裙礁 · assets/liuqiu.webp
 
 > Create a brand-new 3:2 landscape background illustration for the Taiwan Aquarium game, inspired by real Houshi Fringing Reef (厚石裙礁) on Xiaoliuqiu island (小琉球) in Taiwan. Realistic painterly 3D underwater environment with clear crystalline water, optically convincing wave caustics, limestone textures and layered water haze. Viewed entirely underwater just beneath a sunlit tropical sea surface, shallow pale cream reef ridges and deep parallel turquoise grooves shine through along the lower third like pleats in a skirt, with a few corals in lilac, dusty apricot and lemon on outer edges, clear turquoise, sapphire-blue water and pearl-white sand. A larger horizontal limestone ledge on the right curls away across the bottom, with a distant reef outline across the left lower quadrant. Keep broad, softly shaded medium blue open water in the middle 60 percent between upper quarter and lower third for composited colorful cartoon characters. Let some cream ridges and caustics appear in the central vertical crop for a phone. Airy late-morning light, high-end cinematic aquarium game backdrop, color and striking geological texture without visual clutter. Landscape fills the entire image. No animals including turtles and fish, no humans, no text, no icons, no frame, no watermarks.
+
+### 台江潟湖 · assets/taijiang.webp
+
+> Generate one new 1536 × 1024, 3:2 landscape environment for an original Taiwan Aquarium game. Entirely underwater inside the sheltered brackish Taijiang lagoon near Tainan's Qigu sandbars and tidal mangrove creeks. Premium realistic painterly 3D environment, believable caustics and layered atmospheric perspective. Warm muted jade and olive water, morning gold light wending diagonally through the shallow rippling top, realistic smooth rippled fine sand and silt along the lower quarter with a meandering shallow pale sand channel at lower center. At the far left and right near the bottom put believable dark branching roots reaching the silty shallows with small clusters of pencil-like mangrove pneumatophores, muted translucent green plant forms and a few tiny scattered stones and oyster shells on the substrate. Main middle 65 percent a broad moderately lit open olive-turquoise gradient, clear at game reading distance with soft vertical underwater haze, low detail for animated cartoon fish. Depth is suggested by layers of soft jade against the near shore textures. Bright mids, rich color, cohesive with cinematic natural underwater aquarium artwork. When cropped to the center vertical region on a phone, still clearly show the sun shafts, calm shallow ripples and sand channel. Full bleed. No visible animals or fish, no birds or people, no boats, no coral, no large boulders, no split above-water view, no interface, no letters, no frames, no watermarks.
+
+### 花蓮石梯坪 · assets/shitiping.webp
+
+> Generate one new 1536 × 1024, 3:2 landscape environment for an original Taiwan Aquarium game. Completely underwater, inspired by the wave-cut volcanic tuff coast of Shitiping in Hualien, Taiwan. Premium realistic painterly 3D with clear depth, richly textured pale gray-white speckled volcanic tuff, an aquamarine ocean opening, finely rendered beam scattering and caustics. Shape an assortment of shallow pale stone ledges like eroded steps along the bottom and at the far left. A smooth rounded pothole worn in the pale volcanic platform is visible at lower center-right from a low oblique underwater angle, and narrow grooves in the white rock terrace extend toward bright open sea. Sparse small clusters of dark burgundy algae and lime-yellow encrusting corals low on the rocks, all more subdued than the pale terrace. Direct warm pale morning sunlight filters down from upper center-left, the water body blue-green with richer ocean blue at the right. Keep the middle 65 percent open water, above the ledges and below the gently rippling surface, with near-zero detail for animated fish. Authentic natural scene, light and space, clear bright blue water, no limestone karst or exotic canyon. Retain a chalk-white rock step and a pale teal groove within a mobile center crop. Full bleed. No animals, no characters, no people, no cave, no graphic overlays, no words, no frame, no watermarks.
+
+### 馬祖礁灣 · assets/matsu.webp
+
+> Generate one new 1536 × 1024, 3:2 landscape environment for an original Taiwan Aquarium game. View entirely underwater just inside a sheltered natural rocky cove inspired by the north islands of Matsu, Taiwan. Premium cinematic painterly-realistic 3D environment, natural surfaces and layered deep-water clarity. Give the cove a distinctly quiet cool northern character using irregular rounded granitic boulders with recognizable finely speckled grains of dusky gray and russet-pink feldspar, mixed smaller rounded gravel and smooth gray-blue pebbles at the bottom, and a few sparse dark burgundy seaweed patches and golden kelp along side rocks. One low diagonal jumble of rounded boulders sloping inward from the right, a narrower silvery slate bank at the left and a sinuous pale pebble path near bottom center, mature realistic scale. Place the gently moving water surface at the top under cool silver early-morning light, narrow soft shafts at upper center-right. Water dark teal-blue at center with cool periwinkle accents, serene with good contrast against colorful characters, not a night or cave scene. Keep the middle 65 percent open with extremely little detail, with some granite pebbles and light in the phone center crop. Full bleed. No animals, no fish, no jellyfish, no bubbles drawn like game particles, no people, no buildings, no lanterns, no text, no interface, no border, no watermarks.
 
 </details>
 
