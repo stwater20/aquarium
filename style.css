@@ -646,6 +646,7 @@ button:disabled { cursor: default; opacity: .55; }
 .income-label { margin: 0 0 2px; color: var(--gold); font-size: .77rem; font-weight: 740; letter-spacing: .035em; }
 #pending-count { display: block; color: #613e1b; font: 830 1.57rem/1 var(--heading); font-variant-numeric: tabular-nums; }
 .income-rate { margin-left: auto; color: #7f5d36; text-align: right; font-size: .74rem; font-variant-numeric: tabular-nums; }
+.income-notice { margin: 0; color: var(--gold); font-size: .78rem; font-weight: 700; line-height: 1.45; }
 .button-gold {
   min-height: 38px;
   border-color: #fffff1;
@@ -1067,11 +1068,19 @@ button:disabled { cursor: default; opacity: .55; }
   color: var(--ink);
   box-shadow: 0 8px 23px #20515535;
   font-size: .9rem;
-  animation: dialog-in .21s ease-out both;
+  animation: toast-in .18s ease-out both;
 }
+@keyframes toast-in { from { opacity: 0; } }
 .toast[data-tone="success"] .icon { color: var(--lagoon); }
 .toast[data-tone="notice"] .icon { color: var(--gold); }
 .dialog-toast-region { position: absolute; inset: auto 12px 12px auto; z-index: 2; }
+@media (max-width: 790px) {
+  #toast-region { inset: 28svh 12px auto; justify-items: center; max-width: none; }
+  .toast-region .toast:not(:last-child) { display: none; }
+  .toast-region .toast { gap: 6px; padding: 7px 11px; font-size: .82rem; }
+  .dialog-toast-region { position: static; flex: none; justify-items: start; max-width: none; }
+  .dialog-toast-region .toast { margin: 6px 12px 0; }
+}
 .noscript { position: fixed; bottom: 0; inset-inline: 10px; padding: 16px; border-radius: 14px; background: #fff0bf; color: var(--gold); text-align: center; }
 
 @media (prefers-reduced-transparency: no-preference) {

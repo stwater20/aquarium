@@ -1,7 +1,7 @@
-import { collections, createGame, decorations, expeditions, habitats, holdingCapacity, keepsakes, nightObservation, nurseryDurationSeconds, nurseryShellCost, quests, species, weeklyExpedition } from './game-state.js?v=15';
+import { collections, createGame, decorations, expeditions, habitats, holdingCapacity, keepsakes, nightObservation, nurseryDurationSeconds, nurseryShellCost, quests, species, weeklyExpedition } from './game-state.js?v=16';
 import { createScene, drawDecorationPortrait, drawPortrait } from './fish-scene.js?v=12';
 import { createTankPickups } from './tank-pickups.js?v=11';
-import { downloadTankCard, readSnapshot, snapshotLink, tankSnapshot, validateSnapshot } from './tank-share.js?v=15';
+import { downloadTankCard, readSnapshot, snapshotLink, tankSnapshot, validateSnapshot } from './tank-share.js?v=16';
 import { connectFriends, connectedDestination, disconnectFriends, hasSocialSession, publishedTankLink, socialEnabled, socialRequest } from './social-client.js?v=11';
 import { downloadBackup, maxBackupBytes, readRollbackBackup, restoreLocalBackup } from './save-transfer.js?v=13';
 
@@ -64,7 +64,7 @@ dialogToastRegion.className = 'toast-region dialog-toast-region';
 dialogToastRegion.setAttribute('role', 'status');
 dialogToastRegion.setAttribute('aria-live', 'polite');
 dialogToastRegion.setAttribute('aria-atomic', 'false');
-dialog.append(dialogToastRegion);
+dialog.insertBefore(dialogToastRegion, dialogContent);
 const scene = createScene(byId('tank-canvas'), {
   onFishClick: (fish) => petResident(fish.uid),
 });
@@ -209,11 +209,12 @@ function toast(message, tone = 'success') {
   window.setTimeout(() => element.remove(), 3900);
 }
 
-function rewardMarkup({ coins = 0, pearls = 0, xp = 0 }) {
+function rewardMarkup({ coins = 0, pearls = 0, xp = 0 }, xpRemaining = Infinity) {
   const items = [];
+  const availableXp = Math.min(xp, xpRemaining);
   if (coins) items.push(`<span>${icon('coin')}${amount(coins)}<span class="sr-only"> 貝幣</span></span>`);
   if (pearls) items.push(`<span>${icon('pearl')}${amount(pearls)}<span class="sr-only"> 珍珠</span></span>`);
-  if (xp) items.push(`<span>${icon('spark')}${amount(xp)} XP</span>`);
+  if (availableXp) items.push(`<span>${icon('spark')}${amount(availableXp)} XP</span>`);
   return items.join('');
 }
 
@@ -302,6 +303,10 @@ function renderHud(state = game.state) {
   setProgress('happiness-fill', tank.fish.length ? happiness : 0);
   setText('pending-count', amount(state.pendingCoins));
   setText('rate-count', `${amount(state.coinsPerHour)} / 小時`);
+  const incomeNotice = byId('income-notice');
+  const coinsFull = state.pendingCoins >= state.pendingCoinsLimit;
+  incomeNotice.hidden = !coinsFull;
+  setText('income-notice', coinsFull ? `已存滿 ${amount(state.pendingCoinsLimit)} 枚，收取後可繼續累積。` : '');
   byId('collect-button').disabled = state.pendingCoins < 1;
   byId('collect-button').classList.toggle('is-ready', state.pendingCoins >= 1);
   setText('pending-shell-count', amount(tank.pendingShells));
@@ -844,7 +849,7 @@ function renderCollection(state) {
       <div class="dialog-card-body">
         <div class="dialog-card-heading"><h3>${collection.name}</h3><span class="dialog-badge">${progress.count} / ${progress.target}</span></div>
         <p>${collection.description}</p><ul class="objectives">${items.join('')}</ul>
-        <div class="dialog-card-foot"><div class="dialog-cost">${rewardMarkup(collection)}</div>
+        <div class="dialog-card-foot"><div class="dialog-cost">${rewardMarkup(collection, state.xpRemaining)}</div>
           ${buttonMarkup(progress.claimed ? '已領取' : '領取獎勵', 'claim-collection', collection.id, { disabled: progress.claimed || !progress.complete, symbol: 'gift' })}
         </div>
       </div>
@@ -882,7 +887,7 @@ function renderObservations(state) {
       <div class="dialog-card-body">
         <div class="dialog-card-heading"><h3>${entry.name}</h3>${unlocked ? '' : '<span class="dialog-badge">尚未解鎖</span>'}</div>
         <p>${habitat.name}</p><ul class="objectives">${objectives}</ul>
-        <div class="dialog-card-foot"><div class="dialog-cost">${rewardMarkup(entry)}</div>${action}</div>
+        <div class="dialog-card-foot"><div class="dialog-cost">${rewardMarkup(entry, state.xpRemaining)}</div>${action}</div>
       </div>
     </article>`;
   });
@@ -995,14 +1000,14 @@ function renderFriends() {
   </div>`;
 }
 
-function journalQuest(quest, progress) {
+function journalQuest(quest, progress, xpRemaining) {
   const status = progress.claimed ? '已領取' : `${progress.count} / ${progress.target}`;
   return `<article class="dialog-card">
     <div class="dialog-card-body">
       <div class="dialog-card-heading"><h3>${quest.name}</h3><span class="dialog-badge">${status}</span></div>
       <p>${quest.description}</p>
       <div class="dialog-card-foot">
-        <div class="dialog-cost">${rewardMarkup(quest)}</div>
+        <div class="dialog-cost">${rewardMarkup(quest, xpRemaining)}</div>
         ${progress.complete && !progress.claimed ? buttonMarkup('領取', 'claim', quest.id, { symbol: 'gift' }) : ''}
       </div>
     </div>
@@ -1012,7 +1017,7 @@ function journalQuest(quest, progress) {
 function renderJournal(state) {
   const groups = [[true, '每日委託'], [false, '探索里程碑']];
   return groups.map(([daily, label]) => {
-    const cards = quests.filter((quest) => quest.daily === daily).map((quest) => journalQuest(quest, state.questProgress[quest.id]));
+    const cards = quests.filter((quest) => quest.daily === daily).map((quest) => journalQuest(quest, state.questProgress[quest.id], state.xpRemaining));
     return cards.length ? `<section class="dialog-section"><h3 class="dialog-intro">${label}</h3><div class="dialog-grid">${cards.join('')}</div></section>` : '';
   }).join('');
 }
@@ -1204,10 +1209,10 @@ function renderDialog(preservePosition = false) {
   }
 }
 
-function openDialog(type, id, uid, returnView) {
+function openDialog(type, id, uid, { returnView, trigger } = {}) {
   if (type === 'fish' && !speciesById.has(id)) return;
   const alreadyOpen = dialog.open;
-  if (!alreadyOpen) dialogTrigger = document.activeElement;
+  if (!alreadyOpen) dialogTrigger = trigger ?? document.activeElement;
   if (type === 'backups' && view?.type !== 'backups') {
     pendingBackup = null;
     backupFeedback = null;
@@ -1322,9 +1327,9 @@ function findResident(uid) {
   return state.habitats[state.activeHabitat].fish.find(fish => fish.uid === uid);
 }
 
-function showResident(uid) {
+function showResident(uid, trigger) {
   const fish = findResident(uid);
-  if (fish) openDialog('fish', fish.speciesId, fish.uid);
+  if (fish) openDialog('fish', fish.speciesId, fish.uid, { trigger });
 }
 
 function petResident(uid) {
@@ -1470,8 +1475,8 @@ document.addEventListener('click', (event) => {
   }
   else if (action === 'starter-next' && !starterPath.hidden) useStarterStep();
   else if (action === 'starter-skip') dismissStarterPath();
-  else if (action === 'inspect-fish') showResident(selectedFishId);
-  else if (action === 'resident-details') showResident(id);
+  else if (action === 'inspect-fish') showResident(selectedFishId, button);
+  else if (action === 'resident-details') showResident(id, button);
   else if (action === 'manage-fish') openDialog('manage-fish', '', id);
   else if (action === 'rehome-fish') openDialog('rehome', view?.type === 'holding' ? 'holding' : '', id);
   else if (action === 'cancel-rehome') {
@@ -1481,7 +1486,7 @@ document.addEventListener('click', (event) => {
   else if (action === 'pet-fish') petResident(id);
   else if (action === 'copy-tank' || action === 'download-tank') shareTank(action);
   else if (action === 'visit-preview-feed') visitingScene?.feed();
-  else if (action === 'fish-details') openDialog('fish', id, undefined, view?.type === 'compendium' ? view : undefined);
+  else if (action === 'fish-details') openDialog('fish', id, undefined, { returnView: view?.type === 'compendium' ? view : undefined });
   else if (action === 'back-to-fish-list' && view?.returnView) {
     const id = view.id;
     view = view.returnView;
@@ -1490,7 +1495,7 @@ document.addEventListener('click', (event) => {
   }
   else if (['download-backup', 'restore-backup', 'cancel-backup', 'undo-backup'].includes(action)) handleBackupAction(action);
   else if (action.startsWith('social-')) runSocial(action, id);
-  else if (Object.hasOwn(modalLabels, action)) openDialog(action);
+  else if (Object.hasOwn(modalLabels, action)) openDialog(action, undefined, undefined, { trigger: button });
   else applyAction(action, id);
 });
 

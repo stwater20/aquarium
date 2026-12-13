@@ -1,4 +1,4 @@
-import { decorations, habitats, species } from './game-state.js?v=15';
+import { decorations, habitats, species } from './game-state.js?v=16';
 
 const habitatIds = new Set(habitats.map(habitat => habitat.id));
 const speciesIds = new Set(species.map(fish => fish.id));

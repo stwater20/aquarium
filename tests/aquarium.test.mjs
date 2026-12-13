@@ -117,6 +117,52 @@ test('Eight habitats progress through new observations, fish, and collections', 
   assert.equal(game.state.collectionProgress['matsu-tide'].claimed, true);
 });
 
+test('Coin collection reopens earning when pending coins have reached the limit', () => {
+  const { game, advance } = scenario(2340);
+  for (let i = 0; i < 4; i++) buyFish(game, 'seabass');
+  const limit = game.state.pendingCoinsLimit;
+  assert.equal(limit, 25000);
+  advance(8 * 60);
+  assert.equal(game.state.pendingCoins, limit);
+  advance(60);
+  assert.equal(game.state.pendingCoins, limit);
+
+  assert.equal(succeed(game.collectPickup('coin', 100, 'reef')).amount, 100);
+  assert.equal(game.state.pendingCoins, limit - 100);
+  advance(5);
+  assert.equal(game.state.pendingCoins, limit);
+
+  const before = game.state.coins;
+  assert.equal(succeed(game.collect()).amount, limit);
+  assert.equal(game.state.coins - before, limit);
+  assert.equal(game.state.pendingCoins, 0);
+  advance(5);
+  assert.ok(game.state.pendingCoins > 0 && game.state.pendingCoins < limit);
+
+  const save = JSON.parse(game.exportSave());
+  assert.equal(Object.hasOwn(save, 'pendingCoinsLimit'), false);
+  assert.equal(Object.hasOwn(save, 'xpRemaining'), false);
+});
+
+test('Rewards still grant their currency when XP is capped', () => {
+  const { game } = scenario(2329);
+  assert.equal(game.state.xpRemaining, 11);
+  succeed(game.feed());
+  assert.equal(game.state.xpRemaining, 4);
+
+  const beforeMax = game.state.coins;
+  assert.equal(succeed(game.claimQuest('first-feed')).xpGained, 4);
+  assert.equal(game.state.coins - beforeMax, 160);
+  assert.equal(game.state.xpRemaining, 0);
+  assert.equal(game.state.level, game.state.maxLevel);
+
+  succeed(game.clean());
+  const atMax = game.state.coins;
+  assert.equal(succeed(game.claimQuest('first-clean')).xpGained, 0);
+  assert.equal(game.state.coins - atMax, 100);
+  assert.equal(game.state.xpRemaining, 0);
+});
+
 test('New fish survive preview, restore, holding, and a conflicting undo', async t => {
   const { game, now } = scenario(2340);
   succeed(game.unlockHabitat('matsu'));

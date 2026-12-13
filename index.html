@@ -26,7 +26,7 @@
   <meta name="twitter:image:alt" content="台灣水族箱・潮汐小境，花蓮石梯坪與三種 Q 版海魚">
   <link rel="icon" href="./assets/tidelight.png" type="image/png">
   <link rel="preload" href="./assets/reef.webp" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="./style.css?v=16">
+  <link rel="stylesheet" href="./style.css?v=17">
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -57,7 +57,7 @@
       ]
     }
   </script>
-  <script type="module" src="./game.js?v=19"></script>
+  <script type="module" src="./game.js?v=20"></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -220,6 +220,7 @@
             <div><p class="income-label">待收貝幣</p><strong id="pending-count">120</strong></div>
             <span id="rate-count" class="income-rate"></span>
           </div>
+          <p class="income-notice" id="income-notice" role="status" hidden></p>
           <button type="button" id="collect-button" class="button button-gold" data-action="collect"><svg class="icon" aria-hidden="true"><use href="#icon-coin"/></svg>收取貝幣</button>
           <div class="harvest-strip">
             <div class="harvest-stock" role="group" aria-label="待採集資源">
