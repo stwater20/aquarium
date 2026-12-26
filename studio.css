@@ -1,0 +1,591 @@
+@font-face {
+  font-family: "Noto Aquarium";
+  src: url("./assets/studio/noto-title.ttf") format("truetype");
+  font-weight: 900;
+  font-display: swap;
+}
+
+/* The glass panel and lights are positioned in the painted room's coordinates. */
+body {
+  --room-image: url("./assets/studio/lookout.webp");
+  --cream: #fff9e8;
+  --brass: #f3c889;
+}
+
+body[data-mode="room"] :is(.masthead, .game-layout, .habitat-header),
+body[data-mode="tank"] .lookout { display: none; }
+
+.lookout {
+  --inset: clamp(32px, 6vw, 138px);
+  --copy-width: 34vw;
+  --panel: linear-gradient(155deg, #0a2238ba, #0b1b28d9);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: 100svh;
+  min-height: 540px;
+  color: var(--cream);
+  background: #102d39;
+}
+
+.lookout button, .wordmark {
+  border: none;
+  padding: 0;
+  background: none;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.lookout a { text-decoration: none; color: inherit; }
+.lookout :is(button, a):focus-visible,
+.masthead :focus-visible, .tank-column .dock-button:focus-visible {
+  outline-color: #ffe696;
+  outline-offset: 3px;
+}
+
+.room-art {
+  position: absolute;
+  inset: 50% 0 auto;
+  height: max(100%, min(49vw, 120svh));
+  transform: translateY(-50%);
+  z-index: -2;
+}
+.room-art picture, .room-art img, .room-glass canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+}
+.room-art picture { position: absolute; inset: 0; }
+.room-glass {
+  position: absolute;
+  overflow: hidden;
+  left: 48.1%;
+  top: 35.1%;
+  width: 49.2%;
+  height: 38.2%;
+  border-radius: 3% / 6%;
+}
+.room-glass::before, .room-glass::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+}
+.room-glass::before {
+  background: var(--habitat-art, none) center / cover;
+  mask-image: radial-gradient(ellipse 66% 65% at 50% 54%, black 52%, transparent 100%);
+}
+.room-glass::after {
+  background: linear-gradient(108deg, #b3fbff10, transparent 16% 64%, #bde7ff0e 66% 76%, transparent 78%),
+    radial-gradient(ellipse 46% 65% at 43% -5%, #b8fdff38, transparent);
+}
+.room-glass canvas { position: relative; }
+.lighthouse {
+  position: absolute;
+  top: 7.8%;
+  left: 76.7%;
+  width: clamp(32px, 4.6vw, 94px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(circle, #fffde4ed, #ffbc65b5 12%, #fa98333b 36%, transparent 65%);
+  mix-blend-mode: screen;
+}
+.desk-prop {
+  position: absolute;
+  border-radius: 34%;
+}
+.desk-food { left: 85%; top: 76.4%; width: 9%; height: 12%; }
+.desk-log { left: 46%; top: 82%; width: 16%; height: 8%; }
+.desk-prop::after {
+  position: absolute;
+  content: "";
+  inset: -10%;
+  opacity: 0;
+  background: radial-gradient(ellipse, #fff6b14f, transparent 72%);
+  transition: opacity .2s;
+}
+.desk-prop:is(:hover, :focus-visible)::after { opacity: 1; }
+.room-light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, #03122267, transparent 15%, transparent 76%, #170e1a30),
+    linear-gradient(to right, #0416225c 0%, #0418262b 25%, transparent 47%);
+}
+.room-light::before, .room-light::after {
+  position: absolute;
+  inset: -8% 0;
+  content: "";
+  background:
+    radial-gradient(circle at 17% 14%, #fff7c39c 0, transparent 2.5px),
+    radial-gradient(circle at 26% 73%, #fff4c6c7 0, transparent 3px),
+    radial-gradient(circle at 71% 22%, #fff6c886 0, transparent 2px),
+    radial-gradient(circle at 88% 49%, #fce6928c 0, transparent 2px),
+    radial-gradient(circle at 49% 82%, #fff3c37a 0, transparent 4px);
+  background-size: 36vw 41vh;
+  opacity: .7;
+}
+.room-light::after { background-size: 46vw 65vh; filter: blur(1.4px); }
+
+.room-bar, .room-nav, .room-brand, .room-control, .room-actions, .room-start {
+  display: flex;
+  align-items: center;
+}
+.room-bar {
+  position: relative;
+  z-index: 2;
+  justify-content: space-between;
+  gap: 10px;
+  padding: max(18px, env(safe-area-inset-top)) clamp(20px, 2.5vw, 48px) 0;
+}
+.room-nav { gap: 9px; }
+.room-brand {
+  gap: 9px;
+  margin-right: 11px;
+  font-weight: 850;
+  letter-spacing: .06em;
+  font-size: 1.14rem;
+  text-shadow: 0 2px 8px #021117d9;
+}
+.room-brand img { filter: drop-shadow(0 3px 4px #0003); }
+.lookout .room-control, .room-shelf {
+  border: 1px solid #e1f6ff33;
+  background: var(--panel);
+  box-shadow: inset 0 1px #ffffff10, 0 6px 20px #03131d1f;
+  -webkit-backdrop-filter: saturate(1.2) blur(13px);
+  backdrop-filter: saturate(1.2) blur(13px);
+}
+.room-control {
+  justify-content: center;
+  white-space: nowrap;
+  min-height: 44px;
+  min-width: 44px;
+  gap: 8px;
+  border-radius: 13px;
+  font-size: .92rem;
+  font-weight: 730;
+  font-variant-numeric: tabular-nums;
+}
+.room-control:has(span) { padding: 0 14px; }
+.room-control .icon { width: 20px; height: 20px; }
+.room-control .trailing { width: 14px; }
+.room-control .icon:first-child:not(:only-child) { color: #ffd993; }
+.lookout .room-control:is(:hover, :focus-visible) { background: #12415bdd; }
+.room-copy, .room-actions, .room-shelf {
+  position: absolute;
+  left: var(--inset);
+}
+.room-copy {
+  width: var(--copy-width);
+  bottom: 39%;
+  pointer-events: none;
+  text-shadow: 0 2px 8px #06212ed9;
+}
+.room-copy h1 {
+  margin: 0;
+  font: 900 clamp(70px, min(7vw, 11.7svh), 154px)/1.095 "Noto Aquarium", var(--heading);
+  letter-spacing: .025em;
+  color: #fffaf0;
+  text-shadow: 0 .03em 0 #d3d7c4, 0 .06em .13em #0017279e;
+}
+.room-copy h1 span { display: block; }
+.room-copy p {
+  margin: clamp(20px, 3svh, 36px) 0 0;
+  font-size: clamp(15px, 1.36vw, 24px);
+  font-weight: 620;
+  letter-spacing: .02em;
+  line-height: 1.75;
+}
+.room-actions { top: 64.6%; gap: clamp(18px, 1.55vw, 30px); }
+.lookout .room-start {
+  position: relative;
+  justify-content: center;
+  gap: .64em;
+  min-height: clamp(58px, 7.5svh, 80px);
+  padding: 5px 1.13em 5px .48em;
+  border-radius: 17px;
+  border: 1px solid #ffe89a;
+  background: linear-gradient(173deg, #ffe27a, #ffc83c 78%);
+  color: #342511;
+  box-shadow: 0 5px 0 #ba701e, inset 0 2px 2px #fff6b9, 0 12px 26px #04172561;
+  font-size: clamp(1.06rem, 1.45vw, 1.5rem);
+  font-weight: 900;
+  letter-spacing: .025em;
+  transition: transform .18s, filter .18s;
+}
+.room-start .icon { width: 1em; height: 1em; stroke-width: 2.8; }
+.room-start .studio-object { width: 2.46em; transform: rotate(-11deg); }
+.room-start:hover { transform: translateY(-3px); filter: brightness(1.06); }
+.room-start:active { transform: translateY(3px); }
+.lookout .room-guide {
+  padding-block: .8em;
+  font-weight: 730;
+  font-size: .98rem;
+  text-decoration: underline;
+  text-underline-offset: .34em;
+  text-shadow: 0 1px 5px #041929;
+}
+.room-shelf {
+  bottom: max(3.3svh,env(safe-area-inset-bottom));
+  width: clamp(390px, 35vw, 640px);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: clamp(6px, .6vw, 12px);
+  border-radius: 22px;
+}
+.room-shelf button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: .38em;
+  border-radius: 14px;
+  min-width: 0;
+  padding: min(.55vw, 10px) 0;
+  font-size: clamp(.78rem, .98vw, 1.05rem);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.studio-object {
+  display: block;
+  width: 50px;
+  aspect-ratio: 1;
+  background: url("./assets/studio/objects.webp") no-repeat;
+  background-size: 300% 200%;
+  filter: drop-shadow(0 4px 3px #0004);
+  transition: transform .19s ease-out;
+}
+.object-shop { background-position: 0 0; }
+.object-book { background-position: 50% 0; }
+.object-feed { background-position: 100% 0; }
+.object-coral { background-position: 0 100%; }
+.object-log { background-position: 50% 100%; }
+.object-compass { background-position: 100% 100%; }
+.room-shelf .studio-object { width: clamp(48px, min(4.6vw, 7.5svh), 84px); }
+.room-shelf button:is(:hover, :focus-visible) { background: #f7e8cb17; color: #ffdc93; }
+:is(.room-shelf button, .dock-button):is(:hover, :focus-visible) .studio-object {
+  transform: translateY(-4px) rotate(-5deg) scale(1.08);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lighthouse { animation: beacon 5s ease-in-out infinite; }
+  .room-light::before { animation: dust 13s ease-in-out infinite alternate; }
+  .room-light::after { animation: dust 19s ease-in-out -9s infinite alternate-reverse; }
+  .room-glass::after { animation: water-light 8s ease-in-out infinite alternate; }
+  .room-copy, .room-actions, .room-shelf { animation: room-arrival .48s ease-out both; }
+  [data-mode="tank"] .game-layout { animation: approach .4s ease-out both; }
+}
+@keyframes beacon { 0%, 32%, 85%, 100% { opacity: .1; } 49%, 58% { opacity: .95; } }
+@keyframes dust { from { transform: translate(-.5%, 4%); opacity: .3; } to { transform: translate(1%, -4%); opacity: .8; } }
+@keyframes water-light { from { transform: translateX(-10%); opacity: .48; } to { transform: translateX(10%); opacity: 1; } }
+@keyframes room-arrival { from { opacity: 0; translate: 0 9px; } }
+@keyframes approach { from { opacity: .68; transform: scale(.975); } }
+
+@media (max-width: 1024px) and (min-aspect-ratio: 1/1) {
+  .lookout { --inset: 4.5vw; }
+  .room-copy h1 { font-size: clamp(48px, 7.8vw, 80px); }
+  .room-copy p { font-size: clamp(.79rem, 1.7vw, 1rem); }
+  .room-shelf { width: max(340px, 40vw); }
+  .room-shelf .studio-object { width: 44px; }
+  .lookout .room-start { font-size: 1rem; min-height: 50px; }
+  .lookout .room-guide { font-size: .87rem; }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 540px) {
+  .lookout { min-height: 320px; --inset: max(3.8vw, env(safe-area-inset-left)); }
+  .room-bar {
+    padding: 8px max(2.5vw, env(safe-area-inset-right)) 0 var(--inset);
+  }
+  .room-nav { gap: 5px; }
+  .room-brand { font-size: .9rem; }
+  .room-brand img { width: 30px; height: 30px; }
+  .room-control { min-width: 36px; min-height: 36px; font-size: .78rem; gap: 5px; }
+  .room-control:has(span) { padding: 0 10px; }
+  .room-control .icon { width: 16px; }
+  .room-copy { bottom: 50%; width: 42vw; }
+  .room-copy h1 { font-size: min(7.4vw, 11svh); }
+  .room-copy h1 span { display: inline; }
+  .room-copy p { margin-top: 2svh; font-size: clamp(12px, 1.7vw, 16px); line-height: 1.5; }
+  .room-actions { top: 53.5%; gap: 12px; }
+  .lookout .room-start { font-size: .88rem; min-height: 42px; padding-block: 0; border-radius: 12px; }
+  .lookout .room-guide { font-size: .78rem; }
+  .room-shelf {
+    width: clamp(282px, 41vw, 430px);
+    bottom: max(2svh, env(safe-area-inset-bottom));
+    padding: 3px;
+    border-radius: 15px;
+  }
+  .room-shelf .studio-object { width: min(10svh, 44px); }
+  .room-shelf button { font-size: .69rem; padding-block: 2px; gap: 2px; }
+}
+@media (max-width: 630px) {
+  .room-brand { display: none; }
+  .desk-log { display: none; }
+}
+@media (max-aspect-ratio: 1/1) {
+  body { --room-image: url("./assets/studio/lookout-portrait.webp"); }
+  .lookout { --inset: 5vw; min-height: 560px; }
+  .room-art { height: 100%; }
+  .room-glass { left: 4.8%; top: 39%; width: 90.4%; height: 31%; }
+  .lighthouse { left: 92.7%; top: 12%; }
+  .desk-food { left: 86%; top: 76.4%; width: 14%; height: 6.6%; }
+  .desk-log { left: 70%; top: 83%; width: 30%; height: 5%; }
+  .room-light { background: linear-gradient(180deg, #07192482, #05192b4f 21%, transparent 34%, transparent 72%, #120c1761); }
+  .room-bar { padding: max(12px, env(safe-area-inset-top)) 3.5vw 0; }
+  .room-brand { display: none; }
+  .room-control { min-height: 42px; min-width: 42px; gap: 5px; font-size: .83rem; }
+  .room-control:has(span) { padding: 0 10px; }
+  .room-control .icon { width: 18px; height: 18px; }
+  .room-nav { gap: 6px; }
+  .room-copy { bottom: auto; top: max(11%, calc(env(safe-area-inset-top) + 56px)); width: calc(100% - 2 * var(--inset)); }
+  .room-copy h1 { font-size: clamp(36px, min(12vw, 7.2svh), 82px); line-height: 1.18; }
+  .room-copy h1 span { display: inline; }
+  .room-copy p { font-size: clamp(13px, min(3.9vw, 2.16svh), 21px); margin-top: 1.4svh; line-height: 1.6; }
+  .room-actions { left: 50%; top: 77%; transform: translateX(-50%); white-space: nowrap; gap: 17px; }
+  .lookout .room-start { min-height: min(6.6svh, 64px); padding: .2em .8em .2em .36em; border-radius: 14px; font-size: clamp(1rem, 2.15svh, 1.27rem); }
+  .room-start .studio-object { width: 2.2em; }
+  .lookout .room-guide { font-size: .85rem; }
+  .room-shelf {
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(95%, 540px);
+    padding: min(.9svh, 9px) 3px;
+    border-radius: 18px;
+    bottom: max(1.65svh, min(env(safe-area-inset-bottom), 4svh));
+  }
+  .room-shelf .studio-object { width: min(12.7vw, 6svh, 64px); }
+  .room-shelf button { padding-block: 2px; font-size: clamp(.7rem, 3.12vw, .94rem); gap: .32em; }
+}
+@media (max-aspect-ratio: 1/1) and (max-height: 720px) {
+  .room-actions { top: 76.5%; }
+  .room-shelf { padding-block: 3px; }
+  .room-shelf button { font-size: .72rem; gap: .2em; }
+  .room-shelf .studio-object { width: min(11.5vw, 5.7svh); }
+}
+@media (max-width: 355px) {
+  .room-nav { gap: 3px; }
+  .room-control { font-size: .75rem; min-height: 38px; min-width: 36px; }
+  .room-control:has(span) { padding: 0 7px; }
+  .room-control .icon { width: 16px; }
+  .room-control .trailing { width: 11px; }
+  .room-shelf { width: calc(100% - 12px); }
+  .room-shelf button { font-size: .68rem; }
+}
+@media (max-width: 320px) {
+  .room-nav [data-panel="compendium"] .icon { display: none; }
+  .room-control:has(span) { padding: 0 5px; }
+  .room-bar { gap: 3px; }
+}
+
+/* Close-up view of the same aquarium, with instruments around the glass. */
+[data-mode="tank"]::before {
+  position: fixed;
+  inset: -22px;
+  z-index: -1;
+  content: "";
+  background: linear-gradient(115deg, #02152290, #08223360 54%, #04142194), var(--room-image) center / cover;
+  filter: blur(14px);
+}
+.masthead {
+  border-color: #f3debb36;
+  background: linear-gradient(155deg, #0a2535de, #0a1c2dcf);
+  box-shadow: 0 8px 30px #00122133;
+}
+.masthead-inner { min-height: 66px; }
+.wordmark { color: var(--cream); text-align: left; }
+.brand-subtitle { color: #f6dcb5; letter-spacing: .1em; }
+.rank-name, #xp-text { color: var(--cream); }
+.currency, .masthead .square-button, .habitat-actions .button, .tank-utility .button {
+  border-color: #cbe9eb38;
+  background: #041c2ab0;
+  color: #fff9ec;
+  box-shadow: inset 0 1px #efffff12, 0 2px 6px #020c1629;
+}
+.currency-gold { color: #ffe497; }
+.currency-shell { color: #ffd5dc; }
+.currency-pearl { color: #e1ddff; }
+.masthead .square-button:not(:disabled):hover,
+.habitat-actions .button:hover, .tank-utility .button:not(:disabled):hover {
+  background: #1e5260;
+  border-color: #ecdead80;
+}
+.habitat-actions .button .icon, .tank-utility .button .icon { color: #f6d498; }
+.habitat-header { color: var(--cream); align-items: center; }
+.habitat-header > div:first-child { display: flex; align-items: center; gap: 13px; }
+.habitat-eyebrow {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #f5d69f;
+  font-size: .84rem;
+}
+.habitat-eyebrow .icon { width: 21px; height: 21px; }
+.habitat-header h2 {
+  font-size: clamp(1.68rem, 2.2vw, 2.45rem);
+  color: inherit;
+  text-shadow: 0 2px 8px #081d2c80;
+}
+.habitat-actions { margin: 0; }
+.starter-path:not([hidden]) {
+  border: 1px solid #bde2e13b;
+  background: linear-gradient(150deg, #093548df, #0a2736df);
+  color: var(--cream);
+  box-shadow: inset 0 1px #fff1, 0 6px 18px #001b2b1a;
+}
+.starter-symbol {
+  background: #103442;
+  color: var(--brass);
+  border-color: #e8c79959;
+}
+.starter-copy p, .starter-controls .starter-skip { color: #c4dee5; }
+.starter-controls .starter-skip:not(:disabled):hover { background: #ffffff1a; border-color: transparent; }
+.starter-controls .button-primary, .income-card .button-gold, .dock-feed {
+  background: linear-gradient(155deg, #ffed9d, #ffbe44);
+  border-color: #ffea99;
+  box-shadow: 0 2px #bd771e, inset 0 1px 2px #fff4cc;
+  color: #4e2c13;
+}
+.starter-controls .button-primary:not(:disabled):hover, .income-card .button-gold:not(:disabled):hover {
+  background: #ffdf77;
+  color: #4e2c13;
+}
+.tank-stage::after {
+  z-index: 1;
+  background: linear-gradient(90deg, #e5ffff38, transparent 1.45% 97.4%, #d1e8ed18 98%, #d4fcff30),
+    linear-gradient(0deg, #041d3c4d, transparent 21% 83%, #dffbff15 97%, #ecffff63);
+  box-shadow: inset 0 2px 1px #eaffffad, inset 0 -2px #e5fffd5c, inset 0 0 24px #00243955;
+}
+.tank-stage .tank-pickups { z-index: 2; }
+.tank-pill, .tank-hint {
+  background: #041e32a3;
+  border-color: #dcffff70;
+  color: #fff9eb;
+  box-shadow: 0 5px 20px #06131f21, inset 0 1px #fff1;
+}
+.tank-pill .icon, .tank-pill strong, .tank-hint .icon { color: inherit; }
+.tank-pill:not(:disabled):hover { background: #14536c; border-color: #ecffffa1; }
+.tank-pill:is(.is-full, .is-ready) { color: #533416; background: #ffe7a2e8; }
+.tank-pill:is(.is-full, .is-ready):hover { background: #ffebb7; }
+.action-dock { margin-top: 13px; padding: 6px 8px; }
+.dock-button { font-size: .89rem; border-radius: 15px; }
+.dock-button .studio-object { width: 45px; }
+.dock-button.dock-feed:disabled { opacity: .76; }
+.tank-utility { justify-content: center; }
+.tank-utility .button { border-radius: 13px; }
+
+.dashboard, .game-guide {
+  --ink: #fff9ea;
+  --muted: #c5dfe5;
+  --gold: #ffe0a0;
+  --lagoon: #98decf;
+}
+.dashboard-card, .game-guide {
+  border: 1px solid #d6f7ff38;
+  background: linear-gradient(145deg, #143746ea, #071f30e0);
+  box-shadow: inset 0 1px #ffffff10, 0 6px 24px #02132130;
+  border-radius: 20px;
+}
+.dashboard .card-header { min-height: 57px; }
+.card-icon {
+  border-color: #ffdc9c52;
+  background: #fddd9921;
+  color: #ffdc93;
+  box-shadow: none;
+}
+.card-icon-mint { border-color: #78dfd652; background: #a0f4da1c; color: #94e4d7; }
+.quest-entry { background: #ddfeff0d; border-color: #d2f4ff13; }
+.quest-entry.is-complete { background: #205a5578; border-color: #6beec152; }
+.quest-marker, .quest-entry.is-claimed .quest-marker { color: #a5e5dc; background: #82e0d414; }
+.quest-claim { color: #473119; }
+.quest-track, .dashboard .meter { background: #041b2cbd; box-shadow: inset 0 1px 2px #00132170; }
+.quest-track > span { background: #7edac3; }
+.stat-water { color: #86e3ff; }
+.stat-heart { color: #ffa3ba; }
+#pending-count { color: #ffedb7; }
+.income-rate { color: #d3e6e7; }
+.income-icon { background: #0b202e; border-color: #ddbd7d59; box-shadow: inset 0 1px 5px #02151e; }
+.harvest-amount { background: #091b2c85; border-color: #dffbff30; }
+.harvest-shell { color: #ffd5df; }
+.harvest-pearl { color: #e5e2ff; }
+.harvest-button { background: #235260; border-color: #8cbaba7d; color: #ebfffc; box-shadow: none; }
+.harvest-button:not(:disabled):hover { background: #2a6671; border-color: #ceefeea3; color: #ffffff; }
+.game-guide { color: var(--cream); }
+.st-support { color: var(--cream); }
+.game-guide-links .button { background: #ffffff0e; border-color: #cde9e83d; box-shadow: none; }
+.game-guide-links .button:hover { background: #235260; }
+#game-dialog {
+  border-color: #f2d59d;
+  background: linear-gradient(140deg, #fffdf6, #e6f5f4 85%);
+  box-shadow: inset 0 1px #fff, 0 28px 90px #000c1b73;
+}
+#game-dialog::backdrop { background: #03162780; }
+.dialog-header {
+  color: #fff8e9;
+  border-color: #edce92;
+  background: linear-gradient(128deg, #143a4c, #0b2c40 50%, #154454);
+  box-shadow: 0 4px 15px #13324120;
+}
+.dialog-header .dialog-kicker { color: #f5d99e; }
+.dialog-header .square-button { color: #fff; background: #ffffff0d; border-color: #defdf955; box-shadow: none; }
+.dialog-header .square-button:hover { background: #ffffff24; }
+.dialog-header :focus-visible { outline-color: #ffe4a7; }
+.dialog-card { border-color: #fffdf4; box-shadow: 0 4px 12px #07303f12; }
+.dialog-card-art { background-color: #e6efeb; }
+.dialog-card-art[data-species] {
+  background: radial-gradient(ellipse at 52% 45%, #e1fdf0a8, transparent 70%),
+    linear-gradient(155deg, #b9e8e9 0%, #87bccb 100%);
+}
+.dialog-card-art[data-species] canvas { filter: drop-shadow(0 5px 4px #18465c36); }
+.dialog-card-art[data-species].is-undiscovered canvas { filter: brightness(.4) saturate(.35); }
+#dialog-content .button:focus-visible { outline-offset: 2px; }
+.dialog-header > div { flex: 1; }
+.dialog-header .studio-object { width: 54px; }
+.quest-reward .resource-sprite, .dialog-cost .resource-sprite {
+  display: inline-block;
+  vertical-align: middle;
+  width: 1.4em;
+  height: 1.4em;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .room-shelf, .lookout .room-control, .dashboard-card, .tank-pill, .tank-hint, .action-dock, .masthead, .game-guide {
+    background: #0e2d3e;
+  }
+}
+@media (max-width: 790px) {
+  .dashboard { gap: 10px; }
+  .habitat-header { align-items: center; }
+  .habitat-header > div:first-child { display: block; }
+  .habitat-eyebrow { display: none; }
+  .habitat-header h2 { font-size: clamp(1.18rem, 5.5vw, 1.8rem); }
+  .tank-stage { height: clamp(370px, 56svh, 550px); }
+  .game-guide { margin-top: 16px; }
+}
+@media (min-width: 791px) and (max-height: 750px) {
+  .tank-stage { height: clamp(300px, 52svh, 385px); }
+}
+@media (max-width: 520px) {
+  .masthead-inner { min-height: 57px; }
+  .game-shell { padding-top: 11px; }
+  .habitat-header { margin-bottom: 10px; }
+  .habitat-actions .button { min-height: 38px; }
+  .action-dock { margin-top: 11px; padding: 4px; }
+  .dock-button { font-size: .72rem; gap: .22rem; padding-block: 4px; }
+  .dock-button .studio-object { width: 36px; }
+  .tank-utility .button { border-radius: 11px; }
+  .tank-pill { min-height: 36px; }
+  .dialog-header .studio-object { width: 42px; }
+}
+@media (max-width: 350px) {
+  .dialog-header .studio-object { display: none; }
+  .dock-button { font-size: .67rem; }
+}
+@media (max-width: 520px) and (max-height: 659px) {
+  .tank-stage { height: clamp(265px, 50svh, 330px); }
+}
+@media (max-width: 300px) {
+  .habitat-header { align-items: start; }
+}

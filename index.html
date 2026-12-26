@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#e1f7f8">
+  <meta name="theme-color" content="#102d39">
   <meta name="description" content="《台灣水族箱・潮汐小境》是免費線上養魚遊戲。照顧 18 種 Q 版台灣海魚、撿信物和培育幼魚，探索墾丁、綠島、澎湖、東北角、小琉球、台江、花蓮石梯坪及馬祖八座棲地。">
   <meta name="robots" content="max-image-preview:large">
   <title>台灣水族箱・潮汐小境｜免費線上養魚遊戲</title>
@@ -14,19 +14,19 @@
   <meta property="og:url" content="https://aquarium.sectools.tw/">
   <meta property="og:title" content="台灣水族箱・潮汐小境｜免費線上養魚遊戲">
   <meta property="og:description" content="從墾丁珊瑚礁出發，養成 18 種 Q 版台灣海魚，探索八座礁岸和潟湖。">
-  <meta property="og:image" content="https://aquarium.sectools.tw/assets/share-card.jpg?v=12">
+  <meta property="og:image" content="https://aquarium.sectools.tw/assets/studio/share.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="台灣水族箱・潮汐小境，花蓮石梯坪與三種 Q 版海魚">
+  <meta property="og:image:alt" content="台灣水族箱・潮汐小境，夕陽下的海邊觀察室與三尾 Q 版海魚">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="台灣水族箱・潮汐小境｜免費線上養魚遊戲">
   <meta name="twitter:description" content="從墾丁珊瑚礁出發，養成 18 種 Q 版台灣海魚，探索八座礁岸和潟湖。">
-  <meta name="twitter:image" content="https://aquarium.sectools.tw/assets/share-card.jpg?v=12">
-  <meta name="twitter:image:alt" content="台灣水族箱・潮汐小境，花蓮石梯坪與三種 Q 版海魚">
+  <meta name="twitter:image" content="https://aquarium.sectools.tw/assets/studio/share.jpg">
+  <meta name="twitter:image:alt" content="台灣水族箱・潮汐小境，夕陽下的海邊觀察室與三尾 Q 版海魚">
   <link rel="icon" href="./assets/tidelight.png" type="image/png">
-  <link rel="preload" href="./assets/reef.webp" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="./style.css?v=17">
+  <link rel="stylesheet" href="./style.css?v=18">
+  <link rel="stylesheet" href="./studio.css?v=1">
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -47,7 +47,7 @@
           "alternateName": "Tidelight Aquarium",
           "url": "https://aquarium.sectools.tw/",
           "description": "免費線上養魚遊戲。照顧 18 種台灣海魚，替魚兒取名、收集信物、培育幼魚，並探索墾丁、綠島、澎湖、東北角、小琉球、台江、花蓮石梯坪及馬祖八座棲地。",
-          "image": "https://aquarium.sectools.tw/assets/share-card.jpg?v=12",
+          "image": "https://aquarium.sectools.tw/assets/studio/share.jpg",
           "genre": "水族箱經營遊戲",
           "gamePlatform": "Web browser",
           "inLanguage": "zh-Hant-TW",
@@ -57,7 +57,7 @@
       ]
     }
   </script>
-  <script type="module" src="./game.js?v=20"></script>
+  <script type="module" src="./game.js?v=21"></script>
 <style>
 /* SecTools.tw support */
 .st-support { display: flex; justify-content: center; align-items: center; box-sizing: border-box; width: 100%; padding: 16px 12px; }
@@ -75,7 +75,7 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
 @media print { .st-support, a.st-coffee { display: none; } }
 </style>
 </head>
-<body>
+<body data-mode="room">
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="icon-shell" viewBox="0 0 24 24"><path d="M12 20c-2.5 0-3.6-1.3-3.6-2.6C5 16 3 13.8 3 11.5a2.6 2.6 0 0 1 2.1-2.6 3 3 0 0 1 3.6-3.3 3.3 3.3 0 0 1 6.6 0A3 3 0 0 1 18.9 9a2.6 2.6 0 0 1 2.1 2.6c0 2.3-2 4.5-5.4 5.9 0 1.3-1.1 2.5-3.6 2.5Z"/><path d="m6 9 3.5 4.9m8.5-4.9-3.5 4.9M12 7v7"/></symbol>
     <symbol id="icon-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5c1.4 2 2.6 3 4.5 4.5-1.9 1.5-3.1 2.5-4.5 4.5-1.4-2-2.6-3-4.5-4.5 1.9-1.5 3.1-2.5 4.5-4.5Z"/></symbol>
@@ -106,12 +106,64 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
     <symbol id="icon-clean" viewBox="0 0 24 24"><path d="M8.5 7.2c.7 3 1.7 4 4.7 4.8-3 .7-4 1.7-4.7 4.8-.8-3.1-1.8-4.1-4.8-4.8 3-.8 4-1.8 4.8-4.8Zm9-3.7c.4 1.9 1.1 2.6 3 3-1.9.5-2.6 1.1-3 3-.5-1.9-1.2-2.5-3-3 1.8-.4 2.5-1.1 3-3Zm-.5 11c.4 1.7 1 2.3 2.7 2.8-1.7.4-2.3 1-2.7 2.8-.5-1.8-1.1-2.4-2.8-2.8 1.7-.5 2.3-1.1 2.8-2.8Z"/></symbol>
   </svg>
 
+  <section class="lookout" aria-labelledby="room-title">
+    <div class="room-art">
+      <picture>
+        <source media="(max-aspect-ratio: 1/1)" srcset="./assets/studio/lookout-portrait.webp">
+        <img src="./assets/studio/lookout.webp" fetchpriority="high" alt="" width="1672" height="941">
+      </picture>
+      <button type="button" class="room-glass" id="room-glass" data-action="approach" aria-label="走近魚缸" title="走近魚缸"></button>
+      <span class="lighthouse" aria-hidden="true"></span>
+      <button type="button" class="desk-prop desk-log" data-panel="journal" aria-label="翻開桌上的航海日誌" title="航海日誌"></button>
+      <button type="button" class="desk-prop desk-food" data-action="room-feed" aria-label="拿起桌上的飼料餵魚" title="撒下飼料"></button>
+    </div>
+    <div class="room-light" aria-hidden="true"></div>
+    <header class="room-bar">
+      <div class="room-nav">
+        <a href="./about/" class="room-brand"><img src="./assets/tidelight.png" width="36" height="36" alt=""><span>潮汐小境</span></a>
+        <button type="button" class="room-control room-location" data-panel="habitats">
+          <svg class="icon" aria-hidden="true"><use href="#icon-compass"/></svg>
+          <span id="room-habitat">墾丁珊瑚礁</span>
+          <svg class="icon trailing" aria-hidden="true"><use href="#icon-chevron"/></svg>
+        </button>
+      </div>
+      <div class="room-nav">
+        <button class="room-control" type="button" data-panel="compendium" title="魚類圖鑑">
+          <svg class="icon" aria-hidden="true"><use href="#icon-fish"/></svg>
+          <span class="sr-only">已登錄魚種</span><span id="room-count">3 / 18</span>
+        </button>
+        <button class="room-control" type="button" data-action="room-sound" id="room-sound" aria-label="遊戲音效" aria-pressed="false" title="開啟音效">
+          <svg class="icon" aria-hidden="true"><use href="#icon-mute"/></svg>
+        </button>
+        <button class="room-control" type="button" data-panel="settings" title="設定與存檔" aria-label="設定與存檔"><svg class="icon" aria-hidden="true"><use href="#icon-settings"/></svg></button>
+      </div>
+    </header>
+    <div class="room-copy">
+      <h1 id="room-title"><span>台灣</span><span>水族箱</span></h1>
+      <p>撒一把飼料，等小魚游過來。<br>從墾丁出發，收集 18 種台灣海魚。</p>
+    </div>
+    <div class="room-actions">
+      <button type="button" class="room-start" id="room-start" data-action="room-start">
+        <span class="studio-object object-feed" aria-hidden="true"></span>
+        <span id="room-start-label">餵魚開飯</span>
+        <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg>
+      </button>
+      <a class="room-guide" href="./guide/">怎麼玩</a>
+    </div>
+    <nav class="room-shelf" aria-label="觀察室工具">
+      <button type="button" data-panel="shop"><span class="studio-object object-shop" aria-hidden="true"></span>魚種商店</button>
+      <button type="button" data-panel="compendium"><span class="studio-object object-book" aria-hidden="true"></span>魚類圖鑑</button>
+      <button type="button" data-panel="decorate"><span class="studio-object object-coral" aria-hidden="true"></span>佈置魚缸</button>
+      <button type="button" data-panel="journal"><span class="studio-object object-log" aria-hidden="true"></span>航海日誌</button>
+      <button type="button" data-panel="observations"><span class="studio-object object-compass" aria-hidden="true"></span>海域觀察</button>
+    </nav>
+  </section>
   <header class="masthead">
     <div class="masthead-inner">
-      <div class="wordmark">
-        <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#icon-shell"/></svg></span>
-        <div><h1 class="brand-title">台灣水族箱</h1><p class="brand-subtitle">潮汐小境</p></div>
-      </div>
+      <button type="button" class="wordmark" data-action="room" title="回到觀察室" aria-label="台灣水族箱，回到觀察室">
+        <img src="./assets/tidelight.png" class="brand-mark" width="42" height="42" alt="">
+        <span><span class="brand-title">台灣水族箱</span><span class="brand-subtitle">回到觀察室</span></span>
+      </button>
 
       <div class="player-status">
         <div class="rank" aria-label="水族箱等級">
@@ -181,19 +233,19 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
 
         <nav class="action-dock" aria-label="水族箱操作">
           <button type="button" class="dock-button" data-action="shop">
-            <span class="dock-icon"><svg class="icon" aria-hidden="true"><use href="#icon-fish"/></svg></span><span>魚種商店</span>
+            <span class="studio-object object-shop" aria-hidden="true"></span><span>魚種商店</span>
           </button>
           <button type="button" class="dock-button" data-action="compendium">
-            <span class="dock-icon"><svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg></span><span>魚類圖鑑</span>
+            <span class="studio-object object-book" aria-hidden="true"></span><span>魚類圖鑑</span>
           </button>
           <button type="button" class="dock-button dock-feed" id="feed-button" data-action="feed">
-            <span class="dock-icon"><svg class="icon" aria-hidden="true"><use href="#icon-feed"/></svg></span><span>餵食</span>
+            <span class="studio-object object-feed" aria-hidden="true"></span><span>餵食</span>
           </button>
           <button type="button" class="dock-button" data-action="decorate">
-            <span class="dock-icon"><svg class="icon" aria-hidden="true"><use href="#icon-coral"/></svg></span><span>佈置魚缸</span>
+            <span class="studio-object object-coral" aria-hidden="true"></span><span>佈置魚缸</span>
           </button>
           <button type="button" class="dock-button" data-action="journal">
-            <span class="dock-icon"><svg class="icon" aria-hidden="true"><use href="#icon-journal"/></svg></span><span>航海日誌</span>
+            <span class="studio-object object-log" aria-hidden="true"></span><span>航海日誌</span>
           </button>
         </nav>
         <nav class="tank-utility" aria-label="收藏、探索和分享">

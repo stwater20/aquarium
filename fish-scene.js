@@ -128,11 +128,11 @@ function clown(ctx, phase, openness, happy) {
     linear(ctx, 5, -56, 1, -27, [0, '#ffbe6a'], [.27, '#9c5145'], [1, '#432838']), '#5b3440', 2);
   shape(ctx, 'M-14 32Q-3 58 20 56Q37 49 38 35Z',
     linear(ctx, 9, 34, 9, 57, [0, '#dd8648'], [1, '#894745']), '#603b42', 1.6);
-  const bodyPath = shape(ctx, body, linear(ctx, -15, -53, 24, 56, [0, '#f7bd7a'], [.22, '#a66046'],
-    [.49, '#693c46'], [.72, '#a75c50'], [1, '#f4a869']), '#5c3b46', 2.4);
+  const bodyPath = shape(ctx, body, linear(ctx, -15, -53, 24, 56, [0, '#ffce78'], [.22, '#cd6931'],
+    [.49, '#7b3b37'], [.72, '#c65a36'], [1, '#ffbd74']), '#59313a', 2.4);
   ctx.save();
   ctx.clip(bodyPath);
-  glow(ctx, 63, 10, 56, 'rgba(255,191,111,.92)');
+  glow(ctx, 63, 10, 60, 'rgba(255,164,60,.95)');
   const band = linear(ctx, 0, -48, 0, 49, [0, '#ffffee'], [.49, '#fff7ea'], [1, '#d2b6c9']);
   shape(ctx, 'M-64-29Q-54-11-54 1Q-54 17-45 24L-61 32Q-67 9-66-12Z', band, '#4b333b', 2.2);
   shape(ctx, 'M-29-54Q-19-37-13-16Q-9-7-3 1Q1 11 1 21Q2 38 13 52L-8 55Q-24 40-26 24Q-25 13-34 2Q-43-18-49-45Z',
@@ -1110,7 +1110,7 @@ export function drawDecorationPortrait(canvas, id) {
 }
 
 const starterAnchors = [
-  [.31, .48], [.53, .31], [.70, .59], [.39, .69],
+  [.275, .52], [.53, .275], [.73, .57], [.39, .69],
   [.72, .38], [.21, .34], [.54, .57], [.79, .49],
 ];
 const anchors = [
@@ -1221,18 +1221,38 @@ export function createScene(canvas, { onFishClick } = {}) {
   let staticTimer = 0;
   let destroyed = false;
 
+  function mouth(fish) {
+    const reach = fish.art.width * fishScale(fish) * .39 / Math.max(1, width);
+    return { x: fish.x + reach * fish.facing, y: fish.y };
+  }
+
   function updatePositions(dt) {
     const motionBlend = motion.matches ? 0 : 1 - Math.exp(-elapsed * 1.15);
+    const compact = width < 520 || height < 330;
     swimmers.forEach((fish, index) => {
       const swimTime = elapsed * fish.speed;
-      const range = width < 600 ? .095 : .128;
+      const range = compact ? .072 : .12;
       const rangeX = Math.min(range, fish.goalX - .15, .85 - fish.goalX);
-      const rangeY = Math.min(.11, fish.goalY - .20, .80 - fish.goalY);
+      const rangeY = Math.min(compact ? .067 : .095, fish.goalY - .20, .80 - fish.goalY);
       const pathX = fish.goalX + Math.sin(swimTime + fish.phase) * rangeX * motionBlend;
       const pathY = fish.goalY + Math.sin(swimTime * .73 + fish.phase) * rangeY * motionBlend;
-      const angle = index * 2.34;
-      const targetX = meal ? clamp(meal.x + Math.cos(angle) * (.08 + index * .008), .15, .85) : pathX;
-      const targetY = meal ? clamp(meal.y + Math.sin(angle) * .11 + .04, .19, .78) : pathY;
+      let targetX = pathX;
+      let targetY = pathY;
+      if (meal) {
+        // Approach from each swimmer's own side. Let the front three eat
+        // around the falling pellets while the rest circle the outside.
+        const side = Math.sign(fish.goalX - .5);
+        if (index < 3) {
+          const reach = fish.art.width * fishScale(fish) * .48 / Math.max(1, width);
+          const above = index === 1;
+          const sink = (3.4 - meal.life) * .038;
+          targetX = clamp(meal.x + side * (reach + (above ? -.025 : .035)), .15, .85);
+          targetY = clamp(meal.y + sink - (above ? .21 : .015), .20, .79);
+        } else {
+          targetX = clamp(meal.x + (pathX - .5) * .72 + side * .094, .15, .85);
+          targetY = clamp(meal.y + pathY - .46, .2, .8);
+        }
+      }
       const steering = motion.matches ? 1 : 1 - Math.exp(-dt * (meal ? 2.06 : .9));
       fish.x = mix(fish.x, targetX, steering);
       fish.y = mix(fish.y, targetY, steering);
@@ -1270,8 +1290,30 @@ export function createScene(canvas, { onFishClick } = {}) {
     ctx.globalAlpha = 1;
   }
 
+  function paintBubbleTrail() {
+    ctx.save();
+    const unit = clamp(height / 380, .65, 1.25);
+    // Different rise speeds break the trail into small clusters around the aerator.
+    for (let index = 0; index < 19; index++) {
+      const phase = index * 2.4;
+      const rise = (index * .382 + elapsed * (.095 + (index % 5) * .009)) % 1;
+      const y = height * (.86 - rise * .84);
+      const x = width * .837 + unit * (Math.sin(phase) * 11 + Math.sin(rise * 15 + phase) * (5 + rise * 12));
+      const radius = unit * (1.35 + (index % 4) * .87) * (.7 + rise);
+      ctx.globalAlpha = Math.min(1, rise * 6, (1 - rise) * 9) * .8;
+      ctx.lineWidth = .85;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, TAU);
+      ctx.strokeStyle = palette.bubble;
+      ctx.stroke();
+      disk(ctx, x - radius * .32, y - radius * .47, radius * .32, radius * .17, '#f5fcff', -.57);
+      disk(ctx, x + radius * .35, y + radius * .48, radius * .21, radius * .12, palette.light, -.51);
+    }
+    ctx.restore();
+  }
+
   function fishScale(fish) {
-    const size = Math.pow(clamp(Math.min(width / 920, height / 580), .4, 1.36), .62);
+    const size = Math.pow(clamp(Math.min(width / 920, height / 580), .25, 1.36), .62);
     const ageScale = fish.item.juvenile ? .61 : 1;
     const crowdScale = swimmers.length > 7 ? .87 * Math.min(1, Math.sqrt(16 / swimmers.length)) : 1;
     return ageScale * size * fish.art.size * (.84 + fish.y * .26) * crowdScale;
@@ -1285,7 +1327,7 @@ export function createScene(canvas, { onFishClick } = {}) {
       : 1;
     const intensity = progress === 1 ? 0 : Math.sin(Math.PI * progress) * (fish.reaction.kind === 'soothe' ? .56 : 1);
     const beat = Math.sin(progress * TAU * (gesture.beats + Number(friendly)));
-    const nearFood = Boolean(meal && Math.hypot(fish.x - meal.x, fish.y - meal.y) < .16);
+    const nearFood = Boolean(meal && Math.abs(mouth(fish).x - meal.x) < .1);
     const happy = nearFood || intensity > .28;
     const swimBeat = elapsed * 2.1 + fish.phase;
     const bounce = motion.matches ? 0 : Math.sin(swimBeat) * (happy ? .051 : .031);
@@ -1298,12 +1340,15 @@ export function createScene(canvas, { onFishClick } = {}) {
     const travel = gesture.travel * intensity * Math.sin(progress * TAU) * motionScale * heading;
     const scale = fishScale(fish);
     const swell = gesture.swell * intensity;
-    const stretchX = Math.max(Math.abs(fish.facing), .16) * heading * (1 + bounce + swell);
+    // Keep the body round as the swimmer banks and turns away.
+    const turn = 1 - Math.abs(fish.facing);
+    const stretchX = (1 - turn * .46) * heading * (1 + bounce + swell);
     const stretchY = 1 - bounce + swell * .92;
     const belly = Math.min(width / 2, fish.art.width * scale * Math.abs(stretchX) * .46);
     const x = intensity > 0 ? clamp(fish.x * width + travel, belly, width - belly) : fish.x * width;
     const y = fish.y * height + bounce * 99 - rise * (1 + beat * .16);
-    const tilt = motion.matches ? 0 : Math.sin(swimBeat) * (happy ? .09 : .058) + gesture.tilt * beat * intensity;
+    const tilt = motion.matches ? 0 : Math.sin(swimBeat) * (happy ? .09 : .058)
+      + gesture.tilt * beat * intensity - heading * turn * .16;
     const phase = elapsed * (fish.art.finSpeed ?? 4.2) + fish.phase + beat * intensity * .91;
     return { x, y, scale, stretchX, stretchY, tilt, phase, openness, happy };
   }
@@ -1327,6 +1372,21 @@ export function createScene(canvas, { onFishClick } = {}) {
       fish.art.paint(ctx, pose.phase, pose.openness, pose.happy);
       ctx.restore();
     }
+  }
+
+  function paintReflectedLight() {
+    const band = width * .36;
+    const center = width * (.44 + Math.sin(elapsed * .54) * .28);
+    ctx.save();
+    ctx.translate(center, 0);
+    ctx.transform(1, 0, -.42, 1, 0, 0);
+    ctx.globalCompositeOperation = 'source-atop';
+    ctx.fillStyle = linear(ctx, -band, 0, band, 0,
+      [0, 'transparent'], [.24, palette.light + '09'], [.33, palette.light + '23'],
+      [.39, palette.light + '05'], [.51, palette.light + '19'], [.75, 'transparent'],
+      [.82, palette.light + '13'], [1, 'transparent']);
+    ctx.fillRect(-band, 0, band * 2, height);
+    ctx.restore();
   }
 
   function paintDecorations() {
@@ -1371,15 +1431,17 @@ export function createScene(canvas, { onFishClick } = {}) {
     ctx.clearRect(0, 0, width, height);
     paintAtmosphere();
     paintDecorations();
+    paintBubbleTrail();
     paintSwimmers();
+    paintReflectedLight();
     paintPellets();
     paintEffects();
   }
 
   function cheerAtMeal() {
     if (!meal || meal.cheered.size >= 3 || elapsed < meal.nextHeartAt) return;
-    const fish = swimmers.find((swimmer) => !meal.cheered.has(swimmer.id) &&
-      Math.hypot(swimmer.x - meal.x, swimmer.y - meal.y) < .137);
+    const fish = swimmers.find((swimmer) => !meal.cheered.has(swimmer.id)
+      && Math.abs(mouth(swimmer).x - meal.x) < .1 && Math.abs(swimmer.y - meal.y) < .24);
     if (!fish) return;
     meal.cheered.add(fish.id);
     meal.nextHeartAt = elapsed + .47;
@@ -1409,10 +1471,11 @@ export function createScene(canvas, { onFishClick } = {}) {
       particle.life -= dt * 1.23;
     }
     particles = particles.filter((particle) => particle.life > 0);
+    const mouths = pellets.length ? swimmers.map(mouth) : [];
     for (const pellet of pellets) {
       pellet.y += pellet.speed * dt;
-      const fishReached = pellet.life < 2.55 && swimmers.some((fish) =>
-        Math.hypot(fish.x - pellet.x, fish.y - pellet.y) < .044);
+      const fishReached = pellet.life < 2.55 && mouths.some(({ x, y }) =>
+        Math.hypot(x - pellet.x, y - pellet.y) < .055);
       pellet.life -= dt * (fishReached ? 6 : 1);
     }
     pellets = pellets.filter((pellet) => pellet.life > 0);
@@ -1447,10 +1510,9 @@ export function createScene(canvas, { onFishClick } = {}) {
   }
 
   function resize() {
-    const rect = canvas.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    width = rect.width;
-    height = rect.height;
+    if (!canvas.clientWidth || !canvas.clientHeight) return;
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.max(1, Math.round(width * dpr));
     canvas.height = Math.max(1, Math.round(height * dpr));
@@ -1627,7 +1689,7 @@ export function createScene(canvas, { onFishClick } = {}) {
       const y = clamp(point.y, .20, .75);
       meal = motion.matches ? null : { x, y, life: 3.4, cheered: new Set(), nextHeartAt: elapsed + .58 };
       pellets = Array.from({ length: 12 }, (_, index) => ({
-        x: x + .098 * (Math.random() - .5),
+        x: x + .158 * (Math.random() - .5),
         y: y - index * .008 - (motion.matches ? 0 : .13),
         speed: .041 + Math.random() * .049,
         life: 3.4 + Math.random() * .58,

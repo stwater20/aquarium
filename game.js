@@ -1,5 +1,5 @@
 import { collections, createGame, decorations, expeditions, habitats, holdingCapacity, keepsakes, nightObservation, nurseryDurationSeconds, nurseryShellCost, quests, species, weeklyExpedition } from './game-state.js?v=16';
-import { createScene, drawDecorationPortrait, drawPortrait } from './fish-scene.js?v=12';
+import { createScene, drawDecorationPortrait, drawPortrait } from './fish-scene.js?v=13';
 import { createTankPickups } from './tank-pickups.js?v=11';
 import { downloadTankCard, readSnapshot, snapshotLink, tankSnapshot, validateSnapshot } from './tank-share.js?v=16';
 import { connectFriends, connectedDestination, disconnectFriends, hasSocialSession, publishedTankLink, socialEnabled, socialRequest } from './social-client.js?v=11';
@@ -10,6 +10,7 @@ const number = new Intl.NumberFormat('zh-TW');
 const backupDate = new Intl.DateTimeFormat('zh-TW', { dateStyle: 'short', timeStyle: 'short', hourCycle: 'h23' });
 const byId = (id) => document.getElementById(id);
 const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#icon-${name}"></use></svg>`;
+const rewardIcon = (name) => `<img class="resource-sprite" src="./assets/pickups/${name}.webp?v=7" alt="" width="18" height="18">`;
 const amount = (value) => number.format(Math.floor(value));
 const escape = (value) => String(value).replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -40,6 +41,9 @@ const slotLabels = { left: '左側', center: '中央', right: '右側' };
 const dailyQuests = quests.filter((quest) => quest.daily).slice(0, 3);
 const rarityTypes = { 常見: 'common', 稀有: 'rare', 珍奇: 'epic' };
 const stage = byId('tank-stage');
+const tankCanvas = byId('tank-canvas');
+const roomGlass = byId('room-glass');
+const roomSound = byId('room-sound');
 const starterPath = byId('starter-path');
 const starterNext = byId('starter-next');
 const starterPreference = 'tidelight-starter-guide-dismissed';
@@ -65,7 +69,7 @@ dialogToastRegion.setAttribute('role', 'status');
 dialogToastRegion.setAttribute('aria-live', 'polite');
 dialogToastRegion.setAttribute('aria-atomic', 'false');
 dialog.insertBefore(dialogToastRegion, dialogContent);
-const scene = createScene(byId('tank-canvas'), {
+const scene = createScene(tankCanvas, {
   onFishClick: (fish) => petResident(fish.uid),
 });
 const tankPickups = createTankPickups(byId('tank-pickups'), {
@@ -212,8 +216,8 @@ function toast(message, tone = 'success') {
 function rewardMarkup({ coins = 0, pearls = 0, xp = 0 }, xpRemaining = Infinity) {
   const items = [];
   const availableXp = Math.min(xp, xpRemaining);
-  if (coins) items.push(`<span>${icon('coin')}${amount(coins)}<span class="sr-only"> 貝幣</span></span>`);
-  if (pearls) items.push(`<span>${icon('pearl')}${amount(pearls)}<span class="sr-only"> 珍珠</span></span>`);
+  if (coins) items.push(`<span>${rewardIcon('coin')}${amount(coins)}<span class="sr-only"> 貝幣</span></span>`);
+  if (pearls) items.push(`<span>${rewardIcon('pearl')}${amount(pearls)}<span class="sr-only"> 珍珠</span></span>`);
   if (availableXp) items.push(`<span>${icon('spark')}${amount(availableXp)} XP</span>`);
   return items.join('');
 }
@@ -275,6 +279,43 @@ function renderQuests(state) {
   if (focusedId) {
     const next = [...questList.querySelectorAll('button')].find((button) => button.dataset.id === focusedId);
     (next || document.querySelector('[data-action="journal"]'))?.focus({ preventScroll: true });
+  }
+}
+
+function inRoom() {
+  return document.body.dataset.mode === 'room';
+}
+
+function displayAquarium(mode, navigate = false) {
+  // The same swimmers move between the desk and the close-up view.
+  document.body.dataset.mode = mode;
+  if (inRoom()) roomGlass.append(tankCanvas);
+  else stage.insertBefore(tankCanvas, byId('tank-pickups'));
+  if (!navigate) return;
+  const path = location.pathname + location.search;
+  history.replaceState(null, '', inRoom() ? path : path + '#tank');
+  window.scrollTo(0, 0);
+  const destination = inRoom() ? byId('room-start') : residentsButton;
+  if (dialog.open) dialogTrigger = destination;
+  else destination.focus({ preventScroll: true });
+  renderHud();
+}
+
+function renderRoom(state, tank, habitat) {
+  setText('room-habitat', habitat.name);
+  setText('room-count', `${state.discoveredSpeciesIds.length} / ${species.length}`);
+  const firstMeal = !state.questProgress['first-feed'].complete && tank.fish.length && !tank.feedCooldownSeconds;
+  setText('room-start-label', firstMeal ? '餵魚開飯' : '回到魚缸');
+  const start = byId('room-start');
+  const feed = firstMeal ? 'yes' : 'no';
+  if (start.dataset.feed !== feed) start.dataset.feed = feed;
+  if (roomGlass.dataset.habitat !== habitat.id) roomGlass.dataset.habitat = habitat.id;
+  const label = `走近${habitat.name}，查看 ${tank.fish.length} 隻住民`;
+  if (roomGlass.getAttribute('aria-label') !== label) roomGlass.setAttribute('aria-label', label);
+  if (roomSound.getAttribute('aria-pressed') !== String(state.sound)) {
+    roomSound.setAttribute('aria-pressed', String(state.sound));
+    roomSound.title = state.sound ? '關閉音效' : '開啟音效';
+    roomSound.querySelector('use').setAttribute('href', state.sound ? '#icon-sound' : '#icon-mute');
   }
 }
 
@@ -348,7 +389,8 @@ function renderHud(state = game.state) {
   inspectFish.hidden = !selected;
   tankHint.hidden = Boolean(selected);
   if (selected) inspectFish.setAttribute('aria-label', `查看${selected.nickname || speciesById.get(selected.speciesId).name}的魚兒資料`);
-  tankPickups.sync(state);
+  if (inRoom()) renderRoom(state, tank, habitat);
+  else tankPickups.sync(state);
   renderStarterPath(state, tank);
 }
 
@@ -1168,6 +1210,11 @@ function renderDialog(preservePosition = false) {
   byId('dialog-kicker').textContent = kicker;
   byId('dialog-title').textContent = view.type === 'fish' ? resident?.nickname || entry?.name || title : title;
   dialog.dataset.view = view.type;
+  const shelfPanel = view.type === 'habitats' ? 'observations' : view.type;
+  const object = document.querySelector(`.room-shelf [data-panel="${shelfPanel}"] .studio-object`);
+  const header = dialog.querySelector('.dialog-header');
+  header.querySelector('.studio-object')?.remove();
+  if (object) header.prepend(object.cloneNode());
 
   const renderers = {
     shop: () => renderFishList(state, true),
@@ -1424,6 +1471,9 @@ function applyAction(action, id, value) {
   }
 
   if (result.ok && action === 'unlock-habitat' && game.state.activeHabitat !== id) game.switchHabitat(id);
+  if (result.ok && inRoom() && ['switch-habitat', 'unlock-habitat', 'buy-fish', 'place-decoration', 'claim-fry'].includes(action)) {
+    displayAquarium('tank', true);
+  }
   if (result.ok && afterMove) {
     selectedFishId = null;
     if (action !== 'confirm-rehome') effect = 'fish';
@@ -1454,11 +1504,19 @@ function applyAction(action, id, value) {
 }
 
 document.addEventListener('click', (event) => {
-  const button = event.target.closest('button[data-action]');
+  const button = event.target.closest('button[data-action], button[data-panel]');
   if (!button || button.disabled) return;
-  const { action, id } = button.dataset;
+  const { action, id, panel } = button.dataset;
 
-  if (action === 'close-dialog') dialog.close();
+  if (panel && Object.hasOwn(modalLabels, panel)) openDialog(panel, undefined, undefined, { trigger: button });
+  else if (action === 'room') displayAquarium('room', true);
+  else if (action === 'room-sound') applyAction('toggle-sound');
+  else if (action === 'approach' || action === 'room-start' || action === 'room-feed') {
+    const feed = action === 'room-feed' || button.dataset.feed === 'yes';
+    displayAquarium('tank', true);
+    if (feed) applyAction('feed');
+  }
+  else if (action === 'close-dialog') dialog.close();
   else if (action === 'filter-habitats' && view?.type === 'habitats' && habitatFilters.some(([filter]) => filter === id)) {
     view.habitatFilter = id;
     renderDialog(true);
@@ -1566,6 +1624,7 @@ document.addEventListener('keydown', (event) => {
   if (event.target.closest?.('input, select, textarea, [contenteditable]')) return;
   if (event.key.toLowerCase() === 'f') {
     event.preventDefault();
+    if (inRoom()) displayAquarium('tank', true);
     applyAction('feed');
   }
 });
@@ -1584,6 +1643,7 @@ async function openDialogFromHash() {
   const destination = socialEnabled && connectedDestination();
   if (destination) history.replaceState(null, '', destination);
   const hash = location.hash;
+  if (hash === '#tank' && inRoom()) displayAquarium('tank', true);
   if (hash === '#backup') {
     openDialog('backups');
     return;
@@ -1626,6 +1686,7 @@ async function openDialogFromHash() {
 }
 
 byId('friends-button').hidden = !socialEnabled;
+displayAquarium(/^#(tank$|backup$|friends$|visit=|friend=)/.test(location.hash) ? 'tank' : 'room');
 renderHud();
 openDialogFromHash();
 window.setInterval(refresh, 1000);
