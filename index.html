@@ -60,7 +60,7 @@
   <script type="module" src="./game.js?v=21"></script>
 <style>
 /* SecTools.tw support */
-.st-support { display: flex; justify-content: center; align-items: center; box-sizing: border-box; width: 100%; padding: 16px 12px; }
+.st-support { display: inline-flex; align-items: center; vertical-align: middle; padding: 0; max-width: 100%; }
 a.st-coffee {
   display: inline-flex; align-items: center; justify-content: center;
   box-sizing: border-box; max-width: 100%; width: fit-content; min-height: 44px;
@@ -311,11 +311,9 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
         <a class="button button-quiet" href="./about/#species"><svg class="icon" aria-hidden="true"><use href="#icon-fish"/></svg>台灣魚種圖鑑</a>
         <a class="button button-quiet" href="./about/#habitats"><svg class="icon" aria-hidden="true"><use href="#icon-compass"/></svg>八座海岸棲地</a>
         <a class="button button-quiet" href="./guide/#treasures"><svg class="icon" aria-hidden="true"><use href="#icon-gift"/></svg>魚種收藏攻略</a>
-        <a class="button button-quiet" href="./guide/#save"><svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg>存檔轉移教學</a>
-      </nav>
+        <a class="button button-quiet" href="./guide/#save"><svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg>存檔轉移教學</a> <div class="st-support"><a class="st-coffee" href="https://sectools.tw/support" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 10h2a3 3 0 0 1 0 6h-2M6 5V3m4 2V2m4 3V3"/></svg><span>小額贊助</span></a></div></nav>
     </section>
   </main>
-<div class="st-support"><a class="st-coffee" href="https://sectools.tw/support" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 10h2a3 3 0 0 1 0 6h-2M6 5V3m4 2V2m4 3V3"/></svg><span>小額贊助</span></a></div>
 
   <dialog id="game-dialog" aria-labelledby="dialog-title">
     <header class="dialog-header">
