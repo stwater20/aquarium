@@ -18,12 +18,12 @@ body[data-mode="tank"] .lookout { display: none; }
 .lookout {
   --inset: clamp(32px, 6vw, 138px);
   --copy-width: 34vw;
-  --room-height: max(320px, 100svh - var(--banner-height, 0px));
+  container: room / size;
   --panel: linear-gradient(155deg, #0a2238ba, #0b1b28d9);
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  height: var(--room-height);
+  height: max(320px, 100svh - var(--banner-height, 0px));
   color: var(--cream);
   background: #102d39;
 }
@@ -188,14 +188,14 @@ body[data-mode="tank"] .lookout { display: none; }
 }
 .room-copy h1 {
   margin: 0;
-  font: 900 clamp(50px, min(7vw, var(--room-height) * .117), 154px)/1.095 "Noto Aquarium", var(--heading);
+  font: 900 clamp(50px, min(7vw, 11.7cqh), 154px)/1.095 "Noto Aquarium", var(--heading);
   letter-spacing: .025em;
   color: #fffaf0;
   text-shadow: 0 .03em 0 #d3d7c4, 0 .06em .13em #0017279e;
 }
 .room-copy h1 span { display: block; }
 .room-copy p {
-  margin: clamp(20px, 3svh, 36px) 0 0;
+  margin: clamp(20px, 3cqh, 36px) 0 0;
   font-size: clamp(15px, 1.36vw, 24px);
   font-weight: 620;
   letter-spacing: .02em;
@@ -206,7 +206,7 @@ body[data-mode="tank"] .lookout { display: none; }
   position: relative;
   justify-content: center;
   gap: .64em;
-  min-height: clamp(58px, 7.5svh, 80px);
+  min-height: clamp(58px, 7.5cqh, 80px);
   padding: 5px 1.13em 5px .48em;
   border-radius: 17px;
   border: 1px solid #ffe89a;
@@ -231,7 +231,7 @@ body[data-mode="tank"] .lookout { display: none; }
   text-shadow: 0 1px 5px #041929;
 }
 .room-shelf {
-  bottom: max(3.3svh,env(safe-area-inset-bottom));
+  bottom: max(3.3cqh,env(safe-area-inset-bottom));
   width: clamp(390px, 35vw, 640px);
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -265,7 +265,7 @@ body[data-mode="tank"] .lookout { display: none; }
 .object-coral { background-position: 0 100%; }
 .object-log { background-position: 50% 100%; }
 .object-compass { background-position: 100% 100%; }
-.room-shelf .studio-object { width: clamp(48px, min(4.6vw, 7.5svh), 84px); }
+.room-shelf .studio-object { width: clamp(48px, min(4.6vw, 7.5cqh), 84px); }
 .room-shelf button:is(:hover, :focus-visible) { background: #f7e8cb17; color: #ffdc93; }
 :is(.room-shelf button, .dock-button):is(:hover, :focus-visible) .studio-object {
   transform: translateY(-4px) rotate(-5deg) scale(1.08);
@@ -295,7 +295,9 @@ body[data-mode="tank"] .lookout { display: none; }
   .lookout .room-guide { font-size: .87rem; }
 }
 @media (min-aspect-ratio: 1/1) and (max-height: 540px) {
-  .lookout { min-height: 320px; --inset: max(3.8vw, env(safe-area-inset-left)); }
+  .lookout { --inset: max(3.8vw, env(safe-area-inset-left)); }
+}
+@container room (orientation: landscape) and (max-height: 570px) {
   .room-bar {
     padding: 8px max(2.5vw, env(safe-area-inset-right)) 0 var(--inset);
   }
@@ -305,19 +307,19 @@ body[data-mode="tank"] .lookout { display: none; }
   .room-control:has(span) { padding: 0 10px; }
   .room-control .icon { width: 16px; }
   .room-copy { bottom: 50%; width: 42vw; }
-  .room-copy h1 { font-size: min(7.4vw, 11svh); }
+  .room-copy h1 { font-size: min(7.4vw, 11cqh); }
   .room-copy h1 span { display: inline; }
-  .room-copy p { margin-top: 2svh; font-size: clamp(12px, 1.7vw, 16px); line-height: 1.5; }
+  .room-copy p { margin-top: 2cqh; font-size: clamp(12px, 1.7vw, 16px); line-height: 1.5; }
   .room-actions { top: 53.5%; gap: 12px; }
   .lookout .room-start { font-size: .88rem; min-height: 42px; padding-block: 0; border-radius: 12px; }
   .lookout .room-guide { font-size: .78rem; }
   .room-shelf {
     width: clamp(282px, 41vw, 430px);
-    bottom: max(2svh, env(safe-area-inset-bottom));
+    bottom: max(2cqh, env(safe-area-inset-bottom));
     padding: 3px;
     border-radius: 15px;
   }
-  .room-shelf .studio-object { width: min(10svh, 44px); }
+  .room-shelf .studio-object { width: min(10cqh, 44px); }
   .room-shelf button { font-size: .69rem; padding-block: 2px; gap: 2px; }
 }
 @media (max-width: 630px), (max-aspect-ratio: 1/1) {
@@ -342,29 +344,29 @@ body[data-mode="tank"] .lookout { display: none; }
   .room-control .icon { width: 18px; height: 18px; }
   .room-nav { gap: 6px; }
   .room-copy { bottom: auto; top: max(11%, calc(env(safe-area-inset-top) + 56px)); width: calc(100% - 2 * var(--inset)); }
-  .room-copy h1 { font-size: clamp(36px, min(12vw, var(--room-height) * .072), 82px); line-height: 1.18; }
+  .room-copy h1 { font-size: clamp(36px, min(12vw, 7.2cqh), 82px); line-height: 1.18; }
   .room-copy h1 span { display: inline; }
-  .room-copy p { font-size: clamp(13px, min(3.9vw, 2.16svh), 21px); margin-top: 1.4svh; line-height: 1.6; }
+  .room-copy p { font-size: clamp(13px, min(3.9vw, 2.16cqh), 21px); margin-top: 1.4cqh; line-height: 1.6; }
   .room-actions { left: 50%; top: 77%; transform: translateX(-50%); white-space: nowrap; gap: 17px; }
-  .lookout .room-start { min-height: min(var(--room-height) * .066, 64px); padding: .2em .8em .2em .36em; border-radius: 14px; font-size: clamp(1rem, var(--room-height) * .0215, 1.27rem); }
+  .lookout .room-start { min-height: min(6.6cqh, 64px); padding: .2em .8em .2em .36em; border-radius: 14px; font-size: clamp(1rem, 2.15cqh, 1.27rem); }
   .room-start .studio-object { width: 2.2em; }
   .lookout .room-guide { font-size: .85rem; }
   .room-shelf {
     left: 50%;
     transform: translateX(-50%);
     width: min(95%, 540px);
-    padding: min(.9svh, 9px) 3px;
+    padding: min(.9cqh, 9px) 3px;
     border-radius: 18px;
-    bottom: max(1.65svh, min(env(safe-area-inset-bottom), 4svh));
+    bottom: max(1.65cqh, min(env(safe-area-inset-bottom), 4cqh));
   }
-  .room-shelf .studio-object { width: min(12.7vw, 6svh, 64px); }
+  .room-shelf .studio-object { width: min(12.7vw, 6cqh, 64px); }
   .room-shelf button { padding-block: 2px; font-size: clamp(.7rem, 3.12vw, .94rem); gap: .32em; }
 }
-@media (max-aspect-ratio: 1/1) and (max-height: 720px) {
+@container room (orientation: portrait) and (max-height: 720px) {
   .room-actions { top: 76.5%; }
   .room-shelf { padding-block: 3px; }
   .room-shelf button { font-size: .72rem; gap: .2em; }
-  .room-shelf .studio-object { width: min(11.5vw, 5.7svh); }
+  .room-shelf .studio-object { width: min(11.5vw, 5.7cqh); }
 }
 @media (max-width: 400px) {
   .room-bar { padding-inline: 2.5vw; gap: 4px; }
