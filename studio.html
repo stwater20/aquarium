@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#102d39">
   <meta name="description" content="《台灣水族箱・潮汐小境》是免費線上養魚遊戲。照顧 18 種 Q 版台灣海魚、撿信物和培育幼魚，探索墾丁、綠島、澎湖、東北角、小琉球、台江、花蓮石梯坪及馬祖八座棲地。">
-  <meta name="robots" content="noindex">
+  <meta name="robots" content="index,follow,max-image-preview:large">
   <title>台灣水族箱・潮汐小境｜免費線上養魚遊戲</title>
-  <link rel="canonical" href="https://aquarium.sectools.tw/">
+  <link rel="canonical" href="https://aquarium.sectools.tw/studio.html">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="zh_TW">
-  <meta property="og:site_name" content="台灣水族箱・潮汐小境">
-  <meta property="og:url" content="https://aquarium.sectools.tw/">
+  <meta property="og:site_name" content="潮汐小境">
+  <meta property="og:url" content="https://aquarium.sectools.tw/studio.html">
   <meta property="og:title" content="台灣水族箱・潮汐小境｜免費線上養魚遊戲">
   <meta property="og:description" content="從墾丁珊瑚礁出發，養成 18 種 Q 版台灣海魚，探索八座礁岸和潟湖。">
   <meta property="og:image" content="https://aquarium.sectools.tw/assets/studio/share.jpg">
@@ -26,35 +26,23 @@
   <meta name="twitter:image:alt" content="台灣水族箱・潮汐小境，夕陽下的海邊觀察室與三尾 Q 版海魚">
   <link rel="icon" href="./assets/tidelight.png" type="image/png">
   <link rel="stylesheet" href="./style.css?v=18">
-  <link rel="stylesheet" href="./studio.css?v=1">
+  <link rel="stylesheet" href="./studio.css?v=2">
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "WebSite",
-          "@id": "https://aquarium.sectools.tw/#website",
-          "name": "台灣水族箱・潮汐小境",
-          "alternateName": ["潮汐小境", "台灣水族箱"],
-          "url": "https://aquarium.sectools.tw/",
-          "inLanguage": "zh-Hant-TW",
-          "about": { "@id": "https://aquarium.sectools.tw/#game" }
-        },
-        {
-          "@type": "VideoGame",
-          "@id": "https://aquarium.sectools.tw/#game",
-          "name": "台灣水族箱・潮汐小境",
-          "alternateName": "Tidelight Aquarium",
-          "url": "https://aquarium.sectools.tw/",
-          "description": "免費線上養魚遊戲。照顧 18 種台灣海魚，替魚兒取名、收集信物、培育幼魚，並探索墾丁、綠島、澎湖、東北角、小琉球、台江、花蓮石梯坪及馬祖八座棲地。",
-          "image": "https://aquarium.sectools.tw/assets/studio/share.jpg",
-          "genre": "水族箱經營遊戲",
-          "gamePlatform": "Web browser",
-          "inLanguage": "zh-Hant-TW",
-          "isAccessibleForFree": true,
-          "playMode": "https://schema.org/SinglePlayer"
-        }
-      ]
+      "@type": "VideoGame",
+      "@id": "https://aquarium.sectools.tw/studio.html#game",
+      "url": "https://aquarium.sectools.tw/studio.html",
+      "isPartOf": { "@id": "https://aquarium.sectools.tw/#website" },
+      "name": "台灣水族箱",
+      "alternateName": ["台灣水族箱・潮汐小境", "Tidelight Aquarium"],
+      "description": "免費線上養魚遊戲。照顧 18 種台灣海魚，替魚兒取名、收集信物、培育幼魚，並探索墾丁、綠島、澎湖、東北角、小琉球、台江、花蓮石梯坪及馬祖八座棲地。",
+      "image": "https://aquarium.sectools.tw/assets/studio/share.jpg",
+      "genre": "水族箱經營遊戲",
+      "gamePlatform": "Web browser",
+      "inLanguage": "zh-Hant-TW",
+      "isAccessibleForFree": true,
+      "playMode": "https://schema.org/SinglePlayer"
     }
   </script>
   <script type="module" src="./game.js?v=21"></script>
@@ -120,7 +108,10 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
     <div class="room-light" aria-hidden="true"></div>
     <header class="room-bar">
       <div class="room-nav">
-        <a href="./about/" class="room-brand"><img src="./assets/tidelight.png" width="36" height="36" alt=""><span>潮汐小境</span></a>
+        <a href="./" class="room-brand" aria-label="潮汐小境，回到遊戲首頁" title="回到遊戲首頁">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m3 10 9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg>
+          <span>潮汐小境</span>
+        </a>
         <button type="button" class="room-control room-location" data-panel="habitats">
           <svg class="icon" aria-hidden="true"><use href="#icon-compass"/></svg>
           <span id="room-habitat">墾丁珊瑚礁</span>
@@ -148,7 +139,7 @@ a.st-coffee:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
         <span id="room-start-label">餵魚開飯</span>
         <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg>
       </button>
-      <a class="room-guide" href="./">大魚吃小魚</a><a class="room-guide" href="./guide/">怎麼玩</a>
+      <a class="room-guide" href="./fish-eat-fish.html">大魚吃小魚</a><a class="room-guide" href="./guide/">怎麼玩</a>
     </div>
     <nav class="room-shelf" aria-label="觀察室工具">
       <button type="button" data-panel="shop"><span class="studio-object object-shop" aria-hidden="true"></span>魚種商店</button>

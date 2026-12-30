@@ -2,7 +2,8 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { collections, expeditions, habitats, keepsakes, species, starterSpecies } from '../game-state.js';
 
 const origin = 'https://aquarium.sectools.tw';
-const siteName = '台灣水族箱・潮汐小境';
+const siteName = '潮汐小境';
+const aquarium = '/studio.html';
 const root = new URL('../', import.meta.url);
 const number = new Intl.NumberFormat('zh-TW');
 const format = value => number.format(value);
@@ -103,7 +104,7 @@ function layout({ name, category, index, path, description, image, content }) {
   const url = origin + path;
   const title = `${name}｜${category}・台灣水族箱`;
   const breadcrumb = [
-    { name: '台灣水族箱', item: origin + '/' },
+    { name: '台灣水族箱', item: origin + aquarium },
     { name: category, item: origin + index },
     { name, item: url },
   ];
@@ -112,7 +113,7 @@ function layout({ name, category, index, path, description, image, content }) {
     '@graph': [
       {
         '@type': 'WebPage', '@id': url + '#page', name: title, url, description,
-        inLanguage: 'zh-Hant-TW', isPartOf: { '@id': origin + '/#website' }, about: { '@id': origin + '/#game' },
+        inLanguage: 'zh-Hant-TW', isPartOf: { '@id': origin + '/#website' }, about: { '@id': origin + aquarium + '#game' },
         breadcrumb: { '@id': url + '#breadcrumbs' },
         primaryImageOfPage: { '@type': 'ImageObject', url: origin + image.path },
       },
@@ -168,20 +169,20 @@ ${JSON.stringify(structured, null, 2).replaceAll('<', '\\u003c')}
       <nav class="intro-nav" aria-label="主要導覽">
         <a href="/about/#species">台灣魚種</a>
         <a href="/about/#habitats">海域棲地</a>
-        <a class="intro-button nav-play" href="/">開始遊玩</a>
+        <a class="intro-button nav-play" href="${aquarium}">開始養魚</a>
       </nav>
     </div>
   </header>
   <main id="main" class="wrap field-guide">
     <nav class="field-breadcrumb" aria-label="目前位置">
-      <ol><li><a href="/">台灣水族箱</a></li><li><a href="${index}">${category}</a></li><li aria-current="page">${escape(name)}</li></ol>
+      <ol><li><a href="${aquarium}">台灣水族箱</a></li><li><a href="${index}">${category}</a></li><li aria-current="page">${escape(name)}</li></ol>
     </nav>
 ${content}
   </main>
   <footer class="intro-footer">
     <div class="wrap intro-footer-inner">
       <span>${siteName}</span>
-      <nav aria-label="頁尾導覽"><a href="/about/">遊戲介紹</a><a href="/guide/">新手攻略</a><a href="/">回到遊戲</a></nav>
+      <nav aria-label="頁尾導覽"><a href="/about/">遊戲介紹</a><a href="/guide/">新手攻略</a><a href="/">遊戲首頁</a></nav>
     </div>
   </footer>
 </body>
@@ -302,7 +303,7 @@ await Promise.all(pages.map(async ([path, html]) => {
   await writeFile(new URL('index.html', directory), html);
 }));
 
-const allPaths = ['/', '/about/', '/guide/', ...pages.map(([path]) => path)];
+const allPaths = ['/', aquarium, '/fish-eat-fish.html', '/about/', '/guide/', ...pages.map(([path]) => path)];
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${allPaths.map(path => `  <url>\n    <loc>${origin + path}</loc>\n  </url>`).join('\n')}

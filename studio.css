@@ -144,6 +144,7 @@ body[data-mode="tank"] .lookout { display: none; }
 }
 .room-nav { gap: 9px; }
 .room-brand {
+  min-height: 44px;
   gap: 9px;
   margin-right: 11px;
   font-weight: 850;
@@ -151,7 +152,7 @@ body[data-mode="tank"] .lookout { display: none; }
   font-size: 1.14rem;
   text-shadow: 0 2px 8px #021117d9;
 }
-.room-brand img { filter: drop-shadow(0 3px 4px #0003); }
+.room-brand .icon { width: 24px; height: 24px; filter: drop-shadow(0 2px 3px #001523b3); }
 .lookout .room-control, .room-shelf {
   border: 1px solid #e1f6ff33;
   background: var(--panel);
@@ -300,7 +301,6 @@ body[data-mode="tank"] .lookout { display: none; }
   }
   .room-nav { gap: 5px; }
   .room-brand { font-size: .9rem; }
-  .room-brand img { width: 30px; height: 30px; }
   .room-control { min-width: 36px; min-height: 36px; font-size: .78rem; gap: 5px; }
   .room-control:has(span) { padding: 0 10px; }
   .room-control .icon { width: 16px; }
@@ -320,8 +320,11 @@ body[data-mode="tank"] .lookout { display: none; }
   .room-shelf .studio-object { width: min(10svh, 44px); }
   .room-shelf button { font-size: .69rem; padding-block: 2px; gap: 2px; }
 }
+@media (max-width: 630px), (max-aspect-ratio: 1/1) {
+  .room-brand { justify-content: center; margin-right: 0; width: 36px; }
+  .room-brand span { display: none; }
+}
 @media (max-width: 630px) {
-  .room-brand { display: none; }
   .desk-log { display: none; }
 }
 @media (max-aspect-ratio: 1/1) {
@@ -334,7 +337,6 @@ body[data-mode="tank"] .lookout { display: none; }
   .desk-log { left: 70%; top: 83%; width: 30%; height: 5%; }
   .room-light { background: linear-gradient(180deg, #07192482, #05192b4f 21%, transparent 34%, transparent 72%, #120c1761); }
   .room-bar { padding: max(12px, env(safe-area-inset-top)) 3.5vw 0; }
-  .room-brand { display: none; }
   .room-control { min-height: 42px; min-width: 42px; gap: 5px; font-size: .83rem; }
   .room-control:has(span) { padding: 0 10px; }
   .room-control .icon { width: 18px; height: 18px; }
@@ -364,19 +366,26 @@ body[data-mode="tank"] .lookout { display: none; }
   .room-shelf button { font-size: .72rem; gap: .2em; }
   .room-shelf .studio-object { width: min(11.5vw, 5.7svh); }
 }
+@media (max-width: 400px) {
+  .room-bar { padding-inline: 2.5vw; gap: 4px; }
+  .room-nav { gap: 4px; }
+  .room-control:has(span) { padding: 0 7px; }
+  .room-actions { gap: 12px; }
+}
+@media (max-width: 374px) {
+  .room-nav [data-panel="compendium"] .icon { display: none; }
+}
 @media (max-width: 355px) {
   .room-nav { gap: 3px; }
   .room-control { font-size: .75rem; min-height: 38px; min-width: 36px; }
-  .room-control:has(span) { padding: 0 7px; }
   .room-control .icon { width: 16px; }
   .room-control .trailing { width: 11px; }
   .room-shelf { width: calc(100% - 12px); }
   .room-shelf button { font-size: .68rem; }
 }
 @media (max-width: 320px) {
-  .room-nav [data-panel="compendium"] .icon { display: none; }
   .room-control:has(span) { padding: 0 5px; }
-  .room-bar { gap: 3px; }
+  .room-actions { gap: 9px; }
 }
 
 /* Close-up view of the same aquarium, with instruments around the glass. */

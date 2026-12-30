@@ -63,7 +63,9 @@ svg {width:1.35em; height:1.35em; fill:none; stroke:currentColor; stroke-width:2
 .place {height:46px; padding:0 18px; gap:9px; font-weight:800; font-size:17px; letter-spacing:.055em}
 .place .aqua {width:20px}
 .chevron {width:17px}
-#status {font-size:14px; gap:7px; padding:7px 12px; text-shadow:0 1px 4px #012243,0 1px 8px #002e55,0 1px 2px #053553}
+.game-title {margin:0; font-size:14px; padding:7px 0; white-space:nowrap; text-shadow:0 1px 4px #012243,0 1px 8px #002e55,0 1px 2px #053553}
+noscript {position:fixed; inset:0; display:block; padding:15vh 5vw; text-align:center; background:#043655}
+noscript a {text-decoration:underline}
 .tools, .abilities {position:absolute; right:var(--right); display:flex; align-items:center; gap:12px}
 .tools {top:var(--top)}
 .round {border-radius:50%; width:48px; height:48px; font-size:18px; flex:none}
@@ -162,7 +164,7 @@ dialog button.selected {background:#28cab52a; border:2px solid #77fbd6; color:#b
   .player {height:53px; gap:7px; padding-right:11px}
   .portrait {width:55px; border-width:2px}
   .identity {width:111px}
-  #level, #status {font-size:13px}
+  #level, .game-title {font-size:13px}
   #nickname {max-width:60px; font-size:15px}
   .pen {display:none}
   .place {padding:0 12px; gap:5px; font-size:14px; height:39px}
@@ -174,7 +176,7 @@ dialog button.selected {background:#28cab52a; border:2px solid #77fbd6; color:#b
   .location {top:calc(var(--top) + 55px); right:var(--right); left:auto; transform:none; justify-items:end}
   .place {font-size:13px; height:31px; padding:0 10px}
   .place .aqua,.chevron {width:15px}
-  #status {font-size:12px; padding:4px 7px}
+  .game-title {font-size:12px; padding:4px 0}
   #hints {bottom:calc(var(--bottom) + 126px)}
   #dash {width:77px; height:77px}
   .abilities {right:calc(var(--right) + 6px); bottom:calc(var(--bottom) + 7px)}
@@ -196,7 +198,7 @@ dialog button.selected {background:#28cab52a; border:2px solid #77fbd6; color:#b
   #marker {font-size:14px}
   #dash {width:67px; height:67px; font-size:12px}
   #dash svg {width:30px; height:30px}
-  #status {font-size:12px; padding:4px}
+  .game-title {font-size:12px; padding:4px 0}
 }
 @media (prefers-reduced-motion:reduce) {
   * {transition:none!important}

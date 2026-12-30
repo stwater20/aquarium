@@ -3,24 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#043655">
-  <meta name="description" content="在潮汐小境化身一尾小魚，穿過墾丁的珊瑚礁，躲開鯊魚，吃小魚長大。單人挑戰個人最高分，也能回到觀察室照顧你的水族箱。">
-  <title>潮汐小境｜台灣水族箱・大魚吃小魚</title>
+  <meta name="theme-color" content="#042b4d">
+  <title>台灣水族箱、大魚吃小魚｜潮汐小境免費線上遊戲</title>
+  <meta name="description" content="在潮汐小境免費玩兩款海洋遊戲。進入台灣水族箱，餵魚、佈置魚缸、培育 18 種台灣海魚，或挑戰大魚吃小魚，躲開鯊魚、獵食長大。手機和電腦打開就能玩。">
+  <meta name="robots" content="index,follow,max-image-preview:large">
   <link rel="canonical" href="https://aquarium.sectools.tw/">
+  <meta property="og:site_name" content="潮汐小境">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="zh_TW">
-  <meta property="og:title" content="潮汐小境｜台灣水族箱・大魚吃小魚">
-  <meta property="og:description" content="游進珊瑚礁，從小魚長成海中霸主！">
-  <meta property="og:image" content="https://aquarium.sectools.tw/assets/arena/share.jpg?v=2">
-  <meta property="og:image:width" content="1280">
-  <meta property="og:image:height" content="720">
-  <meta property="og:image:alt" content="小丑魚游過水下光束，右邊有鯊魚和小魚群">
+  <meta property="og:url" content="https://aquarium.sectools.tw/">
+  <meta property="og:title" content="台灣水族箱、大魚吃小魚｜潮汐小境免費線上遊戲">
+  <meta property="og:description" content="回到海邊的觀察室照顧小魚，或化身小丑魚，游進珊瑚礁挑戰大魚吃小魚。">
+  <meta property="og:image" content="https://aquarium.sectools.tw/assets/home/share.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="潮汐小境的兩款遊戲，左邊是台灣水族箱，右邊是大魚吃小魚">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="./assets/arena/0.webp?v=2" type="image/webp">
-  <link rel="preload" as="image" href="./assets/arena/lagoon.webp?v=2" media="(min-aspect-ratio: 22/25)">
-  <link rel="preload" as="image" href="./assets/arena/lagoon-portrait.webp?v=2" media="(max-aspect-ratio: 22/25)">
+  <meta name="twitter:title" content="台灣水族箱、大魚吃小魚｜潮汐小境免費線上遊戲">
+  <meta name="twitter:description" content="回到海邊的觀察室照顧小魚，或化身小丑魚，游進珊瑚礁挑戰大魚吃小魚。">
+  <meta name="twitter:image" content="https://aquarium.sectools.tw/assets/home/share.jpg">
+  <meta name="twitter:image:alt" content="潮汐小境的兩款遊戲，左邊是台灣水族箱，右邊是大魚吃小魚">
+  <link rel="icon" href="./assets/tidelight.png" type="image/png">
   <script>
-    // Keep existing care, backup, login and shared-tank bookmarks working.
+    // Old tank links, shared visits and sign-in callbacks still arrive at the root.
     function openStudioBookmark() {
       if (/^#(tank$|backup$|friends$|visit=|friend=|connected=)/.test(location.hash))
         location.replace('./studio.html' + location.search + location.hash);
@@ -28,123 +34,114 @@
     openStudioBookmark();
     window.addEventListener('hashchange', openStudioBookmark);
   </script>
-  <link rel="stylesheet" href="./arena/game.css?v=2">
-  <script type="module" src="./arena/main.js?v=2"></script>
+  <link rel="preload" as="font" href="./assets/home/noto-display.ttf" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="./home.css?v=1">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://aquarium.sectools.tw/#website",
+          "name": "潮汐小境",
+          "alternateName": ["台灣水族箱・潮汐小境", "Tidelight Aquarium"],
+          "url": "https://aquarium.sectools.tw/",
+          "inLanguage": "zh-Hant-TW"
+        },
+        {
+          "@type": "CollectionPage",
+          "@id": "https://aquarium.sectools.tw/#page",
+          "url": "https://aquarium.sectools.tw/",
+          "name": "台灣水族箱、大魚吃小魚｜潮汐小境免費線上遊戲",
+          "isPartOf": { "@id": "https://aquarium.sectools.tw/#website" },
+          "inLanguage": "zh-Hant-TW",
+          "image": "https://aquarium.sectools.tw/assets/home/share.jpg",
+          "mainEntity": {
+            "@type": "ItemList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "item": {
+                  "@type": "VideoGame",
+                  "@id": "https://aquarium.sectools.tw/studio.html#game",
+                  "name": "台灣水族箱",
+                  "url": "https://aquarium.sectools.tw/studio.html",
+                  "image": "https://aquarium.sectools.tw/assets/home/aquarium.webp",
+                  "isAccessibleForFree": true
+                }
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "item": {
+                  "@type": "VideoGame",
+                  "@id": "https://aquarium.sectools.tw/fish-eat-fish.html#game",
+                  "name": "大魚吃小魚",
+                  "url": "https://aquarium.sectools.tw/fish-eat-fish.html",
+                  "image": "https://aquarium.sectools.tw/assets/home/chase.webp",
+                  "isAccessibleForFree": true
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  </script>
 </head>
 <body>
   <svg class="library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="pin" viewBox="0 0 24 24"><path d="M19.5 10c0 5.1-7.5 12-7.5 12S4.5 15.1 4.5 10A7.5 7.5 0 0 1 19.5 10Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
-    <symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8.7a5 5 0 0 1 0 6.6M19 5.6a9.2 9.2 0 0 1 0 12.8"/></symbol>
-    <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m-6 0 6-6"/></symbol>
-    <symbol id="cog" viewBox="0 0 24 24"><path d="m10 2-.6 2.5-1.9.8-2.2-1.2-2.2 3 1.5 2.1-.6 2L2 12v3l2.6.4.9 1.8-.9 2.3L8 21.3l1.8-1.8h3.9l1.7 1.8 3.5-1.8-.7-2.3 1.1-2 2.6-.4v-3.5l-2.4-1-.7-2.1 1.3-2-2.8-2.5-2.2 1.4-1.8-.7L13 2z"/><circle cx="12" cy="12" r="3.45"/></symbol>
-    <symbol id="edit" viewBox="0 0 24 24"><path d="m15 5 4 4M4 20l5-1L21 7q1-1-1-3t-3-1L5 15z"/></symbol>
-    <symbol id="down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
-    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
-    <symbol id="bolt" viewBox="0 0 36 36"><path fill="currentColor" stroke="none" d="M21 2Q23 0 25 1L19.5 14h10q2 0 1 2L12 35q-2 1-2-1l5.2-13.3H6q-1.9 0-.6-2.2Z"/><path d="M4 12h4M2 16h3m21 7h5m-8 4h4" stroke-width="2.3"/></symbol>
-    <symbol id="trophy" viewBox="0 0 24 24"><path d="M6 5H2v2c0 3.4 2.8 5 5.8 5.1M18 5h4v2c0 3.4-2.8 5-5.8 5.1M12 15v4m-5 2q5-4 10 0Z"/><path fill="currentColor" d="M6 3h12c0 8-2.7 12-6 12S6 11 6 3Z"/></symbol>
-    <symbol id="fish" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" stroke="none" d="M1 12Q8 0 18 10l4-3v10l-4-3Q8 24 1 12Zm5-1a1.3 1.3 0 1 0 2.6 0A1.3 1.3 0 1 0 6 11Z"/></symbol>
-    <symbol id="mouse" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></symbol>
-    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4.5"/></symbol>
-    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="M8.8 9a3.2 3.2 0 1 1 4.9 2.7Q12 12.6 12 14m0 3h.01"/></symbol>
+    <symbol id="spray" viewBox="0 0 106 80">
+      <path d="M99 65C69 64 64 26 31 29c23-12 49 10 68 36Z" fill="#e7ffff"/>
+      <path d="M93 68C68 66 52 36 24 46c17-15 38-6 52 8 6 6 12 10 17 14Z" fill="#87f5f6"/>
+      <path d="M76 64C53 52 51 48 36 55c12-1 22 9 40 9Z" fill="#c7faff"/>
+      <path d="M26 34C14 23 4 31 10 35c5 3 10-1 16-1ZM69 32c-2-12-10-17-13-12-3 5 7 7 13 12Z" fill="#ecffff"/>
+      <path d="M32 2Q34 16 44 17 33 19 32 32 30 19 20 17 30 16 32 2ZM19 46Q20 54 26 55 20 56 19 64 18 56 12 55 18 54 19 46Z" fill="#ffe697"/>
+      <circle cx="47" cy="9" r="2.5" fill="#fff7c3"/>
+    </symbol>
+    <symbol id="play" viewBox="0 0 24 24">
+      <path d="M5.5 4.9Q5.5 1.3 9 3.2L21 10.3Q23.7 12 21 13.7L9 20.8Q5.5 22.7 5.5 19.1Z"/>
+    </symbol>
   </svg>
-  <main id="ocean" aria-label="潮汐小境・大魚吃小魚">
-    <canvas id="sea" aria-hidden="true"></canvas>
-    <canvas id="effects" aria-hidden="true"></canvas>
-    <div id="steer" aria-label="按住拖曳游動，放開停下"></div>
-    <div id="stick" hidden><i></i></div>
-    <div id="marker" hidden><b></b><i></i></div>
-    <div class="hud">
-      <div class="stats">
-        <button class="player glass" data-open="profile" aria-label="更改暱稱和魚種">
-          <span class="portrait"><img src="./assets/arena/0.webp?v=2" alt="" id="avatar"></span>
-          <span class="identity">
-            <span class="row"><strong id="nickname">小橘</strong><svg class="pen"><use href="#edit"/></svg>
-              <span id="level">Lv.1</span></span>
-            <span class="row"><span class="meter"><i id="growth"></i></span><b id="length">12.0 cm</b></span>
-          </span>
-        </button>
-        <button class="points glass" data-open="records" aria-label="查看個人紀錄">
-          <svg class="gold"><use href="#trophy"/></svg><b id="score">0</b>
-          <i></i><svg class="aqua"><use href="#fish"/></svg><b id="eaten">0</b>
-        </button>
-      </div>
-      <div class="location">
-        <button class="place glass" data-open="habitats" aria-label="切換海域">
-          <svg class="aqua"><use href="#pin"/></svg><span id="place">墾丁珊瑚礁</span><svg class="chevron"><use href="#down"/></svg>
-        </button>
-        <span id="status">單人模式</span>
-      </div>
-      <nav class="tools" aria-label="遊戲選項">
-        <button class="pause" data-open="paused" aria-label="暫停遊戲" title="暫停遊戲（P）"><svg><use href="#pause"/></svg><span>暫停遊戲</span></button>
-        <button id="audio" class="round glass" aria-label="音效" aria-pressed="false" title="開啟音效"><svg><use href="#mute"/></svg></button>
-        <button class="round glass" data-open="settings" aria-label="遊戲設定" title="遊戲設定"><svg><use href="#cog"/></svg></button>
-      </nav>
-      <button id="radar" data-open="map" aria-label="查看海域地圖" title="海域地圖"><canvas width="336" height="336"></canvas></button>
-      <div id="hints" class="glass">
-        <span class="keyboard"><svg><use href="#mouse"/></svg> 拖曳 <small>或</small> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移動</span>
-        <span class="touch">拖曳游動</span>
-        <i></i><span>吃小魚，躲大魚</span>
-      </div>
-      <div class="abilities">
-        <button id="instructions" class="round glass" data-open="help" aria-label="遊戲玩法" title="遊戲玩法"><svg><use href="#info"/></svg></button>
-        <button id="dash" aria-label="衝刺（空白鍵）" title="空白鍵衝刺">
-          <svg><use href="#bolt"/></svg><span>衝刺</span><b></b><kbd>Space</kbd>
-        </button>
-      </div>
+  <div class="sea" aria-hidden="true">
+    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+  </div>
+  <main>
+    <header>
+      <h1><svg aria-hidden="true"><use href="#spray"/></svg>潮汐小境<svg aria-hidden="true"><use href="#spray"/></svg></h1>
+      <p id="choose">選擇遊戲</p>
+    </header>
+    <div class="games" role="group" aria-labelledby="choose">
+      <a class="game studio" href="./studio.html" aria-labelledby="studio-title studio-action" aria-describedby="studio-description">
+        <img class="art" src="./assets/home/aquarium.webp" width="1160" height="870" fetchpriority="high" alt="夕陽下的海邊觀察室，小丑魚、三間雀和藍倒吊在玻璃魚缸裡游動">
+        <h2 id="studio-title">台灣水族箱</h2>
+        <p id="studio-description">佈置魚缸，養育 18 種台灣海魚</p>
+        <span class="play" id="studio-action"><svg aria-hidden="true"><use href="#play"/></svg>進入水族箱</span>
+      </a>
+      <a class="game hunt" href="./fish-eat-fish.html" aria-labelledby="hunt-title hunt-action" aria-describedby="hunt-description">
+        <img class="art" src="./assets/home/chase.webp" width="1160" height="870" fetchpriority="high" alt="小丑魚穿梭珊瑚礁，追逐小魚並躲開身後的鯊魚">
+        <h2 id="hunt-title">大魚吃小魚</h2>
+        <p id="hunt-description">吃小魚長大，躲開鯊魚拚高分</p>
+        <span class="play" id="hunt-action"><svg aria-hidden="true"><use href="#play"/></svg>開始挑戰</span>
+      </a>
     </div>
-    <div id="toast" role="status"></div>
   </main>
-  <dialog id="panel" aria-labelledby="heading">
-    <header><h2 id="heading"></h2><button id="close-panel" class="round" aria-label="關閉"><svg><use href="#close"/></svg></button></header>
-    <section id="profile" hidden>
-      <form id="identity">
-        <label>你的暱稱<input id="name" maxlength="10" autocomplete="nickname" required></label>
-        <h3>選擇魚種</h3><div class="choices" id="skins"></div>
-        <button type="submit" class="primary">套用</button>
-      </form>
-    </section>
-    <section id="habitats" hidden>
-      <div id="locations"></div>
-      <p>切換海景會保留本局的體長與分數。</p>
-    </section>
-    <section id="paused" hidden>
-      <p>魚群和倒數都已暫停。</p>
-      <button class="primary" id="resume">繼續游動</button>
-      <button class="wide" data-open="settings">遊戲設定</button>
-    </section>
-    <section id="records" hidden>
-      <div class="result">
-        <span>本局分數<b id="current-score"></b></span>
-        <span>吃掉小魚<b id="current-eaten"></b></span>
-        <span>個人最高分<b id="best"></b></span>
-      </div>
-      <p>最高分保存在目前的瀏覽器。</p>
-    </section>
-    <section id="map" hidden>
-      <canvas id="chart" width="950" height="525"></canvas>
-      <div class="legend"><span>你</span><span>小魚</span><span>危險</span></div>
-    </section>
-    <section id="settings" hidden>
-      <div class="preference"><label for="sound">遊戲音效</label><input id="sound" type="checkbox"></div>
-      <div class="preference"><label for="fx">動態光影</label><input id="fx" type="checkbox"></div>
-      <div class="preference"><label for="warning">大魚警示</label><input id="warning" type="checkbox"></div>
-      <button class="wide" data-open="help">遊戲玩法</button>
-      <button class="wide" id="fullscreen">切換全螢幕</button>
-      <a href="./studio.html" class="wide">回到養魚觀察室</a>
-      <div class="links"><a href="./about/#species">台灣魚種圖鑑</a><a href="https://sectools.tw/support" target="_blank" rel="noopener noreferrer">小額贊助</a></div>
-    </section>
-    <section id="help" hidden>
-      <h3>游動與衝刺</h3><p>按住滑鼠往目標移動，或用 WASD、方向鍵游動。手機在海中拖曳操控方向。按空白鍵或右下角閃電衝刺。</p>
-      <h3>獵食與求生</h3><p>比對方長超過 8% 就能吃掉牠。靠近小魚自動吞食，3 秒內連吃可獲得最高 5 倍分數。看到紅色驚嘆號就快逃！</p>
-      <h3>保護與暫停</h3><p>第一次游動後有 5 秒保護時間，可以安心吃小魚。按 P 或右上角的暫停鍵休息，開啟選單時遊戲也會暫停。</p>
-      <button class="primary" id="understood">知道了</button>
-    </section>
-    <section id="over" hidden>
-      <p id="reason"></p><div class="result"></div>
-      <button class="primary" id="respawn">再游一次</button>
-      <button class="wide" data-open="records">查看個人紀錄</button>
-    </section>
-  </dialog>
-  <noscript>請開啟 JavaScript 後游進潮汐小境。</noscript>
+  <footer>
+    <nav aria-label="養魚指南與贊助">
+      <a href="./guide/">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 2 2 4v15q5-2 10 1 5-3 10-1V4Q17 2 12 6v14M5.5 8l3 .7M5.5 12l3 .7"/></svg>
+        養魚攻略
+      </a>
+      <a href="./about/#species">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 12C15 5 6 5 1 12c5 7 14 7 17 0Zm0 0 4-4.5v9ZM9 7.2 13 4l2 4.6M10 17l3 3 2-4.6"/><circle cx="6.6" cy="11.8" r="1" fill="currentColor" stroke="none"/></svg>
+        魚種圖鑑
+      </a>
+      <a href="https://sectools.tw/support" target="_blank" rel="noopener noreferrer">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 10h2a3 3 0 0 1 0 6h-2M6 5V3m4 2V2m4 3V3"/></svg>
+        小額贊助
+      </a>
+    </nav>
+  </footer>
 </body>
 </html>

@@ -1,10 +1,21 @@
 # 台灣水族箱・潮汐小境
 
-[大魚吃小魚](https://aquarium.sectools.tw/) 是 HD-2.5D 單人獵食遊戲。你從一尾 12 公分的小魚開始，和 132 尾會群游、逃跑和追擊的魚一起穿梭珊瑚礁。原本的養魚、培育、收藏和參觀功能保留在 [海邊觀察室](https://aquarium.sectools.tw/studio.html)。
+從[潮汐小境首頁](https://aquarium.sectools.tw/)選擇遊戲。兩款遊戲各自保存在同一瀏覽器的不同存檔中。
+
+- [台灣水族箱](https://aquarium.sectools.tw/studio.html) 可以餵魚、培育幼魚、佈置魚缸，在八座海岸棲地收藏 18 種台灣海魚。
+- [大魚吃小魚](https://aquarium.sectools.tw/fish-eat-fish.html) 是 HD-2.5D 單人獵食遊戲。從一尾 12 公分的小魚開始，和 132 尾會群游、逃跑和追擊的魚一起穿梭珊瑚礁。
 
 ## 在本機試玩
 
 使用 Node.js 22 以上，在專案目錄執行 `npm start` 或 `node server.mjs`，開啟 [http://127.0.0.1:8080](http://127.0.0.1:8080)。遊戲全部在瀏覽器執行，可直接以靜態網站發布。
+
+### 首頁與搜尋
+
+`index.html` 直接連結兩款遊戲，進入各自的頁面才載入遊戲程式。原本的 `/#tank`、`/#backup`、魚友及參觀連結仍會帶著網址參數前往 `studio.html`。首頁使用 WebSite、CollectionPage 及 ItemList 結構化資料，遊戲頁各自提供 VideoGame 資料和分享圖。
+
+變更遊戲網址時，請一併更新 `scripts/build-field-guide.mjs`、攻略和入口頁的連結及結構化資料，執行 `node scripts/build-field-guide.mjs` 更新圖鑑、棲地及網站地圖，再執行 `npm test`。首頁插畫和字型來源見[首頁美術說明](./assets/home/README.md)。
+
+## 大魚吃小魚
 
 ### 操作和規則
 
@@ -29,7 +40,7 @@
 
 ## 海邊觀察室
 
-從「遊戲設定」選擇「回到養魚觀察室」，或開啟 [studio.html](./studio.html)。從墾丁珊瑚礁的三位住民開始，替魚兒取名、拾取信物並培育幼魚。共 18 種台灣魚、八座棲地的觀察任務和三個造景位置。
+在首頁或「大魚吃小魚」的遊戲設定選擇「台灣水族箱」，或開啟 [studio.html](./studio.html)。從墾丁珊瑚礁的三位住民開始，替魚兒取名、拾取信物並培育幼魚。共 18 種台灣魚、八座棲地的觀察任務和三個造景位置。
 
 按「餵魚開飯」或 `F` 可餵魚。點玻璃缸或開啟 [魚缸近景](./studio.html#tank) 直接照顧魚兒。點左上角的「台灣水族箱」即可回到觀察室。養魚進度儲存在目前瀏覽器，離線收益最多補算八小時，所有魚缸共用 25,000 枚待收貝幣上限。
 
