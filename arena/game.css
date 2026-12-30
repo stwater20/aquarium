@@ -9,7 +9,7 @@
   --gap: clamp(18px,2.25vw,36px);
   --left: max(var(--gap),env(safe-area-inset-left));
   --right: max(var(--gap),env(safe-area-inset-right));
-  --bottom: max(var(--gap),env(safe-area-inset-bottom));
+  --bottom: max(var(--gap) + var(--banner-height,0px),env(safe-area-inset-bottom));
   --top: max(clamp(19px,3vh,33px),env(safe-area-inset-top));
 }
 * { box-sizing: border-box }

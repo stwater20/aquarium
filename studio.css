@@ -18,12 +18,12 @@ body[data-mode="tank"] .lookout { display: none; }
 .lookout {
   --inset: clamp(32px, 6vw, 138px);
   --copy-width: 34vw;
+  --room-height: max(320px, 100svh - var(--banner-height, 0px));
   --panel: linear-gradient(155deg, #0a2238ba, #0b1b28d9);
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  height: 100svh;
-  min-height: 540px;
+  height: var(--room-height);
   color: var(--cream);
   background: #102d39;
 }
@@ -46,7 +46,7 @@ body[data-mode="tank"] .lookout { display: none; }
 .room-art {
   position: absolute;
   inset: 50% 0 auto;
-  height: max(100%, min(49vw, 120svh));
+  height: max(100%, min(49vw, 120%));
   transform: translateY(-50%);
   z-index: -2;
 }
@@ -188,7 +188,7 @@ body[data-mode="tank"] .lookout { display: none; }
 }
 .room-copy h1 {
   margin: 0;
-  font: 900 clamp(70px, min(7vw, 11.7svh), 154px)/1.095 "Noto Aquarium", var(--heading);
+  font: 900 clamp(50px, min(7vw, var(--room-height) * .117), 154px)/1.095 "Noto Aquarium", var(--heading);
   letter-spacing: .025em;
   color: #fffaf0;
   text-shadow: 0 .03em 0 #d3d7c4, 0 .06em .13em #0017279e;
@@ -329,7 +329,7 @@ body[data-mode="tank"] .lookout { display: none; }
 }
 @media (max-aspect-ratio: 1/1) {
   body { --room-image: url("./assets/studio/lookout-portrait.webp"); }
-  .lookout { --inset: 5vw; min-height: 560px; }
+  .lookout { --inset: 5vw; min-height: 480px; }
   .room-art { height: 100%; }
   .room-glass { left: 4.8%; top: 39%; width: 90.4%; height: 31%; }
   .lighthouse { left: 92.7%; top: 12%; }
@@ -342,11 +342,11 @@ body[data-mode="tank"] .lookout { display: none; }
   .room-control .icon { width: 18px; height: 18px; }
   .room-nav { gap: 6px; }
   .room-copy { bottom: auto; top: max(11%, calc(env(safe-area-inset-top) + 56px)); width: calc(100% - 2 * var(--inset)); }
-  .room-copy h1 { font-size: clamp(36px, min(12vw, 7.2svh), 82px); line-height: 1.18; }
+  .room-copy h1 { font-size: clamp(36px, min(12vw, var(--room-height) * .072), 82px); line-height: 1.18; }
   .room-copy h1 span { display: inline; }
   .room-copy p { font-size: clamp(13px, min(3.9vw, 2.16svh), 21px); margin-top: 1.4svh; line-height: 1.6; }
   .room-actions { left: 50%; top: 77%; transform: translateX(-50%); white-space: nowrap; gap: 17px; }
-  .lookout .room-start { min-height: min(6.6svh, 64px); padding: .2em .8em .2em .36em; border-radius: 14px; font-size: clamp(1rem, 2.15svh, 1.27rem); }
+  .lookout .room-start { min-height: min(var(--room-height) * .066, 64px); padding: .2em .8em .2em .36em; border-radius: 14px; font-size: clamp(1rem, var(--room-height) * .0215, 1.27rem); }
   .room-start .studio-object { width: 2.2em; }
   .lookout .room-guide { font-size: .85rem; }
   .room-shelf {
