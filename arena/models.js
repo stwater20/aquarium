@@ -1,4 +1,4 @@
-import { sunlight, link, waterProgram } from './light.js';
+import { sunlight, link, waterProgram } from './light.js?v=2';
 
 // Fish are built in local space, nose +X and dorsal fin +Y. Only the centre of
 // each swimmer is constrained to the game plane. Fins, tail and turns move in 3D.

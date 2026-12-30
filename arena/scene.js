@@ -1,5 +1,5 @@
-import { createModels } from './models.js';
-import { canEat, clamp, WIDTH, HEIGHT, level } from './world.js';
+import { createModels } from './models.js?v=2';
+import { canEat, clamp, WIDTH, HEIGHT, level } from './world.js?v=2';
 
 const { PI, sin, cos, max, min } = Math;
 const TAU = PI*2;
@@ -8,7 +8,7 @@ const images = new Map();
 function image(path) {
   if (!images.has(path)) {
     const img = new Image();
-    img.src = './assets/'+path+'.webp';
+    img.src = './assets/'+path+'.webp?v=2';
     images.set(path,img);
   }
   return images.get(path);

@@ -1,6 +1,6 @@
-import { COOLDOWN, MAX, SKINS, STEP, cleanName, command, createWorld, level, snapshot, tick } from './world.js';
-import { createScene, drawMap } from './scene.js';
-import { controls } from './controls.js';
+import { COOLDOWN, MAX, SKINS, STEP, cleanName, command, createWorld, level, snapshot, tick } from './world.js?v=2';
+import { createScene, drawMap } from './scene.js?v=2';
+import { controls } from './controls.js?v=2';
 
 const $=id=>document.getElementById(id);
 const text=(id,value)=>{
@@ -79,7 +79,7 @@ function updateHUD(p) {
   text('nickname',p.name);
   const marker=$('marker').firstElementChild;
   if(marker.textContent!==p.name) marker.textContent=p.name;
-  if(me?.kind!==p.kind) $('avatar').src='./assets/arena/'+p.kind+'.webp';
+  if(me?.kind!==p.kind) $('avatar').src='./assets/arena/'+p.kind+'.webp?v=2';
   const lv=level(p.length);
   text('level','Lv.'+lv);
   text('length',(p.length/10).toFixed(1)+' cm');
@@ -122,7 +122,7 @@ function chooseSkin(value) {
 }
 SKINS.forEach((name,i)=>{
   const button=document.createElement('button'),img=new Image();
-  button.type='button';img.src='./assets/arena/'+i+'.webp';img.alt='';
+  button.type='button';img.src='./assets/arena/'+i+'.webp?v=2';img.alt='';
   button.append(img,name);
   button.onclick=()=>chooseSkin(i);
   $('skins').append(button);
@@ -137,7 +137,7 @@ $('identity').onsubmit=e=>{
 for(const [id,name] of Object.entries(habitats)) {
   const button=document.createElement('button');
   button.textContent=name;
-  button.style.backgroundImage='linear-gradient(#0825411a,#0614397d),url(./assets/'+(id==='reef'?'arena/lagoon':id)+'.webp)';
+  button.style.backgroundImage='linear-gradient(#0825411a,#0614397d),url(./assets/'+(id==='reef'?'arena/lagoon':id)+'.webp?v=2)';
   button.onclick=()=>{
     options.habitat=id;
     syncOptions();save();panel.close();
